@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Equipment</title>
+<meta name="description" content="Sixteen spinning 3D models of Spectrum home equipment: modems, WiFi routers, extenders, battery backups and Xumo Stream Boxes. Click one for what it is and its specs.">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap">
+<style>
+/* One white stage, sixteen turntables. Selecting a device pulls it forward and opens a black-ink readout beside it. */
+:root {
+  --paper: #ffffff;
+  --ink: #000000;
+  --ink-2: rgba(0,0,0,.58);
+  --ink-3: rgba(0,0,0,.34);
+  --line: rgba(0,0,0,.14);
+  --mono: "Share Tech Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --ease: cubic-bezier(.22,.8,.24,1);
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0; background: var(--paper); color: var(--ink);
+  font: 15px/1.5 var(--mono); overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+canvas#stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: none; }
+canvas#stage.hover { cursor: pointer; }
+canvas#stage.drag { cursor: grabbing; }
+
+/* Screen-reader / keyboard entry points that mirror the sixteen devices. */
+.picker { position: fixed; left: 0; top: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.picker:focus-within { clip-path: none; width: auto; height: auto; left: 16px; bottom: 16px; top: auto; display: flex; flex-wrap: wrap; gap: 6px; z-index: 5; max-width: calc(100% - 32px); }
+.picker button { font: inherit; background: var(--paper); color: var(--ink); border: 1px solid var(--ink); padding: 4px 8px; }
+
+/* Loading line, bottom left; it fades once every model is in. */
+.status { position: fixed; z-index: 3; left: 16px; bottom: 14px; font-size: 12px; color: var(--ink-3); letter-spacing: .04em; transition: opacity .4s; pointer-events: none; }
+.status.done { opacity: 0; }
+
+/* The readout. */
+.panel {
+  position: fixed; z-index: 4; top: 0; right: 0; bottom: 0;
+  width: min(520px, 46vw);
+  padding: 48px 48px 40px 8px;
+  overflow-y: auto; overscroll-behavior: contain;
+  pointer-events: none; opacity: 0; visibility: hidden;
+  transition: opacity .25s var(--ease), visibility 0s linear .25s;
+  scrollbar-width: thin;
+}
+.panel.open { pointer-events: auto; opacity: 1; visibility: visible; transition: opacity .2s var(--ease); }
+.panel .ln { opacity: 0; transform: translateX(10px); }
+.panel.open .ln { animation: ln .34s var(--ease) forwards; animation-delay: calc(var(--i) * 28ms + 120ms); }
+@keyframes ln { to { opacity: 1; transform: none; } }
+
+.prompt { color: var(--ink-2); font-size: 13px; letter-spacing: .02em; }
+.prompt b { color: var(--ink); font-weight: 400; }
+.prompt .cur { display: inline-block; width: .6em; height: 1.05em; background: var(--ink); vertical-align: -2px; margin-left: 2px; animation: blink 1.06s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+h1 { font-size: clamp(28px, 3.1vw, 42px); font-weight: 400; line-height: 1.05; margin: 10px 0 6px; letter-spacing: .04em; text-transform: uppercase; text-wrap: balance; }
+.sig { font-size: 13px; color: var(--ink-2); margin: 0 0 22px; word-break: break-word; }
+
+.sec { margin: 20px 0 6px; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); display: flex; align-items: center; gap: 10px; }
+.sec::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+p { margin: 0; }
+.lit { font-size: 15px; line-height: 1.55; text-wrap: pretty; }
+
+.spec { border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); padding: 8px 0 10px; margin-top: 8px; }
+.spec .row { display: grid; grid-template-columns: 9.5em 1fr; gap: 10px; font-size: 14px; padding: 4px 0; }
+.spec .row + .row { border-top: 1px solid var(--line); }
+.spec .row span:first-child { color: var(--ink-2); }
+.src { font-size: 13px; line-height: 1.6; }
+.src a { color: var(--ink); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.src a:hover { background: var(--ink); color: var(--paper); text-decoration: none; }
+
+.nav { display: flex; gap: 8px; margin-top: 26px; font-size: 13px; }
+.nav button {
+  font: inherit; color: var(--ink); background: transparent; border: 1px solid var(--ink);
+  padding: 6px 12px; cursor: pointer; letter-spacing: .04em;
+}
+.nav button:hover { background: var(--ink); color: var(--paper); }
+.nav button:focus-visible, .x:focus-visible, .src a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.nav .hint { margin-left: auto; align-self: center; color: var(--ink-3); }
+.note { margin-top: 22px; font-size: 12px; color: var(--ink-3); }
+.x {
+  position: fixed; z-index: 6; top: 16px; right: 16px;
+  font: 14px/1 var(--mono); color: var(--ink); background: var(--paper); border: 1px solid var(--ink);
+  padding: 8px 10px; cursor: pointer; opacity: 0; visibility: hidden; transition: opacity .2s;
+}
+.x.open { opacity: 1; visibility: visible; }
+.x:hover { background: var(--ink); color: var(--paper); }
+
+@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+  .panel {
+    top: auto; left: 0; width: auto; height: 62vh; height: 62dvh;
+    padding: 14px 16px calc(28px + env(safe-area-inset-bottom, 0px));
+    background: linear-gradient(rgba(255,255,255,0), #fff 18px);
+  }
+  h1 { font-size: 26px; margin-top: 6px; }
+  .sig { margin-bottom: 12px; }
+  .sec { margin-top: 14px; }
+  .lit { font-size: 14px; }
+  .spec .row { grid-template-columns: 8em 1fr; font-size: 13px; }
+  .nav .hint { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .panel.open .ln { animation: none; opacity: 1; transform: none; }
+  .prompt .cur { animation: none; }
+}
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<canvas id="stage" tabindex="-1" aria-label="Sixteen spinning pieces of Spectrum home equipment. Select one to inspect it."></canvas>
+<nav class="picker" id="picker" aria-label="Inspect a device"></nav>
+<button class="x" id="close" type="button" aria-label="Close readout">[esc] close</button>
+<aside class="panel" id="panel" aria-live="polite"></aside>
+<div class="status" id="status" aria-hidden="true">loading 0/16</div>
+
+<script type="module">
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+/* ───────────────────────── data ───────────────────────── */
+
+/* Specs come from Spectrum's own support pages: the equipment manuals list, the CableLabs
+   energy-use table on spectrum.net, the Invincible WiFi FAQ, the Advanced WiFi features page,
+   the WiFi 7 extender user guide, the WiFi extenders page, the Voice battery backup page and
+   the Xumo Stream Box pages. Idle power is the CableLabs figure Spectrum publishes. */
+const SRC = {
+  manuals: ["Spectrum equipment manuals", "https://www.spectrum.net/page/spectrum-equipment-manuals"],
+  energy: ["Spectrum equipment energy use", "https://www.spectrum.net/support/internet/energy-usage-your-charter-equipment"],
+  invincible: ["Getting started with Invincible WiFi", "https://www.spectrum.net/support/internet/invincible-wifi-faqs"],
+  advanced: ["Features of the Spectrum Advanced WiFi Router", "https://www.spectrum.net/support/internet/adaptive-steering"],
+  extender: ["Spectrum WiFi 7 Extender User Guide", "https://drupal-cms.spectrum.net/sites/default/files/2026-01/20251029%20WiFi%207%20Extender%20User%20Guide.pdf"],
+  pods: ["Spectrum WiFi Extenders", "https://www.spectrum.com/internet/wifi-service/wifi-extenders"],
+  voice: ["Spectrum Voice: Battery backup", "https://www.spectrum.net/support/home-phone/spectrum-voice-battery-backup"],
+  xumo: ["Xumo Stream Box features", "https://www.spectrum.net/support/tv/xumo-stream-box-features"],
+};
+
+const GROUPS = { modems: "Modem", routers: "WiFi router", extenders: "Extender", backup: "Battery backup", tv: "Xumo TV" };
+
+const DEVICES = [
+  {
+    id: "modem", name: "DOCSIS 3.1 Modem", group: "modems",
+    lit: "Spectrum's standard DOCSIS 3.1 cable modem, with leaf-pattern vents. Several manufacturers build it to the same design. It connects to the coax line and passes internet to the router over Ethernet. The red ring on the back is the reset button.",
+    specs: [["Models", "ES2251 (Sercomm), ET2251 (Vantiva), EU2251 (Ubee)"], ["Standard", "DOCSIS 3.1"], ["Idle power", "9 – 11.2 W, by manufacturer"]],
+    src: [SRC.energy, SRC.manuals] },
+  {
+    id: "hitron", name: "Hitron DOCSIS 3.1 Modem", group: "modems",
+    lit: "Hitron's version of the Spectrum DOCSIS 3.1 modem. It does the same job as the standard modem in a different enclosure.",
+    specs: [["Model", "EN2251"], ["Manufacturer", "Hitron"], ["Standard", "DOCSIS 3.1"], ["Idle power", "10.5 W"]],
+    src: [SRC.energy] },
+  {
+    id: "wall-modem", name: "DOCSIS 3.1 Wall Modem", group: "modems",
+    lit: "A DOCSIS 3.1 modem for apartment buildings and other multi-dwelling units (MDU). It mounts flat against the wall instead of sitting on a shelf.",
+    specs: [["Model", "EA2251SCS"], ["Listed as", "Spectrum D3.1 MDU Modem"], ["Standard", "DOCSIS 3.1"], ["Built for", "Multi-dwelling units"]],
+    src: [SRC.manuals] },
+  {
+    id: "fiber", name: "Fiber Modem (ONU)", group: "modems",
+    lit: "An optical network unit, which Spectrum calls the SONU. It sits at the end of a fiber line and converts the optical signal to Ethernet. Spectrum also lists it as a modem and voice combo. At about 6 W idle, it draws the least power of any modem in Spectrum's table.",
+    specs: [["Models", "SONUV1H (Humax), SONUV1S (Sagemcom)"], ["Type", "Optical network unit"], ["Idle power", "6 W"], ["Also serves as", "Modem / voice combo"]],
+    src: [SRC.energy, SRC.manuals] },
+  {
+    id: "router", name: "Invincible WiFi Router", group: "routers",
+    lit: "A WiFi 7 router with built-in 5G cellular, paired with an external battery. It monitors both the fiber-powered internet connection and household power. If either drops, it switches to cellular automatically and can stay online for up to eight hours. It switches back on its own when service returns, with no need to reconnect devices. It must stay plugged into the Fiber Powered cable modem at the service address.",
+    specs: [["Model", "CBE1V1K"], ["Listed as", "Spectrum WiFi 7 Router with Backup"], ["Standard", "WiFi 7"], ["Backup", "Integrated 5G, automatic switch-over"], ["Runtime on battery", "Up to 8 hours"]],
+    src: [SRC.invincible, SRC.manuals] },
+  {
+    id: "wifi7", name: "WiFi 7 Router", group: "routers",
+    lit: "Spectrum's Advanced WiFi 7 router. It broadcasts on 2.4, 5 and 6 GHz and works with Spectrum's WiFi 7 extenders. Along with the WiFi 6E routers, it is one of the Spectrum routers that support the 6 GHz band.",
+    specs: [["Models", "SBE1V1K, SBE1V1R"], ["Standard", "WiFi 7 (802.11be)"], ["Bands", "2.4, 5 and 6 GHz"], ["Pairs with", "WiFi 7 Extender"]],
+    src: [SRC.advanced, SRC.manuals] },
+  {
+    id: "wifi6e", name: "WiFi 6E Router", group: "routers",
+    lit: "The Advanced WiFi 6E router, the first Spectrum router to add the 6 GHz band. It draws about 12.5 W at idle.",
+    specs: [["Models", "SAX2V1S (Sagemcom F@st 5295), SAX2V1R (Sercomm)"], ["Standard", "WiFi 6E (802.11ax)"], ["Bands", "2.4, 5 and 6 GHz"], ["Idle power", "12.5 W (SAX2V1S), 13 W (SAX2V1R)"]],
+    src: [SRC.energy, SRC.advanced] },
+  {
+    id: "wifi6e-wall", name: "WiFi 6E Wall Router", group: "routers",
+    lit: "A WiFi 6E router for apartment buildings and other multi-dwelling units. Like the MDU modem, it is built to mount to the wall.",
+    specs: [["Model", "MAX2V1K"], ["Listed as", "WiFi 6E MDU Router"], ["Standard", "WiFi 6E"], ["Built for", "Multi-dwelling units"]],
+    src: [SRC.manuals] },
+  {
+    id: "wifi6", name: "WiFi 6 Router", group: "routers",
+    lit: "The Advanced WiFi 6 router, built by three manufacturers to one design. It runs on the 2.4 and 5 GHz bands.",
+    specs: [["Models", "SAX1V1K (Askey), SAX1V1R (Sercomm), SAX1V1S (Sagemcom)"], ["Standard", "WiFi 6 (802.11ax)"], ["Bands", "2.4 and 5 GHz"], ["Idle power", "9.5 – 10 W"]],
+    src: [SRC.energy, SRC.manuals] },
+  {
+    id: "wifi5", name: "WiFi 5 Router", group: "routers",
+    lit: "Spectrum's WiFi 5 Wave 2 router. Several manufacturers made it under a range of model numbers, and WiFi 5 extenders pair with it.",
+    specs: [["Models", "RAC2V1K (Askey), RAC2V1A, RAC2V1S, SAC2V1K and others"], ["Standard", "WiFi 5 Wave 2 (802.11ac)"], ["Bands", "2.4 and 5 GHz"], ["Idle power", "8 – 10 W (RAC2V1K: 10 W)"]],
+    src: [SRC.energy, SRC.manuals] },
+  {
+    id: "extender", name: "WiFi 7 Extender", group: "extenders",
+    lit: "A mesh extender for the WiFi 7 and Invincible WiFi routers. It runs 2.4, 5 and 6 GHz at once and shares the router's network name. A router can pair with up to five extenders, and each covers up to about 2,000 square feet.",
+    specs: [["Model", "EBE1V1K"], ["Bands", "2.4, 5 and 6 GHz"], ["6 GHz radio", "802.11be 4x4, up to 320 MHz channels"], ["Ethernet", "10G, 2.5G and 1G LAN"], ["Per router", "Up to 5"]],
+    src: [SRC.extender, SRC.pods] },
+  {
+    id: "pod", name: "WiFi 5 Plug-in Pod", group: "extenders",
+    lit: "A WiFi extender that plugs straight into a wall outlet and connects to the Spectrum router automatically. It is managed in the My Spectrum app, and an account can have up to five. Spectrum still offers pods with its WiFi 5, 6 and 6E routers.",
+    specs: [["Model", "MAPV1S (Sagemcom)"], ["Radios", "2x2 802.11ac (5 GHz), 2x2 802.11n (2.4 GHz)"], ["Idle power", "6.75 W"], ["Per account", "Up to 5"]],
+    src: [SRC.energy, SRC.pods] },
+  {
+    id: "backup", name: "Invincible WiFi Battery", group: "backup",
+    lit: "The external battery that comes with Invincible WiFi. During a power outage it runs the router for up to eight hours, and a blinking bright white light means it is in use. If it runs out before power returns, the router shuts down until power is restored or the battery recharges.",
+    specs: [["Model", "BBS8V1T"], ["Pairs with", "Invincible WiFi router (CBE1V1K)"], ["Runtime", "Up to 8 hours"], ["Blinking white LED", "Battery in use"]],
+    src: [SRC.invincible] },
+  {
+    id: "voice-backup", name: "Voice Battery Backup", group: "backup",
+    lit: "A battery backup for Spectrum Voice. During a power outage at home it keeps the voice modem running so a corded phone can still make calls, including to 911. It does not cover an outage of the network itself or power cordless phones. Storing it above 77°F (25°C) for long periods shortens its life.",
+    specs: [["Model", "BB24V1U"], ["Standby", "Up to 24 hours"], ["Talk time", "About 5 hours"], ["Powers", "Voice modem only"], ["Life expectancy", "About 5 years"]],
+    src: [SRC.voice] },
+  {
+    id: "xumo-round", name: "Xumo Stream Box", group: "tv",
+    lit: "The rounded Xumo Stream Box. It connects to the TV over HDMI and puts live Spectrum TV and streaming apps in one guide, with a voice remote. It needs Spectrum Internet, and 4K needs a 4K TV and an HDMI 2.1 cable. It turns off automatically after 8 hours without use.",
+    specs: [["Model", "XiOne-SC (B) / SCXI11BEI (Sercomm)"], ["Connection", "HDMI"], ["4K", "With a 4K TV and HDMI 2.1 cable"], ["Power", "3.5 W on, 2 W sleep, 26 kWh/yr"], ["Auto off", "After 8 hours without use"]],
+    src: [SRC.energy, SRC.xumo] },
+  {
+    id: "xumo-square", name: "Xumo Stream Box (Square)", group: "tv",
+    lit: "The square Xumo Stream Box. It has the same features as the rounded model in a different enclosure: live Spectrum TV and streaming apps in one guide, and a Bluetooth voice remote. It has no DVR, coax or component connections.",
+    specs: [["Model", "ES1 (A) / COESST11AEI"], ["Connection", "HDMI"], ["Remote", "Bluetooth voice remote"], ["Not included", "DVR, coax, component video"]],
+    src: [SRC.xumo] },
+];
+
+
+/* ───────────────────────── renderer ───────────────────────── */
+
+const canvas = document.getElementById("stage");
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setClearColor(0xffffff, 1);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.25;
+
+const scene = new THREE.Scene();
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(renderer), 0.04).texture;
+
+const CAM_Z = 22, FOV = 30;
+const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 100);
+camera.position.set(0, 0, CAM_Z);
+
+/* Studio light: a warm key from upper right, a cool rim from behind, a soft lift from below. */
+const key = new THREE.DirectionalLight(0xffffff, 2.6); key.position.set(6, 9, 10); scene.add(key);
+const rim = new THREE.DirectionalLight(0xdfe6ff, 1.8); rim.position.set(-8, 5, -6); scene.add(rim);
+const under = new THREE.DirectionalLight(0xffffff, 0.6); under.position.set(0, -6, 4); scene.add(under);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x666666, 0.9));
+
+/* ───────────────────────── devices ───────────────────────── */
+
+/* Relative footprint in the grid, so a plug-in pod does not look as big as a tower router. */
+const MASS = { modem: 1, hitron: 1, "wall-modem": 0.95, fiber: 0.9, router: 1.05, wifi7: 1, wifi6e: 1, "wifi6e-wall": 0.95, wifi6: 1, wifi5: 1,
+  extender: 0.92, pod: 0.72, backup: 0.85, "voice-backup": 0.85, "xumo-round": 0.78, "xumo-square": 0.78 };
+const TILT = 0.2;
+
+/* Soft contact shadow, one per device. */
+const shadowTex = (() => {
+  const c = document.createElement("canvas"); c.width = c.height = 128;
+  const x = c.getContext("2d"), g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
+  g.addColorStop(0, "rgba(0,0,0,.28)"); g.addColorStop(1, "rgba(0,0,0,0)");
+  x.fillStyle = g; x.fillRect(0, 0, 128, 128);
+  return new THREE.CanvasTexture(c);
+})();
+
+const items = DEVICES.map((d, i) => {
+  const root = new THREE.Group(), tilt = new THREE.Group(), spin = new THREE.Group(), face = new THREE.Group();
+  tilt.rotation.x = TILT;
+  spin.add(face); tilt.add(spin); root.add(tilt); scene.add(root);
+  root.visible = false;
+  return {
+    d, root, tilt, spin, face, content: null, fitW: 1, fitH: 1, ready: false,
+    pos: new THREE.Vector3(), scl: 0.001, tPos: new THREE.Vector3(), tScl: 1,
+    vel: 0.4, angle: 0, hover: 0 };
+});
+
+const loader = new GLTFLoader();
+loader.setMeshoptDecoder(MeshoptDecoder);
+const statusEl = document.getElementById("status");
+let loaded = 0;
+
+function prepare(it, gltf) {
+  const content = gltf.scene;
+  const box = new THREE.Box3().setFromObject(content);
+  const size = box.getSize(new THREE.Vector3()), center = box.getCenter(new THREE.Vector3());
+  content.position.sub(center);
+  let front = null;
+  content.traverse((o) => {
+    if (!o.isMesh) return;
+    o.userData.item = items.indexOf(it);
+    const n = (o.material && o.material.name) || "";
+    /* the same status-light treatment the dashboard viewer uses */
+    if (/LED|status light/i.test(n)) { o.material = o.material.clone(); o.material.emissive = new THREE.Color(0x2d6bff); o.material.emissiveIntensity = 3; }
+    else if (/base trim/i.test(n)) { o.material = o.material.clone(); o.material.emissive = new THREE.Color(0x2d6bff); o.material.emissiveIntensity = 1.1; }
+    if (!front && /Reset|embossed logo|lettering|LED|status light/i.test(n)) front = o;
+  });
+  /* turn the device so its logo, reset ring or light faces the viewer when it loads */
+  if (front) {
+    content.updateMatrixWorld(true);
+    const c = new THREE.Box3().setFromObject(front).getCenter(new THREE.Vector3());
+    if (Math.abs(c.x) + Math.abs(c.z) > 1e-3) it.face.rotation.y = -Math.atan2(c.x, c.z);
+  }
+  it.face.add(content);
+  const sh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false, toneMapped: false }));
+  sh.rotation.x = -Math.PI / 2;
+  const foot = Math.max(size.x, size.z);
+  sh.scale.set(foot * 1.5, foot * 1.5, 1);
+  sh.position.y = -size.y / 2 - 0.005;
+  it.tilt.add(sh);
+  it.content = content;
+  it.fitW = foot;
+  it.fitH = size.y * Math.cos(TILT) + foot * Math.sin(TILT);
+  it.ready = true;
+}
+
+DEVICES.forEach((d, i) => {
+  loader.load(`models/${d.id}.glb`, (gltf) => {
+    const it = items[i];
+    prepare(it, gltf);
+    layout();
+    it.pos.copy(it.tPos);
+    it.scl = 0.0001;
+    it.root.visible = true;
+    statusEl.textContent = `loading ${++loaded}/${DEVICES.length}`;
+    if (loaded === DEVICES.length) statusEl.classList.add("done");
+  }, undefined, () => { statusEl.textContent = `could not load ${d.name}`; });
+});
+
+/* ───────────────────────── layout ───────────────────────── */
+
+let W = 1, H = 1, viewH = 1, viewW = 1, focused = -1, narrow = false;
+function screenToWorld(fx, fy) { return new THREE.Vector3((fx - 0.5) * viewW, (0.5 - fy) * viewH, 0); }
+
+function layout() {
+  W = innerWidth; H = innerHeight;
+  renderer.setSize(W, H, false);
+  camera.aspect = W / H; camera.updateProjectionMatrix();
+  viewH = 2 * CAM_Z * Math.tan(THREE.MathUtils.degToRad(FOV / 2));
+  viewW = viewH * camera.aspect;
+  narrow = W <= 760 || W / H <= 1;
+  /* tall phone screens get three bigger columns; everything else gets a 4 x 4 grid */
+  const cols = H / W > 1.5 ? 3 : 4, rows = Math.ceil(items.length / cols);
+  const padX = narrow ? 0.03 : 0.08, padY = narrow ? 0.04 : 0.06;
+  const cw = (1 - padX * 2) / cols, chh = (1 - padY * 2) / rows;
+  items.forEach((it, i) => {
+    const c = i % cols, r = Math.floor(i / cols);
+    const fx = padX + cw * (c + 0.5), fy = padY + chh * (r + 0.5);
+    it.gridPos = screenToWorld(fx, fy);
+    const fill = narrow ? 0.72 : 0.62;
+    it.gridScl = MASS[it.d.id] * Math.min((cw * viewW * fill) / it.fitW, (chh * viewH * fill) / it.fitH);
+  });
+  const focusPos = narrow ? screenToWorld(0.5, 0.2) : screenToWorld(0.3, 0.5);
+  const fw = narrow ? viewW * 0.66 : viewW * 0.42, fh = narrow ? viewH * 0.28 : viewH * 0.6;
+  items.forEach((it) => { it.focusPos = focusPos; it.focusScl = Math.min(fw / it.fitW, fh / it.fitH); });
+  applyTargets();
+}
+
+function applyTargets() {
+  items.forEach((it, i) => {
+    if (focused < 0) { it.tPos.copy(it.gridPos); it.tScl = it.ready ? it.gridScl : 0.0001; }
+    else if (i === focused) { it.tPos.copy(it.focusPos); it.tScl = it.focusScl; }
+    else { it.tPos.copy(it.gridPos); it.tScl = 0.0001; }
+  });
+}
+
+/* ───────────────────────── readout ───────────────────────── */
+
+const panel = document.getElementById("panel");
+const closeBtn = document.getElementById("close");
+const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+function renderPanel(i) {
+  const d = DEVICES[i];
+  let n = 0;
+  const L = (cls, html, tag = "div") => `<${tag} class="ln ${cls}" style="--i:${n++}">${html}</${tag}>`;
+  panel.innerHTML =
+    L("prompt", `&gt; inspect <b>equipment[${i}]</b> --id=${d.id}<span class="cur"></span>`) +
+    L("", esc(d.name), "h1") +
+    L("sig", esc(GROUPS[d.group])) +
+    L("sec", "// overview") +
+    L("lit", esc(d.lit), "p") +
+    L("sec", "// specs") +
+    `<div class="spec ln" style="--i:${n++}">` +
+      d.specs.map(([a, b]) => `<div class="row"><span>${esc(a)}</span><span>${esc(b)}</span></div>`).join("") +
+    `</div>` +
+    L("sec", "// source") +
+    L("src", d.src.map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join("<br>")) +
+    L("nav", `<button type="button" data-go="-1">&lt; prev</button><button type="button" data-go="1">next &gt;</button><span class="hint">←/→ · esc</span>`) +
+    L("note", "Specs from Spectrum's public support pages. Not affiliated with Spectrum.");
+  panel.scrollTop = 0;
+  panel.classList.remove("open"); void panel.offsetWidth; panel.classList.add("open");
+}
+
+function focus(i) {
+  if (i === focused) return;
+  if (i >= 0 && !items[i].ready) return;
+  focused = i;
+  if (i < 0) {
+    panel.classList.remove("open"); closeBtn.classList.remove("open");
+    document.title = "Equipment";
+  } else {
+    renderPanel(i); closeBtn.classList.add("open");
+    items[i].vel = Math.max(items[i].vel, 3);
+    document.title = `${DEVICES[i].name} · Equipment`;
+  }
+  applyTargets();
+}
+const step = (dir) => { let j = focused; do { j = (j + dir + DEVICES.length) % DEVICES.length; } while (!items[j].ready && j !== focused); focus(j); };
+
+panel.addEventListener("click", (e) => { const b = e.target.closest("[data-go]"); if (b) step(+b.dataset.go); });
+closeBtn.addEventListener("click", () => focus(-1));
+addEventListener("keydown", (e) => {
+  if (e.key === "Escape") focus(-1);
+  else if (focused >= 0 && e.key === "ArrowRight") step(1);
+  else if (focused >= 0 && e.key === "ArrowLeft") step(-1);
+});
+const picker = document.getElementById("picker");
+DEVICES.forEach((d, i) => {
+  const b = document.createElement("button"); b.type = "button"; b.textContent = d.name;
+  b.addEventListener("click", () => focus(i)); picker.appendChild(b);
+});
+
+/* ───────────────────────── input ───────────────────────── */
+
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+function pick(x, y) {
+  ndc.set((x / W) * 2 - 1, -(y / H) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  const targets = (focused < 0 ? items : [items[focused]]).filter((it) => it.ready).map((it) => it.content);
+  const hit = ray.intersectObjects(targets, true)[0];
+  return hit ? hit.object.userData.item : -1;
+}
+let down = null, hovered = -1;
+canvas.addEventListener("pointerdown", (e) => {
+  down = { x: e.clientX, y: e.clientY, lx: e.clientX, moved: false, item: focused >= 0 ? focused : pick(e.clientX, e.clientY) };
+  canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener("pointermove", (e) => {
+  if (down) {
+    if (Math.abs(e.clientX - down.x) + Math.abs(e.clientY - down.y) > 6) { down.moved = true; canvas.classList.add("drag"); }
+    if (down.moved && down.item >= 0) { const it = items[down.item]; const dx = e.clientX - down.lx; it.angle += dx * 0.012; it.vel = dx * 0.6; }
+    down.lx = e.clientX;
+    return;
+  }
+  if (e.pointerType === "mouse") {
+    hovered = pick(e.clientX, e.clientY);
+    canvas.classList.toggle("hover", hovered >= 0);
+  }
+});
+canvas.addEventListener("pointerup", (e) => {
+  canvas.classList.remove("drag");
+  if (down && !down.moved) {
+    const i = pick(e.clientX, e.clientY);
+    if (focused < 0) { if (i >= 0) focus(i); }
+    else if (i < 0) focus(-1);
+  }
+  down = null;
+});
+canvas.addEventListener("pointerleave", () => { if (!down) { hovered = -1; canvas.classList.remove("hover"); } });
+
+/* ───────────────────────── loop ───────────────────────── */
+
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const params = new URLSearchParams(location.search);
+const still = params.has("still");
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  const k = 1 - Math.exp(-dt * 7);
+  items.forEach((it, i) => {
+    if (!it.ready) return;
+    it.pos.lerp(it.tPos, k);
+    it.hover += ((i === hovered && focused < 0 ? 1 : 0) - it.hover) * (1 - Math.exp(-dt * 10));
+    it.scl += (it.tScl - it.scl) * k;
+    const s = Math.max(0.0001, it.scl * (1 + it.hover * 0.06));
+    it.root.position.copy(it.pos);
+    it.root.scale.setScalar(s);
+    it.root.visible = s > 0.002;
+    // a slow, steady turntable: about one turn every 16 s in the grid, a little slower when inspected
+    const base = still ? 0 : reduced ? 0.2 : i === focused ? 0.3 : 0.4;
+    if (!down || down.item !== i) it.vel += (base - it.vel) * (1 - Math.exp(-dt * 1.6));
+    if (still) it.vel = 0;
+    it.angle += it.vel * dt;
+    it.spin.rotation.y = it.angle;
+  });
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+
+addEventListener("resize", layout);
+layout();
+items.forEach((it) => { it.pos.copy(it.tPos); });
+if (params.has("item")) {
+  const want = DEVICES.findIndex((d) => d.id === params.get("item"));
+  if (want >= 0) {
+    const wait = setInterval(() => { if (items[want].ready) { clearInterval(wait); focus(want); } }, 100);
+  }
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
