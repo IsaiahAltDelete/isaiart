@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f6f3ec">
+<title>Voice Notes</title>
+<meta name="description" content="An Android voice recorder that writes down what you say as you talk, cleans it up with Gemini Nano on the phone, and keeps everything on your phone.">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --paper: #f6f3ec;
+    --ink: #161616;
+    --soft: #6d6a63;
+    --line: #dcd7cb;
+    --orange: #e8501a;
+}
+@media (prefers-color-scheme: dark) {
+    :root {
+        --paper: #141414;
+        --ink: #f1ede4;
+        --soft: #9c978c;
+        --line: #2c2b28;
+        --orange: #ff5a1f;
+    }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+    background: var(--paper);
+    color: var(--ink);
+    font: 400 16px/1.6 Poppins, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+}
+.page {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 28px 16px 64px;
+}
+.back {
+    display: inline-flex;
+    width: 36px; height: 36px;
+    align-items: center; justify-content: center;
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+    color: var(--ink);
+    text-decoration: none;
+    font-weight: 600;
+    transition: background .15s, color .15s;
+}
+.back:hover { background: var(--ink); color: var(--paper); }
+
+.stage {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    max-width: 420px;
+    margin: 8px auto 0;
+    cursor: grab;
+    touch-action: pan-y;
+}
+.stage:active { cursor: grabbing; }
+.stage canvas { display: block; width: 100%; height: 100%; }
+
+h1 {
+    margin: 4px 0 2px;
+    text-align: center;
+    font-size: 40px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+}
+.tag {
+    margin: 0 0 14px;
+    text-align: center;
+    color: var(--soft);
+}
+.meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin: 0 0 48px;
+    padding: 0;
+    list-style: none;
+    font-size: 13px;
+}
+.meta li {
+    padding: 3px 12px;
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    font-weight: 500;
+}
+.meta li.on { background: var(--orange); border-color: var(--ink); color: #fff; }
+
+h2 {
+    margin: 40px 0 10px;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+p { margin: 0 0 14px; }
+.steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 2px solid var(--ink);
+}
+.steps li {
+    display: grid;
+    grid-template-columns: 34px 1fr;
+    gap: 8px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+}
+.steps b { font-weight: 600; }
+.steps .n { color: var(--orange); font-weight: 700; }
+.fix {
+    margin: 18px 0 14px;
+    border: 2px solid var(--ink);
+    border-radius: 14px;
+    overflow: hidden;
+}
+.fix div {
+    display: grid;
+    grid-template-columns: 92px 1fr;
+    gap: 10px;
+    padding: 10px 14px;
+    align-items: baseline;
+}
+.fix div + div { border-top: 1px solid var(--line); }
+.fix span:first-child {
+    font: 600 11px/1.4 ui-monospace, Consolas, monospace;
+    letter-spacing: .1em;
+    color: var(--soft);
+}
+.fix s { color: var(--soft); text-decoration-thickness: 2px; }
+.fix mark {
+    background: color-mix(in srgb, var(--orange) 22%, transparent);
+    color: inherit;
+    padding: 0 2px;
+    border-radius: 3px;
+}
+code {
+    font: 500 14px/1.5 ui-monospace, Consolas, monospace;
+    background: var(--line);
+    padding: 1px 6px;
+    border-radius: 4px;
+}
+.small { font-size: 14px; color: var(--soft); }
+
+@media (max-width: 480px) {
+    h1 { font-size: 32px; }
+    .fix div { grid-template-columns: 1fr; gap: 0; }
+}
+</style>
+</head>
+<body>
+
+<main class="page">
+    <a class="back" href="https://isaiart.com" aria-label="Back to isaiart.com">&larr;</a>
+
+    <div class="stage" id="stage" aria-label="A phone showing the Voice Notes app, slowly turning" role="img"></div>
+
+    <h1>Voice Notes</h1>
+    <p class="tag">Talk. It writes it down as you go, and it all stays on your phone.</p>
+    <ul class="meta">
+        <li class="on">Android</li>
+        <li>Version 1.4</li>
+        <li>On-device</li>
+        <li>No account</li>
+    </ul>
+
+    <h2>What it is</h2>
+    <p>Voice Notes is a recorder for Android. Tap the black bar, talk, and your words show up on screen while you're still speaking. When you stop, you have the audio and the text side by side, already tidied up. There's no sign-in or subscription, and no server in between. The speech engine, the cleanup and your notes all live on the phone.</p>
+
+    <h2>What it can do</h2>
+    <ol class="steps">
+        <li><span class="n">1</span><span><b>Record anywhere.</b> Screen off, another app open, phone in your pocket: it keeps recording. The notification has a Stop and save button, and while it's recording you can't swipe it away by accident.</span></li>
+        <li><span class="n">2</span><span><b>Live transcript.</b> Words appear as they're heard, from the phone's own speech engine. The app owns the microphone and pipes the audio to the engine, so the recording is always complete even if the transcript hiccups.</span></li>
+        <li><span class="n">3</span><span><b>Fixes what it misheard.</b> About 200 sound-alike rules read the words around each one, so "a crews ship" becomes "a cruise ship" but a film crew stays a crew. Fixed words are lightly highlighted, and Show original gives you exactly what the engine heard.</span></li>
+        <li><span class="n">4</span><span><b>Gemini Nano cleanup.</b> On phones that have it, each finished sentence gets a context-aware proofread right on the device. A guard throws out anything that rewrites more than a few words. Without Gemini Nano it quietly falls back to the standard transcript.</span></li>
+        <li><span class="n">5</span><span><b>Gives old recordings text.</b> Import audio files, or share a recording to Voice Notes from any app. Any note that has audio but no text gets written down from its audio, one at a time, in the background.</span></li>
+        <li><span class="n">6</span><span><b>Plays like a podcast.</b> 1&times;, 1.5&times; or 2&times; speed, drag to scrub, and it keeps playing with the screen off. Controls sit in the notification and on the lock screen.</span></li>
+        <li><span class="n">7</span><span><b>Share it your way.</b> Send the text, the audio, or both together to email or a chat. Long-press any note in the list to share it without opening it.</span></li>
+        <li><span class="n">8</span><span><b>Keep the screen awake.</b> One toggle at the top keeps the screen on while the app is open, for reading along or recording at a desk.</span></li>
+        <li><span class="n">9</span><span><b>Never loses a note.</b> Notes save the moment you stop. If the phone dies mid-recording, the audio is recovered the next time you open the app, and a crash shows its report instead of vanishing.</span></li>
+    </ol>
+
+    <h2>The cleanup, up close</h2>
+    <div class="fix" role="group" aria-label="How a sentence changes from what the engine heard to the saved note">
+        <div><span>HEARD</span><span>We set <s>sale</s> on a <s>crews</s>. Ship left the pier at noon.</span></div>
+        <div><span>SAVED</span><span>We set <mark>sail</mark> on a <mark>cruise</mark>. Ship left the pier at noon.</span></div>
+    </div>
+    <p class="small">The word list catches sound-alikes near a telling word. Gemini Nano reads the whole sentence with the one before it, so it can catch the ones a list can't. Either way, the original is kept with every note.</p>
+
+    <h2>Private by design</h2>
+    <p>Notes are saved in the app's own storage on your phone, as plain text next to a small audio file (about a third of a megabyte a minute). The app never uploads them. The only network use comes from Google's on-device AI library: the one-time Gemini Nano download, and the anonymous usage stats that library sends.</p>
+
+    <h2>Get it</h2>
+    <p>Voice Notes isn't on the Play Store. It's installed straight from its APK file: open it on the phone, allow installs from that source when Android asks, and tap Install. Live transcription needs Android 13 or newer, and Gemini Nano cleanup needs a phone that supports it, such as a recent Galaxy or Pixel.</p>
+    <p class="small">New versions install over old ones, so your notes carry over.</p>
+</main>
+
+<script type="importmap">
+{ "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<script type="module" src="phone.js?v=1"></script>
+</body>
+</html>
