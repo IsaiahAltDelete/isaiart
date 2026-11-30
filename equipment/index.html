@@ -78,7 +78,9 @@ canvas#stage.drag { cursor: grabbing; }
 .panel {
   position: fixed; z-index: 4; top: 0; right: 0; bottom: 0;
   width: min(520px, 46vw);
-  padding: 48px 48px 40px 8px;
+  padding: 48px 48px 40px 32px;
+  /* solid behind the text, so a zoomed-in device slides under it instead of through it */
+  background: linear-gradient(to right, rgba(255,255,255,0), #fff 24px);
   overflow-y: auto; overscroll-behavior: contain;
   pointer-events: none; opacity: 0; visibility: hidden;
   transition: opacity .25s var(--ease), visibility 0s linear .25s;
@@ -325,7 +327,7 @@ const items = DEVICES.map((d, i) => {
     d, root, tilt, spin, face, content: null, fitW: 1, fitH: 1, ready: false, match: true,
     hay: [d.name, GROUPS[d.group], d.lit, ...d.specs.flat()].join(" ").toLowerCase(),
     pos: new THREE.Vector3(), scl: 0.001, tPos: new THREE.Vector3(), tScl: 1,
-    vel: 0.4, angle: 0, hover: 0 };
+    vel: 0.4, angle: 0, pitch: 0, hover: 0 };
 });
 
 const loader = new GLTFLoader();
@@ -425,7 +427,7 @@ function layout() {
 function applyTargets() {
   items.forEach((it, i) => {
     if (focused < 0) { it.tPos.copy(it.gridPos); it.tScl = it.ready && it.match ? it.gridScl : 0.0001; }
-    else if (i === focused) { it.tPos.copy(it.focusPos); it.tScl = it.focusScl; }
+    else if (i === focused) { it.tPos.copy(it.focusPos); it.tScl = it.focusScl * zoom; }
     else { it.tPos.copy(it.gridPos); it.tScl = 0.0001; }
   });
 }
@@ -452,7 +454,8 @@ function renderPanel(i) {
     `</div>` +
     L("sec", "// source") +
     L("src", d.src.map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join("<br>")) +
-    L("nav", `<button type="button" data-go="-1">&lt; prev</button><button type="button" data-go="1">next &gt;</button><span class="hint">←/→ · esc</span>`) +
+    L("nav", `<button type="button" data-go="-1">&lt; prev</button><button type="button" data-go="1">next &gt;</button><span class="hint">drag · scroll · ←/→ · esc</span>`) +
+    L("note", "Drag to rotate it any way, including underneath. Scroll or pinch to zoom. Double-click to reset.") +
     L("note", "Specs from Spectrum's public support pages. Not affiliated with Spectrum.");
   panel.scrollTop = 0;
   panel.classList.remove("open"); void panel.offsetWidth; panel.classList.add("open");
@@ -462,6 +465,7 @@ function focus(i) {
   if (i === focused) return;
   if (i >= 0 && !items[i].ready) return;
   focused = i;
+  zoom = 1;
   searchEl.classList.toggle("off", i >= 0);
   emptyEl.classList.toggle("on", i < 0 && !items.some((it) => it.match));
   if (i < 0) {
@@ -527,16 +531,32 @@ function pick(x, y) {
   const hit = ray.intersectObjects(targets, true)[0];
   return hit ? hit.object.userData.item : -1;
 }
-let down = null, hovered = -1;
+/* Drag sideways to spin, up and down to flip it over: full rotation on both axes, underneath included.
+   In the grid the flip eases back when you let go; an open device holds whatever angle you leave it at. */
+let down = null, hovered = -1, pinch = null;
+const pointers = new Map();
+const pinchDist = () => { const [a, b] = [...pointers.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
 canvas.addEventListener("pointerdown", (e) => {
-  down = { x: e.clientX, y: e.clientY, lx: e.clientX, moved: false, item: focused >= 0 ? focused : pick(e.clientX, e.clientY) };
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
   canvas.setPointerCapture(e.pointerId);
+  if (pointers.size === 2 && focused >= 0) {
+    pinch = { d: pinchDist(), zoom };
+    if (down) down.moved = true;
+    return;
+  }
+  down = { x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, moved: false, item: focused >= 0 ? focused : pick(e.clientX, e.clientY) };
 });
 canvas.addEventListener("pointermove", (e) => {
+  if (pointers.has(e.pointerId)) pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (pinch && pointers.size === 2) { setZoom(pinch.zoom * pinchDist() / pinch.d); return; }
   if (down) {
     if (Math.abs(e.clientX - down.x) + Math.abs(e.clientY - down.y) > 6) { down.moved = true; canvas.classList.add("drag"); }
-    if (down.moved && down.item >= 0) { const it = items[down.item]; const dx = e.clientX - down.lx; it.angle += dx * 0.012; it.vel = dx * 0.6; }
-    down.lx = e.clientX;
+    if (down.moved && down.item >= 0) {
+      const it = items[down.item], dx = e.clientX - down.lx, dy = e.clientY - down.ly;
+      it.angle += dx * 0.012; it.vel = dx * 0.6;
+      it.pitch += dy * 0.012;
+    }
+    down.lx = e.clientX; down.ly = e.clientY;
     return;
   }
   if (e.pointerType === "mouse") {
@@ -544,16 +564,40 @@ canvas.addEventListener("pointermove", (e) => {
     canvas.classList.toggle("hover", hovered >= 0);
   }
 });
-canvas.addEventListener("pointerup", (e) => {
+function release(e) {
+  pointers.delete(e.pointerId);
+  if (pinch) { if (pointers.size < 2) pinch = null; if (pointers.size === 0) down = null; return; }
   canvas.classList.remove("drag");
-  if (down && !down.moved) {
+  if (e.type === "pointerup" && down && !down.moved) {
     const i = pick(e.clientX, e.clientY);
     if (focused < 0) { if (i >= 0) focus(i); }
     else if (i < 0) focus(-1);
   }
   down = null;
-});
+}
+canvas.addEventListener("pointerup", release);
+canvas.addEventListener("pointercancel", release);
 canvas.addEventListener("pointerleave", () => { if (!down) { hovered = -1; canvas.classList.remove("hover"); } });
+
+/* Scroll (or pinch) zooms the open device; in the grid, scrolling over a device opens it. Double-click resets the view. */
+let zoom = 1;
+const ZOOM_MIN = 0.5, ZOOM_MAX = 4;
+function setZoom(z) {
+  zoom = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, z));
+  applyTargets();
+}
+canvas.addEventListener("wheel", (e) => {
+  e.preventDefault();
+  if (focused < 0) {
+    const i = pick(e.clientX, e.clientY);
+    if (i >= 0 && e.deltaY < 0) focus(i);
+    return;
+  }
+  /* trackpads send small pixel deltas, mouse wheels send big line steps; both feel the same here */
+  const dy = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY;
+  setZoom(zoom * Math.exp(-dy * 0.0015));
+}, { passive: false });
+canvas.addEventListener("dblclick", () => { if (focused >= 0) { items[focused].pitch = 0; setZoom(1); } });
 
 /* ───────────────────────── loop ───────────────────────── */
 
@@ -598,6 +642,14 @@ function frame(now) {
     if (still) it.vel = 0;
     it.angle += it.vel * dt;
     it.spin.rotation.y = it.angle;
+    /* flip: held while open, eased back home (the short way round) once it is back in the grid */
+    const dragging = down && down.item === i && down.moved;
+    if (!dragging && i !== focused && it.pitch !== 0) {
+      it.pitch = Math.atan2(Math.sin(it.pitch), Math.cos(it.pitch));
+      it.pitch *= Math.exp(-dt * 5);
+      if (Math.abs(it.pitch) < 1e-4) it.pitch = 0;
+    }
+    it.tilt.rotation.x = TILT + it.pitch;
   });
   placeTag();
   renderer.render(scene, camera);
