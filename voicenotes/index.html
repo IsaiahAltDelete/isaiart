@@ -84,7 +84,7 @@ h1 {
     flex-wrap: wrap;
     justify-content: center;
     gap: 8px;
-    margin: 0 0 48px;
+    margin: 0 0 26px;
     padding: 0;
     list-style: none;
     font-size: 13px;
@@ -96,6 +96,31 @@ h1 {
     font-weight: 500;
 }
 .meta li.on { background: var(--orange); border-color: var(--ink); color: #fff; }
+.dl {
+    display: flex;
+    width: max-content;
+    margin: 0 auto 8px;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 22px;
+    background: var(--orange);
+    color: #fff;
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    box-shadow: 0 4px 0 var(--ink);
+    font: 600 16px/1 Poppins, sans-serif;
+    text-decoration: none;
+    transition: transform .1s, box-shadow .1s;
+}
+.dl:hover { transform: translateY(1px); box-shadow: 0 3px 0 var(--ink); }
+.dl:active { transform: translateY(4px); box-shadow: 0 0 0 var(--ink); }
+.dl svg { width: 18px; height: 18px; }
+.size {
+    margin: 0 0 48px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--soft);
+}
 
 h2 {
     margin: 40px 0 10px;
@@ -176,6 +201,12 @@ code {
         <li>No account</li>
     </ul>
 
+    <a class="dl" href="VoiceNotes-1.4.apk" download="VoiceNotes-1.4.apk" type="application/vnd.android.package-archive">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+        Download VoiceNotes-1.4.apk
+    </a>
+    <p class="size">8.7 MB &middot; Android 10 or newer &middot; open it on your phone</p>
+
     <h2>What it is</h2>
     <p>Voice Notes is a recorder for Android. Tap the black bar, talk, and your words show up on screen while you're still speaking. When you stop, you have the audio and the text side by side, already tidied up. There's no sign-in or subscription, and no server in between. The speech engine, the cleanup and your notes all live on the phone.</p>
 
@@ -203,7 +234,8 @@ code {
     <p>Notes are saved in the app's own storage on your phone, as plain text next to a small audio file (about a third of a megabyte a minute). The app never uploads them. The only network use comes from Google's on-device AI library: the one-time Gemini Nano download, and the anonymous usage stats that library sends.</p>
 
     <h2>Get it</h2>
-    <p>Voice Notes isn't on the Play Store. It's installed straight from its APK file: open it on the phone, allow installs from that source when Android asks, and tap Install. Live transcription needs Android 13 or newer, and Gemini Nano cleanup needs a phone that supports it, such as a recent Galaxy or Pixel.</p>
+    <p>Voice Notes isn't on the Play Store, so it installs straight from the APK above. On your phone, tap the download, open the file, allow installs from your browser when Android asks, and tap Install. If Play Protect warns that the app is unknown, tap More details, then Install anyway: it's a personal build that Google hasn't reviewed.</p>
+    <p>It installs on Android 10 and up. Transcription needs Android 13 or newer, and Gemini Nano cleanup needs a phone that supports it, such as a recent Galaxy or Pixel.</p>
     <p class="small">New versions install over old ones, so your notes carry over.</p>
 </main>
 
