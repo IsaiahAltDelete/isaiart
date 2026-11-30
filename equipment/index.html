@@ -37,6 +37,39 @@ canvas#stage.drag { cursor: grabbing; }
 .picker:focus-within { clip-path: none; width: auto; height: auto; left: 16px; bottom: 16px; top: auto; display: flex; flex-wrap: wrap; gap: 6px; z-index: 5; max-width: calc(100% - 32px); }
 .picker button { font: inherit; background: var(--paper); color: var(--ink); border: 1px solid var(--ink); padding: 4px 8px; }
 
+/* Search, top center. It hides while a device is open. */
+.search {
+  position: fixed; z-index: 5; top: 16px; left: 50%; transform: translateX(-50%);
+  width: min(420px, calc(100% - 32px)); display: flex; align-items: center; gap: 8px;
+  background: var(--paper); border: 1px solid var(--ink); padding: 0 10px;
+  transition: opacity .2s var(--ease), visibility 0s;
+}
+.search.off { opacity: 0; visibility: hidden; transition: opacity .2s var(--ease), visibility 0s linear .2s; }
+.search label { color: var(--ink-2); font-size: 14px; white-space: nowrap; }
+.search input {
+  flex: 1; min-width: 0; font: 15px/1 var(--mono); color: var(--ink); background: transparent;
+  border: 0; outline: 0; padding: 10px 0; -webkit-appearance: none; appearance: none;
+}
+.search input::placeholder { color: var(--ink-3); }
+.search input::-webkit-search-cancel-button { display: none; }
+.search kbd { font: 12px/1 var(--mono); color: var(--ink-3); border: 1px solid var(--line); padding: 3px 5px; }
+.search .clear { font: inherit; font-size: 13px; color: var(--ink-2); background: none; border: 0; cursor: pointer; padding: 4px; }
+.search .clear:hover { color: var(--ink); }
+.search:focus-within { outline: 2px solid var(--ink); outline-offset: 2px; }
+@media (hover: none) { .search kbd { display: none; } }
+.empty { position: fixed; z-index: 3; top: 50%; left: 0; right: 0; text-align: center; color: var(--ink-2); font-size: 14px; display: none; }
+.empty.on { display: block; }
+
+/* Hover label: pops out under the device the pointer is on. */
+.tag {
+  position: fixed; z-index: 3; left: 0; top: 0; pointer-events: none;
+  font-size: 13px; line-height: 1.3; color: var(--paper); background: var(--ink);
+  padding: 5px 9px; white-space: nowrap; text-align: center;
+  opacity: 0; transform: translate(-50%, -4px); transition: opacity .15s var(--ease), transform .15s var(--ease);
+}
+.tag small { display: block; font-size: 11px; color: rgba(255,255,255,.62); letter-spacing: .04em; }
+.tag.on { opacity: 1; transform: translate(-50%, 0); }
+
 /* Loading line, bottom left; it fades once every model is in. */
 .status { position: fixed; z-index: 3; left: 16px; bottom: 14px; font-size: 12px; color: var(--ink-3); letter-spacing: .04em; transition: opacity .4s; pointer-events: none; }
 .status.done { opacity: 0; }
@@ -126,6 +159,14 @@ p { margin: 0; }
 <button class="x" id="close" type="button" aria-label="Close readout">[esc] close</button>
 <aside class="panel" id="panel" aria-live="polite"></aside>
 <div class="status" id="status" aria-hidden="true">loading 0/16</div>
+<form class="search" id="search" role="search" onsubmit="return false">
+  <label for="q">&gt; find</label>
+  <input type="search" id="q" placeholder="modem, wifi 7, SAX2V1S…" autocomplete="off" spellcheck="false" aria-label="Search equipment">
+  <button type="button" class="clear" id="clear" aria-label="Clear search" hidden>[x]</button>
+  <kbd aria-hidden="true">/</kbd>
+</form>
+<div class="empty" id="empty" aria-live="polite">no matches</div>
+<div class="tag" id="tag" aria-hidden="true"></div>
 
 <script type="module">
 import * as THREE from "three";
@@ -281,7 +322,8 @@ const items = DEVICES.map((d, i) => {
   spin.add(face); tilt.add(spin); root.add(tilt); scene.add(root);
   root.visible = false;
   return {
-    d, root, tilt, spin, face, content: null, fitW: 1, fitH: 1, ready: false,
+    d, root, tilt, spin, face, content: null, fitW: 1, fitH: 1, ready: false, match: true,
+    hay: [d.name, GROUPS[d.group], d.lit, ...d.specs.flat()].join(" ").toLowerCase(),
     pos: new THREE.Vector3(), scl: 0.001, tPos: new THREE.Vector3(), tScl: 1,
     vel: 0.4, angle: 0, hover: 0 };
 });
@@ -350,17 +392,30 @@ function layout() {
   viewH = 2 * CAM_Z * Math.tan(THREE.MathUtils.degToRad(FOV / 2));
   viewW = viewH * camera.aspect;
   narrow = W <= 760 || W / H <= 1;
-  /* tall phone screens get three bigger columns; everything else gets a 4 x 4 grid */
-  const cols = H / W > 1.5 ? 3 : 4, rows = Math.ceil(items.length / cols);
-  const padX = narrow ? 0.03 : 0.08, padY = narrow ? 0.04 : 0.06;
-  const cw = (1 - padX * 2) / cols, chh = (1 - padY * 2) / rows;
-  items.forEach((it, i) => {
+  /* tall phone screens get three bigger columns; everything else gets a 4 x 4 grid.
+     A search re-flows the matches into a smaller grid, capped so one result does not fill the screen. */
+  const tall = H / W > 1.5, maxCols = tall ? 3 : 4;
+  const shown = items.filter((it) => it.match), n = Math.max(1, shown.length);
+  const cols = Math.min(maxCols, n), rows = Math.ceil(n / cols);
+  const fullRows = Math.ceil(items.length / maxCols);
+  const padX = narrow ? 0.03 : 0.08, padBottom = narrow ? 0.03 : 0.05;
+  const padTop = Math.min(0.2, 72 / H);   // room for the search bar
+  const span = (f, k) => (1 - f) / k;
+  const fill = narrow ? 0.72 : 0.62;
+  /* cell size of the full grid; search results never get bigger than 1.6x that */
+  const fullCw = span(padX * 2, maxCols), fullCh = span(padTop + padBottom, fullRows);
+  const cw = span(padX * 2, cols), chh = Math.min(span(padTop + padBottom, rows), fullCh * 1.6);
+  const top = padTop + (1 - padTop - padBottom - chh * rows) / 2;
+  shown.forEach((it, i) => {
     const c = i % cols, r = Math.floor(i / cols);
-    const fx = padX + cw * (c + 0.5), fy = padY + chh * (r + 0.5);
+    /* center a short last row */
+    const inRow = r === rows - 1 ? n - r * cols : cols, offset = (cols - inRow) * cw / 2;
+    const fx = padX + offset + cw * (c + 0.5), fy = top + chh * (r + 0.5);
     it.gridPos = screenToWorld(fx, fy);
-    const fill = narrow ? 0.72 : 0.62;
-    it.gridScl = MASS[it.d.id] * Math.min((cw * viewW * fill) / it.fitW, (chh * viewH * fill) / it.fitH);
+    const cap = Math.min((fullCw * 1.6 * viewW * fill) / it.fitW, (fullCh * 1.6 * viewH * fill) / it.fitH);
+    it.gridScl = MASS[it.d.id] * Math.min(cap, (cw * viewW * fill) / it.fitW, (chh * viewH * fill) / it.fitH);
   });
+  items.forEach((it) => { if (!it.match) { it.gridPos = it.gridPos || screenToWorld(0.5, 0.5); it.gridScl = 0.0001; } });
   const focusPos = narrow ? screenToWorld(0.5, 0.2) : screenToWorld(0.3, 0.5);
   const fw = narrow ? viewW * 0.66 : viewW * 0.42, fh = narrow ? viewH * 0.28 : viewH * 0.6;
   items.forEach((it) => { it.focusPos = focusPos; it.focusScl = Math.min(fw / it.fitW, fh / it.fitH); });
@@ -369,7 +424,7 @@ function layout() {
 
 function applyTargets() {
   items.forEach((it, i) => {
-    if (focused < 0) { it.tPos.copy(it.gridPos); it.tScl = it.ready ? it.gridScl : 0.0001; }
+    if (focused < 0) { it.tPos.copy(it.gridPos); it.tScl = it.ready && it.match ? it.gridScl : 0.0001; }
     else if (i === focused) { it.tPos.copy(it.focusPos); it.tScl = it.focusScl; }
     else { it.tPos.copy(it.gridPos); it.tScl = 0.0001; }
   });
@@ -407,25 +462,55 @@ function focus(i) {
   if (i === focused) return;
   if (i >= 0 && !items[i].ready) return;
   focused = i;
+  searchEl.classList.toggle("off", i >= 0);
+  emptyEl.classList.toggle("on", i < 0 && !items.some((it) => it.match));
   if (i < 0) {
     panel.classList.remove("open"); closeBtn.classList.remove("open");
     document.title = "Equipment";
   } else {
+    if (document.activeElement === qEl) qEl.blur();
     renderPanel(i); closeBtn.classList.add("open");
     items[i].vel = Math.max(items[i].vel, 3);
     document.title = `${DEVICES[i].name} · Equipment`;
   }
   applyTargets();
 }
-const step = (dir) => { let j = focused; do { j = (j + dir + DEVICES.length) % DEVICES.length; } while (!items[j].ready && j !== focused); focus(j); };
+/* prev / next walk the search results when there is a search, otherwise all sixteen */
+const step = (dir) => { let j = focused; do { j = (j + dir + DEVICES.length) % DEVICES.length; } while ((!items[j].ready || !items[j].match) && j !== focused); focus(j); };
 
 panel.addEventListener("click", (e) => { const b = e.target.closest("[data-go]"); if (b) step(+b.dataset.go); });
 closeBtn.addEventListener("click", () => focus(-1));
 addEventListener("keydown", (e) => {
-  if (e.key === "Escape") focus(-1);
-  else if (focused >= 0 && e.key === "ArrowRight") step(1);
-  else if (focused >= 0 && e.key === "ArrowLeft") step(-1);
+  const typing = document.activeElement === qEl;
+  if (e.key === "Escape") { if (typing && qEl.value) setQuery(""); else if (typing) qEl.blur(); else focus(-1); }
+  else if (e.key === "/" && !typing && focused < 0) { e.preventDefault(); qEl.focus(); }
+  else if (!typing && focused >= 0 && e.key === "ArrowRight") step(1);
+  else if (!typing && focused >= 0 && e.key === "ArrowLeft") step(-1);
 });
+
+/* ───────────────────────── search ───────────────────────── */
+
+const searchEl = document.getElementById("search"), qEl = document.getElementById("q");
+const clearEl = document.getElementById("clear"), emptyEl = document.getElementById("empty");
+function setQuery(v) {
+  if (qEl.value !== v) qEl.value = v;
+  /* every word has to appear somewhere: name, type, description or specs.
+     A bare number only matches a whole number, so "wifi 7" does not pick up "6.75 W". */
+  const words = v.toLowerCase().split(/\s+/).filter(Boolean).map((w) => {
+    const e = w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    return new RegExp(/^\d+$/.test(w) ? `(?<![\\w.])${e}(?![\\w.])` : e);
+  });
+  items.forEach((it) => { it.match = words.every((re) => re.test(it.hay)); });
+  clearEl.hidden = !v;
+  emptyEl.classList.toggle("on", focused < 0 && !items.some((it) => it.match));
+  hovered = -1;
+  layout();
+}
+qEl.addEventListener("input", () => setQuery(qEl.value));
+qEl.addEventListener("keydown", (e) => {
+  if (e.key === "Enter") { const j = items.findIndex((it) => it.match && it.ready); if (j >= 0) focus(j); }
+});
+clearEl.addEventListener("click", () => { setQuery(""); qEl.focus(); });
 const picker = document.getElementById("picker");
 DEVICES.forEach((d, i) => {
   const b = document.createElement("button"); b.type = "button"; b.textContent = d.name;
@@ -438,7 +523,7 @@ const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 function pick(x, y) {
   ndc.set((x / W) * 2 - 1, -(y / H) * 2 + 1);
   ray.setFromCamera(ndc, camera);
-  const targets = (focused < 0 ? items : [items[focused]]).filter((it) => it.ready).map((it) => it.content);
+  const targets = (focused < 0 ? items.filter((it) => it.match) : [items[focused]]).filter((it) => it.ready).map((it) => it.content);
   const hit = ray.intersectObjects(targets, true)[0];
   return hit ? hit.object.userData.item : -1;
 }
@@ -472,6 +557,25 @@ canvas.addEventListener("pointerleave", () => { if (!down) { hovered = -1; canva
 
 /* ───────────────────────── loop ───────────────────────── */
 
+/* The hover label sits just under the device's footprint, centered on it. */
+const tagEl = document.getElementById("tag"), tagPt = new THREE.Vector3();
+let tagFor = -1;
+function placeTag() {
+  const show = focused < 0 && hovered >= 0 && items[hovered].match && !down;
+  tagEl.classList.toggle("on", show);
+  if (!show) return;
+  const it = items[hovered];
+  if (tagFor !== hovered) {
+    tagFor = hovered;
+    tagEl.innerHTML = `${esc(it.d.name)}<small>${esc(GROUPS[it.d.group])}</small>`;
+  }
+  tagPt.set(it.pos.x, it.pos.y - (it.fitH * it.root.scale.x) / 2, 0).project(camera);
+  const x = (tagPt.x + 1) / 2 * W, y = (1 - tagPt.y) / 2 * H + 10;
+  const half = tagEl.offsetWidth / 2 + 8;
+  tagEl.style.left = Math.min(W - half, Math.max(half, x)) + "px";
+  tagEl.style.top = y + "px";
+}
+
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const params = new URLSearchParams(location.search);
 const still = params.has("still");
@@ -495,6 +599,7 @@ function frame(now) {
     it.angle += it.vel * dt;
     it.spin.rotation.y = it.angle;
   });
+  placeTag();
   renderer.render(scene, camera);
   requestAnimationFrame(frame);
 }
