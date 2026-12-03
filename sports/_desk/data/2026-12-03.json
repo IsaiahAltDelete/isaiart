@@ -1,0 +1,298 @@
+{
+ "date": "2026-12-03",
+ "updated": "2026-12-03T07:56:00-05:00",
+ "dst_note": "Eastern, Central, Mountain and Pacific are on standard time. Arizona matches Mountain time; Hawaii is five hours behind Eastern. Venue timezones are listed on every card.",
+ "light_day_note": "",
+ "headlines": [
+  "Chiefs at Rams, Thursday Night Football (8:15 PM ET, Prime Video)",
+  "No. 1 South Carolina at No. 9 Duke, women’s basketball (7:00 PM ET, ESPN)",
+  "No. 12 Notre Dame at No. 13 Vanderbilt, women’s basketball (9:00 PM ET, ESPN)"
+ ],
+ "leagues": [
+  {
+   "key": "NFL",
+   "name": "NFL",
+   "subtitle": "Week 13",
+   "note": "Thursday Night Football"
+  },
+  {
+   "key": "NCAAW",
+   "name": "Women's College Basketball",
+   "subtitle": "Regular season",
+   "note": "AP Top 25 teams on national TV"
+  },
+  {
+   "key": "NHL",
+   "name": "NHL",
+   "subtitle": "Regular season",
+   "note": "ESPN+ national streams"
+  },
+  {
+   "key": "NCAAM",
+   "name": "Men's College Basketball",
+   "subtitle": "Regular season",
+   "note": "AP Top 25 teams on national TV"
+  }
+ ],
+ "footer_note": "Eight qualifying events fall inside Thursday’s Eastern calendar day. Regional NHL and NBA games, NBA TV games, and ranked college basketball games streaming only on ESPN+, SECN+, ACCNX or B1G+ are excluded.",
+ "sources": [
+  {
+   "label": "ESPN NFL scoreboard",
+   "url": "https://www.espn.com/nfl/scoreboard/_/week/13/year/2026/seasontype/2"
+  },
+  {
+   "label": "ESPN women's college basketball scoreboard",
+   "url": "https://www.espn.com/womens-college-basketball/scoreboard/_/date/20261203"
+  },
+  {
+   "label": "NHL schedule API",
+   "url": "https://api-web.nhle.com/v1/schedule/2026-12-03"
+  },
+  {
+   "label": "ESPN men's college basketball scoreboard",
+   "url": "https://www.espn.com/mens-college-basketball/scoreboard/_/date/20261203"
+  },
+  {
+   "label": "ESPN NBA scoreboard",
+   "url": "https://www.espn.com/nba/scoreboard/_/date/20261203"
+  }
+ ],
+ "events": [
+  {
+   "id": "ncaam-wiu-iu",
+   "league": "NCAAM",
+   "label": "NCAAM • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Western Illinois Leathernecks",
+     "abbr": "WIU",
+     "detail": "2–8"
+    },
+    {
+     "name": "Indiana Hoosiers",
+     "abbr": "IU",
+     "detail": "No. 19 • 9–0"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-03T18:00:00-05:00",
+   "watch": "Big Ten Network",
+   "streaming": "TBD",
+   "coverage_type": "National",
+   "coverage": "National Big Ten Network window.",
+   "venue": "Simon Skjodt Assembly Hall, Bloomington, Ind.",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "Unbeaten No. 19 Indiana at home.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaaw-sc-duke",
+   "league": "NCAAW",
+   "label": "NCAAW • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "South Carolina Gamecocks",
+     "abbr": "SC",
+     "detail": "No. 1 • 9–0"
+    },
+    {
+     "name": "Duke Blue Devils",
+     "abbr": "DUKE",
+     "detail": "No. 9 • 6–1"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-03T19:00:00-05:00",
+   "watch": "ESPN",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National ESPN window.",
+   "venue": "Cameron Indoor Stadium, Durham, N.C.",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "Unbeaten No. 1 South Carolina visits No. 9 Duke.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaaw-clem-uk",
+   "league": "NCAAW",
+   "label": "NCAAW • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Clemson Tigers",
+     "abbr": "CLEM",
+     "detail": "9–1"
+    },
+    {
+     "name": "Kentucky Wildcats",
+     "abbr": "UK",
+     "detail": "No. 11 • 8–0"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-03T19:00:00-05:00",
+   "watch": "ESPN2",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National ESPN2 window.",
+   "venue": "Rupp Arena, Lexington, Ky.",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "Unbeaten No. 11 Kentucky at home.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaaw-ou-syr",
+   "league": "NCAAW",
+   "label": "NCAAW • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Oklahoma Sooners",
+     "abbr": "OU",
+     "detail": "No. 14 • 8–0"
+    },
+    {
+     "name": "Syracuse Orange",
+     "abbr": "SYR",
+     "detail": "7–1"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-03T19:00:00-05:00",
+   "watch": "ESPNU",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National ESPNU window.",
+   "venue": "JMA Wireless Dome, Syracuse, N.Y.",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "Unbeaten No. 14 Oklahoma on the road.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "nhl-nyi-phi",
+   "league": "NHL",
+   "label": "NHL • Regular season",
+   "flags": [
+    "ESPN+ • Hulu"
+   ],
+   "competitors": [
+    {
+     "name": "New York Islanders",
+     "abbr": "NYI",
+     "detail": "",
+     "logo": "nhl/nyi"
+    },
+    {
+     "name": "Philadelphia Flyers",
+     "abbr": "PHI",
+     "detail": "",
+     "logo": "nhl/phi"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-03T19:30:00-05:00",
+   "watch": "ESPN+ • Hulu • Disney+",
+   "streaming": "ESPN+",
+   "coverage_type": "Streaming exclusive",
+   "coverage": "National U.S. streaming window; no national TV broadcast is listed.",
+   "venue": "Xfinity Mobile Arena, Philadelphia",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "First of two ESPN+ national streams tonight.",
+   "blackout": "Streaming subscription required. Local team-network availability varies by market."
+  },
+  {
+   "id": "nfl-kc-lar",
+   "league": "NFL",
+   "label": "NFL • Week 13",
+   "flags": [
+    "Thursday Night Football"
+   ],
+   "competitors": [
+    {
+     "name": "Kansas City Chiefs",
+     "abbr": "KC",
+     "detail": "8–3",
+     "logo": "nfl/kc"
+    },
+    {
+     "name": "Los Angeles Rams",
+     "abbr": "LAR",
+     "detail": "7–4",
+     "logo": "nfl/lar"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-03T20:15:00-05:00",
+   "watch": "Prime Video",
+   "streaming": "Prime Video",
+   "coverage_type": "Streaming exclusive",
+   "coverage": "National Prime Video window.",
+   "venue": "SoFi Stadium, Inglewood, Calif.",
+   "venue_tz": "Pacific Standard Time",
+   "notes": "Two winning teams open Week 13. Kickoff is 5:15 p.m. local.",
+   "blackout": "Prime Video subscription required; local broadcast availability in the team markets may vary. NFL+ restrictions may apply."
+  },
+  {
+   "id": "ncaaw-nd-van",
+   "league": "NCAAW",
+   "label": "NCAAW • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Notre Dame Fighting Irish",
+     "abbr": "ND",
+     "detail": "No. 12 • 7–0"
+    },
+    {
+     "name": "Vanderbilt Commodores",
+     "abbr": "VAN",
+     "detail": "No. 13 • 8–1"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-03T21:00:00-05:00",
+   "watch": "ESPN",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National ESPN window.",
+   "venue": "Memorial Gymnasium, Nashville, Tenn.",
+   "venue_tz": "Central Standard Time",
+   "notes": "Ranked matchup; unbeaten No. 12 Notre Dame on the road. 8 p.m. local tip.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "nhl-dal-sea",
+   "league": "NHL",
+   "label": "NHL • Regular season",
+   "flags": [
+    "ESPN+ • Hulu"
+   ],
+   "competitors": [
+    {
+     "name": "Dallas Stars",
+     "abbr": "DAL",
+     "detail": "",
+     "logo": "nhl/dal"
+    },
+    {
+     "name": "Seattle Kraken",
+     "abbr": "SEA",
+     "detail": "",
+     "logo": "nhl/sea"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-03T22:00:00-05:00",
+   "watch": "ESPN+ • Hulu • Disney+",
+   "streaming": "ESPN+",
+   "coverage_type": "Streaming exclusive",
+   "coverage": "National U.S. streaming window; no national TV broadcast is listed.",
+   "venue": "Climate Pledge Arena, Seattle",
+   "venue_tz": "Pacific Standard Time",
+   "notes": "Late West Coast stream. Puck drop is 7:00 p.m. local.",
+   "blackout": "Streaming subscription required. Local team-network availability varies by market."
+  }
+ ]
+}
