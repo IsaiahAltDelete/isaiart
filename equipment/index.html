@@ -215,6 +215,10 @@ const SRC = {
   clikr: ["Program your remote: CLIKR-5 UR5U-8780L / 8790L", "https://www.spectrum.net/support/remote/universal-clikr-5-ur5u-8780l-8790l"],
   ur3: ["Program your remote: UR3-SR3M/UR3-SR3S", "https://www.spectrum.net/support/remote/ur3-sr3mur3-sr3s"],
   rc122: ["Program your remote: Philips RC122", "https://www.spectrum.net/support/remote/philips-rc122"],
+  mdu: ["Spectrum D3.1 MDU Modem User Guide", "https://manuals.plus/spectrum/d3-1-mdu-modem-manual"],
+  mduFcc: ["FCC ID H8NMAX2V1K (WiFi 6E MDU Router)", "https://fccid.io/H8NMAX2V1K"],
+  cablelabs: ["Charter equipment energy table (CableLabs)", "https://energy.cablelabs.com/?p=544"],
+  ready: ["Spectrum Ready for MDU and bulk access (Lightwave)", "https://www.lightwaveonline.com/home/article/55236223/spectrums-spectrum-ready-enables-instant-mdu-bulk-single-family-broadband-access"],
 };
 
 const GROUPS = { modems: "Modem", routers: "WiFi router", extenders: "Extender", backup: "Battery backup", tv: "Xumo TV", remotes: "Remote" };
@@ -234,14 +238,14 @@ const DEVICES = [
     src: [SRC.energy] },
   {
     id: "wall-modem", name: "DOCSIS 3.1 Wall Modem", group: "modems",
-    lit: "A DOCSIS 3.1 modem for apartment buildings and other multi-dwelling units (MDU). It mounts flat against the wall instead of sitting on a shelf.",
-    specs: [["Model", "EA2251SCS"], ["Listed as", "Spectrum D3.1 MDU Modem"], ["Standard", "DOCSIS 3.1"], ["Built for", "Multi-dwelling units"]],
-    src: [SRC.manuals] },
+    lit: "A DOCSIS 3.1 modem for apartment buildings and other multi-dwelling units (MDU). It ships with a wall bracket and mounts flat against the wall instead of sitting on a shelf. Its 2.5G Ethernet port also supplies Power over Ethernet.",
+    specs: [["Listed as", "Spectrum D3.1 MDU Modem"], ["Standard", "DOCSIS 3.1"], ["Ports", "2.5G PoE WAN, 2 phone, coax"], ["Built for", "Multi-dwelling units"]],
+    src: [SRC.mdu, SRC.manuals] },
   {
     id: "fiber", name: "Fiber Modem (ONU)", group: "modems",
     lit: "An optical network unit, which Spectrum calls the SONU. It sits at the end of a fiber line and converts the optical signal to Ethernet. Spectrum also lists it as a modem and voice combo. At about 6 W idle, it draws the least power of any modem in Spectrum's table.",
-    specs: [["Models", "SONUV1H (Humax), SONUV1S (Sagemcom)"], ["Type", "Optical network unit"], ["Idle power", "6 W"], ["Also serves as", "Modem / voice combo"]],
-    src: [SRC.energy, SRC.manuals] },
+    specs: [["Models", "SONUV1H (Humax), SONUV1S (Sagemcom), SONUV1N (Hitron)"], ["Type", "Optical network unit"], ["Idle power", "6 W"], ["Also serves as", "Modem / voice combo"]],
+    src: [SRC.energy, SRC.cablelabs, SRC.manuals] },
   {
     id: "router", name: "Invincible WiFi Router", group: "routers",
     lit: "A WiFi 7 router with built-in 5G cellular, paired with an external battery. It monitors both the primary internet connection and household power. If either drops, it switches to cellular automatically and can stay online for up to eight hours. It switches back on its own when service returns, with no need to reconnect devices. It must stay connected to the home's cable modem at the service address.",
@@ -259,9 +263,9 @@ const DEVICES = [
     src: [SRC.energy, SRC.advanced] },
   {
     id: "wifi6e-wall", name: "WiFi 6E Wall Router", group: "routers",
-    lit: "A WiFi 6E router for apartment buildings and other multi-dwelling units. Like the MDU modem, it is built to mount to the wall.",
-    specs: [["Model", "MAX2V1K"], ["Listed as", "WiFi 6E MDU Router"], ["Standard", "WiFi 6E"], ["Built for", "Multi-dwelling units"]],
-    src: [SRC.manuals] },
+    lit: "A WiFi 6E router for apartment buildings and other multi-dwelling units. Like the MDU modem, it is built to mount to the wall. Its 10G WAN port takes a cable modem or a Spectrum fiber ONU, and it runs on Power over Ethernet. Spectrum Ready buildings, where service works on move-in day, put a WiFi 6E MDU router in each unit, paired with an ONU and a PoE injector.",
+    specs: [["Model", "MAX2V1K (Askey)"], ["Listed as", "Spectrum WiFi 6E MDU Router"], ["Standard", "WiFi 6E"], ["Ports", "10G WAN, 2 × 2.5G LAN"], ["Built for", "Multi-dwelling units, Spectrum Ready"]],
+    src: [SRC.mduFcc, SRC.ready, SRC.manuals] },
   {
     id: "wifi6", name: "WiFi 6 Router", group: "routers",
     lit: "The Advanced WiFi 6 router, built by three manufacturers to one design. It runs on the 2.4 and 5 GHz bands.",

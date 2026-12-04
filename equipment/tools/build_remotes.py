@@ -654,9 +654,28 @@ class Remote:
             raise ValueError(kind)
 
     # ── logos ──
+    def glyph_box(self, s, cap, font="bold"):
+        """Bounds in crop px of centred text, relative to its anchor: (x0, x1, y_top, y_bot) per vertex list."""
+        cu = bpy.data.curves.new("t", "FONT"); cu.body = s; cu.font = FONTS[font]
+        cu.align_x = "CENTER"; cu.align_y = "CENTER"; cu.size = 1.0; cu.resolution_u = 2
+        ob = bpy.data.objects.new("t", cu); bpy.context.scene.collection.objects.link(ob)
+        me = bpy.data.meshes.new_from_object(ob.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+        k = (cap * self.s / 0.716) / self.s
+        pts = [(v.co.x * k, -v.co.y * k) for v in me.vertices]
+        bpy.data.objects.remove(ob); bpy.data.curves.remove(cu); bpy.data.meshes.remove(me)
+        return pts
+
     def spectrum(self, X, Y, cap, mat="legend", arrow="blue"):
+        # Wordmark arrow: a small gap after the "m", about 0.6 x-height tall, centred on the x-height.
         self.text("Spectrum", X, Y, cap, mat, 0, None, "bold")
-        self.flat(tri(cap * 0.55, cap * 0.42, 1), X + cap * 3.35, Y + cap * 0.18, 90, self.front, arrow)
+        pts = self.glyph_box("Spectrum", cap)
+        x1 = max(p[0] for p in pts)
+        m = [p for p in pts if p[0] > x1 - cap * 0.55]
+        top, bot = min(p[1] for p in m), max(p[1] for p in m)
+        xh = bot - top
+        h = xh * 0.6
+        w = h * 0.8
+        self.flat(tri(h, w, 1), X + x1 + xh * 0.16 + w / 2, Y + (top + bot) / 2, 90, self.front, arrow)
 
     def charter(self, X, Y, cap, mat="teal", mark="lime", y0=None):
         y0 = self.front if y0 is None else y0
@@ -839,11 +858,10 @@ def silver():
     r.back_text("www.chartercom.com", 234, 162, 20, "legend", font="reg")
     F = r.front - 0.006
     K = dict(y0=F)
-    r.text("SYSTEM", 92, 74, 8, "ink", 0, F)
-    r.key("pill", 100, 105, 96, 40, mat="whitekey", rot=-8, label="ON/OFF", lmat="red", cap=13, **K)
+    r.key("pill", 114, 108, 92, 38, mat="whitekey", rot=-8, label="ON/OFF", lmat="red", cap=13, **K)
     r.key("pill", 234, 88, 80, 30, mat="graykey", label="SET UP", cap=9, **K)
-    r.key("pill", 356, 105, 96, 40, mat="red", rot=8, label="POWER", cap=13, **K)
-    for t, x, y in (("AUX", 80, 180), ("DVD", 180, 152), ("TV", 280, 152), ("CBL", 380, 180)):
+    r.key("pill", 354, 108, 92, 38, mat="red", rot=8, label="POWER", cap=13, **K)
+    for t, x, y in (("AUX", 92, 178), ("DVD", 185, 152), ("TV", 283, 152), ("CBL", 376, 178)):
         r.key("circle", x, y, 50, mat="whitekey", label=t, lmat="ink", cap=11, **K)
     r.key("pill", 234, 207, 86, 28, mat="blue", label="MENU", cap=9, **K)
     r.key("pill", 132, 248, 94, 34, mat="blue", rot=-40, label="GUIDE", cap=9, **K)
@@ -881,22 +899,22 @@ def silver():
     r.key("rect", 130, 878, 50, 50, icon="stop", isz=40, **K)
     r.key("rect", 232, 878, 50, 50, icon="pause", isz=40, **K)
     r.key("circle", 337, 878, 54, mat="red", icon="rec", isz=40, **K)
-    r.stroke([(64, 915), (404, 915)], 3, F, "silver")
+    r.stroke([(96, 915), (372, 915)], 3, F, "silver")
     labels = ["1", "2 abc", "3 def", "4 ghi", "5 jkl", "6 mno", "7 pqrs", "8 tuv", "9 wxyz", "INPUT", "0 _", "#"]
     for i, t in enumerate(labels):
         r.key("pill", (130, 232, 330)[i % 3], (943, 1007, 1072, 1137)[i // 3], 82, 34, mat="graykey", label=t, cap=11, **K)
     r.text("SHIFT", 130, 1110, 8, "ink", 0, F); r.text("ASPECT", 330, 1110, 8, "ink", 0, F)
-    r.stroke([(64, 1165), (404, 1165)], 3, F, "silver")
+    r.stroke([(96, 1165), (372, 1165)], 3, F, "silver")
     r.text("PICTURE-IN-PICTURE", 234, 1180, 7, "ink", 0, F)
-    r.stroke([(84, 1180), (150, 1180)], 2, F, "ink"); r.stroke([(318, 1180), (392, 1180), (392, 1290), (380, 1290)], 2, F, "ink")
+    r.stroke([(96, 1180), (150, 1180)], 2, F, "ink"); r.stroke([(318, 1180), (372, 1180)], 2, F, "ink")
     for t, x in (("ON-OFF", 112), ("SWAP", 185), ("MOVE", 267)):
         r.key("circle", x, 1212, 42, label=t, cap=6, **K)
     r.key("circle", 348, 1212, 42, icon="plus", isz=28, **K)
     r.key("circle", 115, 1277, 46, **K)
     r.text("VIDEO", 115, 1244, 7, "ink", 0, F); r.text("SOURCE", 115, 1308, 7, "ink", 0, F)
     r.key("circle", 348, 1277, 42, icon="minus", isz=28, **K)
-    r.text("CH", 355, 1245, 7, "ink", 0, F)
-    r.stroke([(64, 1312), (404, 1312)], 3, F, "silver")
+    r.text("PIP CH", 348, 1245, 7, "ink", 0, F)
+    r.stroke([(96, 1312), (372, 1312)], 3, F, "silver")
     r.charter(262, 1407, 40, y0=F)
     return r
 

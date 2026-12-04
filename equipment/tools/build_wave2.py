@@ -7,7 +7,8 @@
 #
 # Shape from product photos (Spectrum user guide cover, retail and eBay listings, FCC ID H8N-RAC2V1K):
 # a rounded-square tower that flares wider toward the top, standing on a separate plinth band with a
-# groove above it. The blue status light is a short bar centred on the front at that groove, "Spectrum"
+# groove above it. The blue status light sits in that groove: it starts just right of centre on the front
+# and wraps round the right-hand corner onto the side (Spectrum RAC2V1S user guide). "Spectrum"
 # is moulded into the front of the plinth, and diamond vent holes run in a wave pattern on the sides,
 # across the top, round the plinth and along the top of the back. Ports are in a column on the back.
 # Blender: up is +Z, the front faces -Y (glTF +Z after export, like the other models).
@@ -34,6 +35,7 @@ MATS = {
     "logo": ("Spectrum • black embossed logo", (0.004, 0.004, 0.004), 0.28, 0.0),
     "light": ("Blue • status light", (0.0, 0.05, 0.8), 0.23, 0.0),
     "lan": ("LAN • blue jack", (0.01, 0.09, 0.43), 0.35, 0.0),
+    "gold": ("Gold • contacts", (0.59, 0.34, 0.06), 0.25, 0.8),
     "wan": ("Internet • yellow jack", (0.80, 0.47, 0.01), 0.35, 0.0),
     "nickel": ("Nickel • connector metal", (0.45, 0.50, 0.56), 0.30, 0.8),
     "inset": ("Piano black • inset surrounds", (0.0, 0.01, 0.01), 0.35, 0.0),
@@ -93,7 +95,7 @@ for a in (20, 40, 60, 75, 87):
     ph = math.radians(a)
     ins = RT * (1 - math.cos(ph))
     rings.append([(x, y, H - RT + RT * math.sin(ph)) for x, y in rr(w - 2 * ins, d - 2 * ins, max(corner(w, d) - ins, 0.003))])
-add("body", loft(rings, True, True))
+BODY = loft(rings, True, True)
 
 # ── plinth ──
 pr = 0.2 * min(PW, PD)
@@ -182,8 +184,26 @@ def front_box(x0, x1, z0, z1, mat, out=0.0008, y=None):
     a = [(x, y + 0.002, z) for x, z in pts]
     b = [(x, y - out, z) for x, z in pts]
     add(mat, loft([a, b], False, True))
-w, d = body_wd(ZB)
-front_box(-0.0085, 0.0085, ZB - 0.0006, ZB + 0.0022, "light", out=0.0006, y=-PD / 2)
+# status light: in the groove, from just right of centre round the right-hand corner (+X is the
+# viewer's right when facing the front) and a little way back along the right side
+def light_path(off):
+    r_ = pr + off
+    cx, cy = PW / 2 - pr, -PD / 2 + pr
+    pts = [(x, -PD / 2 - off) for x in [0.006 + (cx - 0.006) * k / 10 for k in range(10)]]
+    pts += [(cx + r_ * math.cos(math.radians(a)), cy + r_ * math.sin(math.radians(a))) for a in range(270, 361, 6)]
+    pts += [(PW / 2 + off, cy + 0.016 * k / 6) for k in range(1, 7)]
+    return pts
+zl0, zl1 = ZB - 0.0004, ZB + 0.0026
+outer, inner = light_path(0.0004), light_path(-0.0018)
+bm = bmesh.new()
+rows = [[bm.verts.new((x, y, z)) for x, y in path] for path, z in ((inner, zl0), (outer, zl0), (outer, zl1), (inner, zl1))]
+for ra, rb in zip(rows, rows[1:]):
+    for j in range(len(outer) - 1):
+        f = bm.faces.new([ra[j], ra[j + 1], rb[j + 1], rb[j]]); f.smooth = True
+for j in (0, len(outer) - 1):
+    bm.faces.new([rows[0][j], rows[1][j], rows[2][j], rows[3][j]])
+bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+add("light", bm)
 
 def text(s, x, y, z, size, mat, rot_z=0.0, depth=0.0006):
     cu = bpy.data.curves.new("t", "FONT"); cu.body = s
@@ -211,26 +231,97 @@ def back_box(x0, x1, z0, z1, mat, out=0.0005, sink=0.0):
     b = [(x, yb + out - sink, z) for x, z in pts]
     add(mat, loft([a, b], False, True))
 
-back_box(-0.030, -0.006, 0.153, 0.167, "legend", out=0.0003)                  # serial label
-back_box(-0.003, 0.012, 0.153, 0.168, "legend", out=0.0003)                   # QR label
-text("RESET", 0, back_at(0.146) + 0.0004, 0.146, 0.0032, "legend", rot_z=math.pi)
-back_box(-0.0012, 0.0012, 0.1405, 0.1429, "vent", out=0.0004)                 # pinhole
-text("WPS", 0, back_at(0.134) + 0.0004, 0.134, 0.0032, "legend", rot_z=math.pi)
-ring = [(0.0035 * math.cos(2 * math.pi * k / 20), 0.127 + 0.0035 * math.sin(2 * math.pi * k / 20)) for k in range(20)]
-add("inset", loft([[(x, back_at(0.127) - 0.002, z) for x, z in ring], [(x, back_at(0.127) + 0.0012, z) for x, z in ring]], False, True))
-text("ETHERNET", 0, back_at(0.1175) + 0.0004, 0.1175, 0.0030, "legend", rot_z=math.pi)
+back_box(-0.030, -0.006, 0.1605, 0.1715, "legend", out=0.0003)                  # serial label
+back_box(-0.003, 0.012, 0.1600, 0.1715, "legend", out=0.0003)                   # QR label
+text("RESET", 0, back_at(0.1575) + 0.0004, 0.1575, 0.0032, "legend", rot_z=math.pi)
+back_box(-0.0012, 0.0012, 0.1515, 0.1539, "vent", out=0.0004)                 # pinhole
+text("WPS", 0, back_at(0.1465) + 0.0004, 0.1465, 0.0032, "legend", rot_z=math.pi)
+ring = [(0.0035 * math.cos(2 * math.pi * k / 20), 0.1395 + 0.0035 * math.sin(2 * math.pi * k / 20)) for k in range(20)]
+add("inset", loft([[(x, back_at(0.1395) - 0.002, z) for x, z in ring], [(x, back_at(0.1395) + 0.0012, z) for x, z in ring]], False, True))
+text("ETHERNET", 0, back_at(0.1315) + 0.0004, 0.1315, 0.0030, "legend", rot_z=math.pi)
+
+# RJ45 jacks turned on their side (latch notch toward the viewer's left as seen from behind, like the
+# guide drawing): a coloured liner sunk into an opening cut through the shell, dark inside, gold contacts
+JW, JH, WALL, DEEP = 0.0090, 0.0112, 0.0012, 0.009
+cutters = []
+def opening(w, h, notch=True):
+    pts = [(w / 2, -h / 2), (w / 2, h / 2), (-w / 2, h / 2)]
+    if notch:   # the latch slot: a narrower step on one side, centred
+        pts += [(-w / 2, 0.0022), (-w / 2 - 0.0022, 0.0022), (-w / 2 - 0.0022, -0.0022), (-w / 2, -0.0022)]
+    pts += [(-w / 2, -h / 2)]
+    return pts
 def jack(z0, mat):
-    back_box(-0.0085, 0.0085, z0 - 0.0062, z0 + 0.0062, mat, out=0.0006)
-    back_box(-0.0062, 0.0062, z0 - 0.0043, z0 + 0.0038, "vent", out=0.0008)
+    yb = back_at(z0)
+    outer = [(x * (JW + 2 * WALL) / JW, z) for x, z in rr(JW + 2 * WALL, JH + 2 * WALL, 0.0006, 2)]
+    cutters.append([(x, z0 + z) for x, z in outer])
+    # in the back view +X is on the viewer's left, so flip x for the notch
+    hole = [(-x, z0 + z) for x, z in opening(JW, JH)]
+    rim = [(x, z0 + z) for x, z in outer]
+    face = yb + 0.0003
+    # liner: rim face, then walls running down into the shell
+    bm = bmesh.new()
+    def ringv(pts, y): return [bm.verts.new((x, y, z)) for x, z in pts]
+    r_out_b, r_out_f = ringv(rim, yb - DEEP), ringv(rim, face)
+    for i in range(len(rim)):
+        j = (i + 1) % len(rim)
+        bm.faces.new([r_out_b[i], r_out_b[j], r_out_f[j], r_out_f[i]])
+    add(mat, bm)
+    # face: a frame between the rim and the hole, then the hole's walls running 4 mm down to a dark floor
+    bm = bmesh.new()
+    ro = [bm.verts.new((x, face, z)) for x, z in rim]
+    hi = [bm.verts.new((x, face, z)) for x, z in hole]
+    edges = [bm.edges.new((ro[i], ro[(i + 1) % len(ro)])) for i in range(len(ro))]
+    edges += [bm.edges.new((hi[i], hi[(i + 1) % len(hi)])) for i in range(len(hi))]
+    bmesh.ops.triangle_fill(bm, use_beauty=True, use_dissolve=False, edges=edges)
+    hd = [bm.verts.new((x, face - 0.004, z)) for x, z in hole]
+    for i in range(len(hole)):
+        j = (i + 1) % len(hole)
+        bm.faces.new([hi[i], hi[j], hd[j], hd[i]])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    for f in bm.faces: f.smooth = False
+    add(mat, bm)
+    add("vent", loft([[(x, face - 0.0045, z) for x, z in hole], [(x, face - 0.004, z) for x, z in hole]], False, True))
+    for k in range(8):
+        x = -0.0035 + k * 0.001
+        add("gold", loft([[(x - 0.00025 + dx, face - 0.0025, z0 + JH / 2 - 0.0005 + dz) for dx, dz in ((0, 0), (0.0005, 0), (0.0005, -0.003), (0, -0.003))],
+                          [(x - 0.00025 + dx, face - 0.0018, z0 + JH / 2 - 0.0005 + dz) for dx, dz in ((0, 0), (0.0005, 0), (0.0005, -0.003), (0, -0.003))]], False, True))
+
+def back_poly_face(pts, y, mat):
+    add(mat, loft([[(x, y - 0.0006, z) for x, z in pts], [(x, y, z) for x, z in pts]], False, True))
+
 for k in range(4):
-    jack(0.107 - k * 0.0145, "lan")
-text("INTERNET", 0, back_at(0.0555) + 0.0004, 0.0555, 0.0028, "legend", rot_z=math.pi)
-jack(0.0465, "wan")
+    z0 = 0.121 - k * 0.014
+    jack(z0, "lan")
+    text(str(k + 1), 0.0115, back_at(z0) + 0.0004, z0, 0.0026, "legend", rot_z=math.pi)
+text("INTERNET", 0, back_at(0.067) + 0.0004, 0.067, 0.0028, "legend", rot_z=math.pi)
+jack(0.0575, "wan")
+# USB-A port, landscape, just below
+text("USB", 0, back_at(0.0478) + 0.0004, 0.0478, 0.0026, "legend", rot_z=math.pi)
+back_box(-0.0068, 0.0068, 0.0393, 0.0433, "inset", out=0.0004)
+back_box(-0.0056, 0.0056, 0.0400, 0.0426, "vent", out=0.00045)
+back_box(-0.0050, 0.0050, 0.0410, 0.0419, "nickel", out=0.0005)
 # power jack on the plinth back
 ring = [(0.0032 * math.cos(2 * math.pi * k / 20), 0.017 + 0.0032 * math.sin(2 * math.pi * k / 20)) for k in range(20)]
 add("nickel", loft([[(x, PD / 2 - 0.002, z) for x, z in ring], [(x, PD / 2 + 0.0006, z) for x, z in ring]], False, True))
 ring2 = [(0.0016 * math.cos(2 * math.pi * k / 16), 0.017 + 0.0016 * math.sin(2 * math.pi * k / 16)) for k in range(16)]
 add("vent", loft([[(x, PD / 2 - 0.001, z) for x, z in ring2], [(x, PD / 2 + 0.0009, z) for x, z in ring2]], False, True))
+
+# cut the jack openings through the back of the shell
+me = bpy.data.meshes.new("body"); BODY.to_mesh(me); BODY.free()
+body_ob = bpy.data.objects.new("body", me); bpy.context.scene.collection.objects.link(body_ob)
+for pts in cutters:
+    zc = sum(z for _, z in pts) / len(pts)
+    yb = back_at(zc)
+    cbm = loft([[(x, yb - DEEP, z) for x, z in pts], [(x, yb + 0.01, z) for x, z in pts]], True, True)
+    cme = bpy.data.meshes.new("cut"); cbm.to_mesh(cme); cbm.free()
+    cob = bpy.data.objects.new("cut", cme); bpy.context.scene.collection.objects.link(cob)
+    mod = body_ob.modifiers.new("cut", "BOOLEAN"); mod.operation = "DIFFERENCE"; mod.object = cob; mod.solver = "EXACT"
+    bpy.context.view_layer.objects.active = body_ob
+    bpy.ops.object.modifier_apply(modifier=mod.name)
+    bpy.data.objects.remove(cob)
+body_ob.data.set_sharp_from_angle(angle=math.radians(30))   # keep the cut edges from smearing the shading
+bm = bmesh.new(); bm.from_mesh(body_ob.data); bpy.data.objects.remove(body_ob)
+add("body", bm)
 
 # ── export ──
 objs = []
