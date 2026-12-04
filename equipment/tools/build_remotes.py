@@ -295,6 +295,9 @@ class Remote:
         for b in self.bumps:
             hw, y0, y1, H, sw = b[:5]
             xo = b[5] if len(b) > 5 else 0.0
+            crown = b[6] if len(b) > 6 else 0.0
+            u = min(abs(X - self.cx - xo) / (hw + sw / 2), 1.0)
+            H = H * (1 + crown * (1 - u * u))
             # overlapping bumps (a boss flowing into a spine) take the higher of the two, not the sum
             h = max(h, H * ss((hw + sw / 2 - abs(X - self.cx - xo)) / sw) * ss((Y - y0 + sw / 2) / sw) * ss((y1 - Y + sw / 2) / sw))
         return h
@@ -407,11 +410,40 @@ class Remote:
         pts = [(u * c - v * s_ + (X0 + X1) / 2, u * s_ + v * c + (Y0 + Y1) / 2) for u, v in rrect(L_, wpx, wpx * 0.45, 2)]
         self.back_poly(pts, mat, **kw)
 
+    def back_path(self, path_px, wpx, mat="inset", h=0.0015, sink=0.003, surf=None, closed=False, step=5):
+        """One continuous seam ribbon along a path, sampled finely so it never breaks into dashes."""
+        surf = surf or self.backY
+        P = []
+        n = len(path_px)
+        for i in range(n if closed else n - 1):
+            (x0, y0), (x1, y1) = path_px[i], path_px[(i + 1) % n]
+            k = max(1, int(math.hypot(x1 - x0, y1 - y0) / step))
+            P += [(x0 + (x1 - x0) * j / k, y0 + (y1 - y0) * j / k) for j in range(k)]
+        if not closed: P.append(path_px[-1])
+        P = dedupe(P) if closed else P
+        m = len(P)
+        rows = [[], [], [], []]
+        for i in range(m):
+            a = P[i - 1] if (closed or i > 0) else P[i]
+            b = P[(i + 1) % m] if (closed or i < m - 1) else P[i]
+            tx, ty = b[0] - a[0], b[1] - a[1]
+            l = math.hypot(tx, ty) or 1.0
+            nx, ny = -ty / l * wpx / 2, tx / l * wpx / 2
+            for row, (sx, dy) in zip(rows, ((1, -sink), (1, h), (-1, h), (-1, -sink))):
+                X, Y = P[i][0] + sx * nx, P[i][1] + sx * ny
+                x, z = self.W(X, Y)
+                row.append((x, surf(X, Y) + dy, z))
+        bm = bmesh.new()
+        vs = [[bm.verts.new(p) for p in row] for row in rows]
+        for ra, rb in zip(vs, vs[1:]):
+            for j in range(m if closed else m - 1):
+                f = bm.faces.new([ra[j], ra[(j + 1) % m], rb[(j + 1) % m], rb[j]]); f.smooth = True
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        self.add(mat, bm)
+
     def back_loop(self, pts_px, wpx, mat="inset", **kw):
         """A seam groove drawn round a closed outline."""
-        n = len(pts_px)
-        for i in range(n):
-            self.back_line(pts_px[i], pts_px[(i + 1) % n], wpx, mat, **kw)
+        self.back_path(pts_px, wpx, mat, closed=True, **kw)
 
     def back_text(self, s, X, Y, cap, mat, font="bold", surf=None, h=0.0012):
         surf = surf or self.backY
@@ -628,10 +660,12 @@ class Remote:
         y0 = self.front if y0 is None else y0
         self.text("Charter", X + cap * 0.55, Y, cap, mat, 0, y0, "reg")
         mx = X - cap * 2.45
-        # the stylised bracket-and-sweep mark to the left of the word
-        self.stroke([(mx - cap * 0.25, Y - cap * 0.62), (mx + cap * 0.45, Y - cap * 0.62), (mx + cap * 0.05, Y + cap * 0.72)], cap * 0.16, y0, mat)
-        self.stroke(self.arcpath(mx - cap * 0.05, Y + cap * 0.9, cap * 0.75, -150, -95, 10), cap * 0.12, y0, mark)
-        self.stroke(self.arcpath(mx - cap * 0.05, Y + cap * 1.25, cap * 0.95, -150, -105, 10), cap * 0.1, y0, mark)
+        # one compact mark, a bold swooshed "7" as tall as the capitals, standing on the baseline
+        mx = X - cap * 1.95
+        t, b_ = Y - cap * 0.5, Y + cap * 0.5
+        self.stroke([(mx - cap * 0.42, t + cap * 0.12), (mx + cap * 0.38, t + cap * 0.12)], cap * 0.24, y0, mat)
+        self.stroke([(mx + cap * 0.32, t + cap * 0.05), (mx - cap * 0.12, b_)], cap * 0.26, y0 - 0.0003, mat)
+        self.stroke(self.arcpath(mx + cap * 0.55, b_ - cap * 0.05, cap * 0.78, 175, 240, 12), cap * 0.17, y0, mark)
 
     def twc(self, X, Y, u, mat="legend"):
         # Time Warner Cable's eye-and-spiral mark
@@ -716,20 +750,25 @@ def sr002():
     # back: a "bowling pin" grip pad with diamond quilting (pointed tip at 10 %, upper lobe at 25 %,
     # waist at 40 %, lower lobe at 55 %) running into the battery door seam at 64 %; door 64-97 %
     SEAM = 980
-    ctrl = [(190, 0), (215, 50), (300, 92), (411, 111), (520, 98), (630, 83), (740, 104), (849, 130), (930, 128), (SEAM - 8, 126)]
+    # a round dome tip, then one smooth Catmull-Rom curve through the lobes and the waist
+    TIP, DOME = 188, 95
+    ctrl = [(TIP + DOME - 40, 70), (TIP + DOME, 86), (411, 111), (630, 83), (849, 130), (SEAM - 8, 126), (SEAM + 60, 126)]
     def pad_hw(Y):
-        for (y0, w0), (y1, w1) in zip(ctrl, ctrl[1:]):
-            if Y <= y1:
-                t = (Y - y0) / (y1 - y0)
-                if y0 == ctrl[0][0]: return w1 * math.sqrt(t * (2 - t))   # rounded tip
-                return w0 + (w1 - w0) * (1 - math.cos(math.pi * t)) / 2
-        return ctrl[-1][1]
-    ys = [ctrl[0][0] + (SEAM - 8 - ctrl[0][0]) * k / 60 for k in range(61)]
+        if Y <= TIP + DOME:
+            t = (TIP + DOME - Y) / DOME
+            return 86 * math.sqrt(max(0.0, 1 - t * t))
+        for i in range(1, len(ctrl) - 2):
+            (y0, w0), (y1, w1), (y2, w2), (y3, w3) = ctrl[i - 1:i + 3]
+            if Y <= y2:
+                t = (Y - y1) / (y2 - y1)
+                return 0.5 * (2 * w1 + (-w0 + w2) * t + (2 * w0 - 5 * w1 + 4 * w2 - w3) * t * t + (-w0 + 3 * w1 - 3 * w2 + w3) * t ** 3)
+        return ctrl[-2][1]
+    ys = [TIP + (SEAM - 8 - TIP) * (1 - math.cos(math.pi * k / 120)) / 2 for k in range(121)]
     pad = [(227 + pad_hw(Y), Y) for Y in ys] + [(227 - pad_hw(Y), Y) for Y in reversed(ys[1:])]
     r.back_poly(pad, "grip", h=0.0016)
     lift = lambda X, Y: r.backY(X, Y) + 0.0016
     lattice(r, pad, 38, 2.5, "inset", lift)
-    r.back_line((227 - 186, SEAM), (227 + 186, SEAM), 4)
+    r.back_path([(227 - 186, SEAM), (227 + 186, SEAM)], 4)
     r.back_text("Spectrum", 240, 1385, 28, "raised")
     r.back_poly(rot_pts(tri(16, 13, 1), 270, 240 - 28 * 3.3, 1390), "raised")
     r.back_poly([(x + 227, y + 1460) for x, y in ellipse(16, 16, 20)], "inset")
@@ -781,7 +820,7 @@ def silver():
     # depth from the C4000 listing (8 x 2.2 x 1.4 in) at the deepest point, which is the raised
     # battery spine running from a quarter of the way down to the bottom end (back photos)
     r.body([(45, 0.24), (300, 0.25), (700, 0.29), (1000, 0.31), (1300, 0.30), (1510, 0.27)],
-           E=0.55, back="charcoal", split=0.19, window=(115, "irwin"),
+           E=0.55, back="charcoal", split=0.42, window=(115, "irwin"),
            bumps=[(105, 250, 400, 0.1, 130), (88, 300, 1470, 0.075, 70)])   # domed oval boss flowing into the spine
     r.plate(16, "silverface", 0.006)
     # battery door 45 % of the width over 49-91 % of the length; the lower third tapers to a rounded
@@ -792,8 +831,8 @@ def silver():
     r.back_poly([(234 + x, 1320 + y) for x, y in ellipse(58, 58, 28)], "inset", h=0.0006)
     r.back_poly([(234 + x, 1320 + y) for x, y in rrect(34, 20, 6)], "charcoal", h=0.0035)
     # white print across the flat top of the back
-    r.back_text("Made in China", 234, 110, 15, "legend", font="reg")
-    r.back_text("www.chartercom.com", 234, 160, 15, "legend", font="reg")
+    r.back_text("Made in China", 234, 108, 20, "legend", font="reg")
+    r.back_text("www.chartercom.com", 234, 162, 20, "legend", font="reg")
     F = r.front - 0.006
     K = dict(y0=F)
     r.text("SYSTEM", 92, 74, 8, "ink", 0, F)
@@ -872,8 +911,9 @@ def clikr5():
             r.back_poly([(X + x, 250 + row * 20 + y) for x, y in ellipse(7, 7, 10)], "inset", surf=top, h=0.0006)
     # battery door: a rounded tab 45 % wide over 52-90 %, latch in its upper third, recessed label panel below
     r.back_loop([(212 + x, 1080 + y) for x, y in rrect(164, 556, 70)], 4, surf=top)
-    r.back_poly([(212 + x, 880 + y) for x, y in rrect(60, 30, 10)], "charcoal", surf=top, h=0.0035)
-    r.back_poly([(212 + x, 1410 + y) for x, y in rrect(150, 56, 10)], "inset", surf=top, h=0.0005)
+    r.back_poly([(212 + x, 948 + y) for x, y in rrect(60, 30, 10)], "charcoal", surf=top, h=0.0035)
+    r.back_path([(194, 982), (212, 996), (230, 982)], 5, "charcoal", h=0.0025)
+    r.back_poly([(212 + x, 1150 + y) for x, y in rrect(140, 280, 16)], "inset", surf=top, h=0.0005)
     r.text("System", 132, 100, 9, "legend"); r.text("Power", 290, 100, 9, "legend")
     r.key("rect", 132, 132, 70, 32, mat="lightkey", label="ON/OFF", lmat="red", cap=10)
     r.key("rect", 290, 132, 70, 32, mat="lightkey", icon="power", imat="red", isz=26)
@@ -952,12 +992,13 @@ def urc2060():
     r.body([(40, 0.15), (500, 0.2), (900, 0.235), (1200, 0.22), (1510, 0.16)], E=0.7,
            bumps=[(112, 255, 385, 0.105, 140), (100, 320, 1450, 0.095, 60)])
     # battery door 46-92 %, flared wider at the top, latch at the bottom
+    # its top flares out to about 80 % of the body width where it climbs into the boss
     door = [(241 + x, 1060 + y) for x, y in round_poly(
-        [(-112, -335), (112, -335), (88, -235), (82, 335), (-82, 335), (-88, -235)], 30, 4)]
-    r.back_loop(door, 4)
+        [(-162, -345), (162, -345), (120, -285), (90, -215), (84, 335), (-84, 335), (-90, -215), (-120, -285)], 30, 4)]
+    r.back_loop(door, 6, h=0.002)
     r.back_poly([(241 + x, 1362 + y) for x, y in rrect(60, 28, 10)], "graphite", h=0.0035)
-    r.back_text("Made in China", 241, 112, 14, "legend", font="reg", h=0.0006)
-    r.back_text("www.urcsupport.com", 241, 150, 14, "legend", font="reg", h=0.0006)
+    r.back_text("Made in China", 241, 108, 19, "legend", font="reg", h=0.0022)
+    r.back_text("www.urcsupport.com", 241, 156, 19, "legend", font="reg", h=0.0026)
     O = ("whitekey", 4)
     r.key("pill", 125, 118, 106, 50, mat="red", rot=-8, label="POWER", cap=15)
     r.key("pill", 357, 118, 106, 50, mat="red", rot=8, label="POWER", cap=15)
@@ -1018,7 +1059,19 @@ def ur3():
         if abs(X - 250) > 30: seam.append((X, Y))
         elif not any(abs(p[0] - 250) < 30 for p in seam):
             seam += [(250 - 30 + 30 * (1 - math.cos(math.radians(a))), 408 - 30 * math.sin(math.radians(a))) for a in range(0, 181, 20)]
-    for p0, p1 in zip(seam, seam[1:]): r.back_line(p0, p1, 4)
+    # the lid: a separate panel standing slightly proud, its outline running up both long sides
+    # about 7 % in from the edge, with the instruction emboss across its upper third
+    inset = 0.07 * 2 * r.width(300)
+    sides = list(range(110, 372, 12))
+    left_down = [(250 - r.width(Y) + inset, Y) for Y in sides]
+    bottom = [p for p in seam if abs(p[0] - 250) <= r.width(372) - inset]
+    right_up = [(250 + r.width(Y) - inset, Y) for Y in reversed(sides)]
+    lid = left_down + bottom + right_up
+    r.back_poly(lid, "graphite", h=0.0004, sink=0.002)
+    r.back_loop(lid, 4, h=0.0008)
+    proud = lambda X, Y: r.backY(X, Y) + 0.0004
+    for k, w in enumerate((200, 230, 180)):
+        r.back_line((250 - w / 2, 150 + k * 30), (250 + w / 2, 150 + k * 30), 6, "raised", surf=proud, h=0.0009)
     r.back_poly([(250 + x, 392 + y) for x, y in rrect(36, 22, 8)], "graphite", h=0.0035)
     # printed label at 55-77 %, 45 % of the width
     r.back_poly([(250 + x, 1013 + y) for x, y in rrect(196, 320, 8)], "sticker", h=0.0014)
@@ -1069,16 +1122,17 @@ def rc122():
                (85, 2.4), (70, 2), "charcoal")
     # the back swells over the batteries and pinches to a waist at 75-80 % before the bottom cap
     r.body([(40, 0.15), (400, 0.19), (800, 0.215), (1060, 0.19), (1180, 0.14), (1380, 0.16), (1510, 0.14)], E=0.7,
-           window=(140, "irwin"), bumps=[(100, 600, 1020, 0.075, 110)])
+           window=(140, "irwin"), bumps=[(86, 640, 980, 0.065, 120, 0, 0.3)])
     # flat back panel whose top edge dips in a concave curve just below the IR cap
     edge = [(226 + (t - 0.5) * 2 * (r.width(160) - 6), 150 + 22 * math.cos((t - 0.5) * math.pi)) for t in (k / 16 for k in range(17))]
-    for p0, p1 in zip(edge, edge[1:]): r.back_line(p0, p1, 3)
+    r.back_path(edge, 3)
     # white printed block, about 75 % of the width, 14-34 %
-    r.back_text("RC122", 226, 262, 22, "legend")
+    r.back_text("RC122", 226, 258, 28, "legend")
+    r.back_text("To program the remote:", 226, 300, 14, "legend", font="reg", h=0.0022)
     on = lambda X, Y: r.backY(X, Y) + 0.0004
-    for k, w in enumerate((290, 270, 290, 250, 290, 200, 280, 230)):
-        r.back_line((226 + w / 2, 312 + k * 22), (226 - w / 2, 312 + k * 22), 4, "legend", surf=on, h=0.0004)
-    r.back_text("www.twc.com/remote", 226, 505, 15, "legend", font="reg")
+    for k, w in enumerate((290, 270, 290, 250, 290, 200, 280)):
+        r.back_line((226 + w / 2, 334 + k * 20), (226 - w / 2, 334 + k * 20), 4, "legend", surf=on, h=0.0004)
+    r.back_text("www.twc.com/remote", 226, 505, 20, "legend", font="reg")
     # battery door 37-68 %, 45 % of the width: flat top, U-shaped bottom, latch at the top
     door = [(226 - 88, 590), (226 + 88, 590)] + [(226 + 88 * math.cos(math.radians(a)), 952 + 88 * math.sin(math.radians(a))) for a in range(0, 181, 15)]
     r.back_loop(door, 4)
