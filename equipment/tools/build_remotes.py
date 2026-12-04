@@ -28,7 +28,7 @@ KH = 0.03    # key height
 # name, linear base colour, roughness, metallic. Names follow the existing models' "Colour • what it is" style.
 MATS = {
     "graphite": ("Graphite • fine textured ABS", (0.011, 0.011, 0.012), 0.46, 0.0),
-    "charcoal": ("Charcoal gray • textured ABS", (0.030, 0.032, 0.035), 0.48, 0.0),
+    "charcoal": ("Charcoal gray • textured ABS", (0.017, 0.018, 0.02), 0.48, 0.0),
     "slate": ("Slate gray • textured ABS", (0.075, 0.075, 0.078), 0.5, 0.0),
     "silver": ("Satin silver • painted ABS", (0.085, 0.088, 0.092), 0.32, 0.6),
     "silverface": ("Pale silver • molded face", (0.15, 0.153, 0.157), 0.36, 0.3),
@@ -48,6 +48,10 @@ MATS = {
     "teal": ("Charter teal • printed logo", (0.02, 0.17, 0.24), 0.45, 0.0),
     "lime": ("Charter green • printed logo", (0.18, 0.45, 0.06), 0.45, 0.0),
     "logogray": ("Light gray • printed logo", (0.42, 0.43, 0.44), 0.5, 0.0),
+    "irwin": ("Smoked IR window • gloss", (0.004, 0.004, 0.005), 0.1, 0.0),
+    "grip": ("Graphite • quilted grip pad", (0.016, 0.016, 0.018), 0.72, 0.0),
+    "raised": ("Graphite • raised back logo", (0.018, 0.018, 0.02), 0.32, 0.0),
+    "sticker": ("Black foil • back sticker", (0.006, 0.006, 0.007), 0.22, 0.3),
 }
 _matcache = {}
 def material(key):
@@ -154,6 +158,16 @@ def offset_poly(pts, d):
         out.append((q.x, q.y))
     return out
 
+def densify(pts, step):
+    """Add points along each edge of a closed polygon so no edge is longer than step."""
+    out = []
+    n = len(pts)
+    for i in range(n):
+        (x0, y0), (x1, y1) = pts[i], pts[(i + 1) % n]
+        k = max(1, int(math.hypot(x1 - x0, y1 - y0) / step))
+        out += [(x0 + (x1 - x0) * j / k, y0 + (y1 - y0) * j / k) for j in range(k)]
+    return out
+
 def dedupe(pts, eps=1e-7):
     out = []
     for p in pts:
@@ -163,7 +177,7 @@ def dedupe(pts, eps=1e-7):
 
 # ───────────────────────── mesh building ─────────────────────────
 
-def loft(rings, cap_first, cap_last, smooth=True):
+def loft(rings, cap_first, cap_last, smooth=True, smooth_last=False):
     """rings: lists of (x, y, z) with the same count. Quads between them, ngon caps at the ends."""
     bm = bmesh.new()
     vs = [[bm.verts.new(p) for p in ring] for ring in rings]
@@ -178,10 +192,11 @@ def loft(rings, cap_first, cap_last, smooth=True):
             except ValueError:
                 pass
     caps = []
-    for ring, want in ((vs[0], cap_first), (vs[-1], cap_last)):
+    for ring, want, sm in ((vs[0], cap_first, False), (vs[-1], cap_last, smooth_last)):
         if want:
             try:
-                f = bm.faces.new(ring); f.smooth = False; caps.append(f)
+                f = bm.faces.new(ring); f.smooth = sm
+                if not sm: caps.append(f)
             except ValueError:
                 pass
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-7)
@@ -216,18 +231,22 @@ class Remote:
                 return w0 + (w1 - w0) * t
         return p[-1][1]
 
+    def width(self, Y, dpx=0.0):
+        """Half width of the body outline at crop row Y, inset by dpx."""
+        top, bot = self.top + dpx, self.bottom - dpx
+        h = self.hw(Y) - dpx
+        f = 1.0
+        for dist, (C, p) in ((Y - top, self.cap_top), (bot - Y, self.cap_bot)):
+            C = max(C - dpx, 1e-3)
+            if dist < C:
+                u = 1 - max(dist, 0) / C
+                f *= max(0.0, 1 - u ** p) ** (1 / p)
+        return max(h * f, 0.0)
+
     def outline(self, dpx, M=60, ymax=None):
         top, bot = self.top + dpx, self.bottom - dpx
         ys = [top + (bot - top) * (1 - math.cos(math.pi * k / M)) / 2 for k in range(M + 1)]
-        def w(Y):
-            h = self.hw(Y) - dpx
-            f = 1.0
-            for dist, (C, p) in ((Y - top, self.cap_top), (bot - Y, self.cap_bot)):
-                C = max(C - dpx, 1e-3)
-                if dist < C:
-                    u = 1 - max(dist, 0) / C
-                    f *= max(0.0, 1 - u ** p) ** (1 / p)
-            return max(h * f, 0.0)
+        w = lambda Y: self.width(Y, dpx)
         right = [(self.cx + w(Y), Y) for Y in ys]
         left = [(self.cx - w(Y), Y) for Y in reversed(ys[1:-1])]
         pts = right + left
@@ -245,52 +264,187 @@ class Remote:
         bpy.data.meshes.remove(me)
 
     # ── body ──
-    def body(self):
-        rings = []
-        steps = [i * 90 / 6 for i in range(7)]
-        def ring(d, y):
-            return [(*(lambda x, z: (x, y, z))(*self.W(X, Y)),) for X, Y in self.outline(d / self.s)]
-        for a in steps:
+    def depth(self, Y):
+        """Thickness down the centre line at crop row Y (world units)."""
+        p = self.dprof
+        if Y <= p[0][0]: return p[0][1]
+        for (y0, d0), (y1, d1) in zip(p, p[1:]):
+            if Y <= y1:
+                t = (1 - math.cos(math.pi * (Y - y0) / (y1 - y0))) / 2
+                return d0 + (d1 - d0) * t
+        return p[-1][1]
+
+    def bump(self, X, Y):
+        """Extra back height from raised battery spines, blended in with smoothsteps."""
+        def ss(t):
+            t = min(max(t, 0.0), 1.0)
+            return t * t * (3 - 2 * t)
+        h = 0.0
+        for hw, y0, y1, H, sw in self.bumps:
+            h += H * ss((hw + sw / 2 - abs(X - self.cx)) / sw) * ss((Y - y0 + sw / 2) / sw) * ss((y1 - Y + sw / 2) / sw)
+        return h
+
+    def body(self, dprof, E=0.55, back=None, split=None, Re=60, window=None, bumps=()):
+        """Flat key face with a rounded front edge, straight side walls, and a back that domes
+        from E x depth at the edge to the full depth down the centre line.
+        dprof: [(crop row, centre thickness)], read off side photos or published depth.
+        back: material of the back shell when it differs from the top (the two-tone Charter remotes);
+        split: where that shell starts, as a fraction of the depth.
+        window: (crop row, material) - a smoked IR window wrapping the top end down to that row."""
+        self.dprof, self.E, self.bumps = dprof, E, list(bumps)
+        self.front = -(max(d for _, d in dprof) + max([b[3] for b in bumps] or [0])) / 2
+        f0, D = self.front, self.depth
+        base = self.outline(0)
+        groups = []          # (material, [rings])
+        cur = [self.body_mat, []]
+        tags, flat = {}, []
+        def push(ring, tag=None):
+            cur[1].append(ring); flat.append(ring)
+            if tag: tags[tag] = len(flat) - 1
+        for a in [i * 90 / 6 for i in range(7)]:
             ph = math.radians(a)
-            rings.append(ring(R * (1 - math.sin(ph)), -T / 2 + R * (1 - math.cos(ph))))
-        for a in reversed(steps):
-            ph = math.radians(a)
-            rings.append(ring(R * (1 - math.sin(ph)), T / 2 - R * (1 - math.cos(ph))))
-        rings = [[(x, y, z) for (x, y, z) in r] for r in rings]
-        self.add(self.body_mat, loft(rings, True, True))
+            pts = self.outline(R * (1 - math.sin(ph)) / self.s)
+            push([(x, f0 + R * (1 - math.cos(ph)), z) for x, z in (self.W(*q) for q in pts)])
+        if back and split:
+            ring = [(x, f0 + split * D(Y), z) for (X, Y), (x, z) in zip(base, (self.W(*q) for q in base))]
+            push(ring)
+            groups.append(cur); cur = [back, [ring]]
+        span = self.bottom - self.top
+        # rings step in across the width; the first few follow the rounded edge closely
+        cs = [math.cos(math.radians(a)) for a in (0, 12, 24, 36)] + [0.78 - 0.04 * k for k in range(20)] + [0.0]
+        for k, c in enumerate(cs):
+            e = Re * (1 - c)
+            ring = []
+            for X, Y in base:
+                Yc = self.top + e + (Y - self.top) * (span - 2 * e) / span
+                Xc = self.cx + (X - self.cx) * c
+                x, z = self.W(Xc, Yc)
+                ring.append((x, f0 + D(Yc) * (E + (1 - E) * math.sqrt(1 - c * c)) + self.bump(Xc, Yc), z))
+            push(ring, "back%d" % k)
+        groups.append(cur)
+        for gi, (mat, rings) in enumerate(groups):
+            # the last ring sits on the centre line, so the back closes without a cap
+            self.add(mat, loft(rings, gi == 0, False))
+        if window:
+            Ycut, mat = window
+            inside = [Y < Ycut for X, Y in base]
+            n = len(base)
+            start = next(i for i in range(n) if inside[i] and not inside[i - 1])
+            idx = []
+            i = start
+            while inside[i]:
+                idx.append(i); i = (i + 1) % n
+                if i == start: break
+            # rings from just round the front edge to part way up the back dome
+            sel = flat[4:tags["back2"] + 1]
+            zc = self.W(self.cx, Ycut + 120)[1]
+            strips = []
+            for ring in sel:
+                pts = []
+                for i in idx:
+                    x, y, z = ring[i]
+                    v = Vector((x, z - zc)); v = v.normalized() * 0.0016 if v.length > 1e-9 else v
+                    pts.append((x + v.x, y, z + v.y))
+                strips.append(pts)
+            bm = bmesh.new()
+            vs = [[bm.verts.new(p) for p in row] for row in strips]
+            for ra, rb in zip(vs, vs[1:]):
+                for j in range(len(idx) - 1):
+                    f = bm.faces.new([ra[j], ra[j + 1], rb[j + 1], rb[j]]); f.smooth = True
+            bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+            self.add(mat, bm)
+
+    def backY(self, X, Y):
+        """Height of the domed back at crop (X, Y), away from the very ends."""
+        w = max(self.width(Y), 1e-3)
+        f = min(abs(X - self.cx) / w, 1.0)
+        return self.front + self.depth(Y) * (self.E + (1 - self.E) * math.sqrt(max(0.0, 1 - f * f))) + self.bump(X, Y)
 
     def plate(self, dpx, mat, h=0.005, ymax=None):
         """A raised face plate that follows the body outline, inset by dpx."""
         pts = [self.W(X, Y) for X, Y in self.outline(dpx, ymax=ymax)]
         self.prism(pts, self.front, h, h * 0.6, mat, embed=R)
 
-    def back_seam(self, y0, y1, inset, mat="inset"):
-        """The battery door seam on the back."""
-        w = self.hw((y0 + y1) / 2) - inset
-        pts = rrect(2 * w, y1 - y0, 40)
-        pts = [(self.cx + x, (y0 + y1) / 2 + y) for x, y in pts]
-        outer = [self.W(*p) for p in pts]
-        inner = offset_poly(outer, 0.006)
-        ringA = [(x, T / 2 - 0.0004, z) for x, z in outer]
-        ringB = [(x, T / 2 - 0.0004, z) for x, z in inner]
-        ringA2 = [(x, T / 2 + 0.0012, z) for x, z in outer]
-        ringB2 = [(x, T / 2 + 0.0012, z) for x, z in inner]
-        self.add(mat, loft([ringA, ringA2, ringB2, ringB], False, False, smooth=False))
+    # ── back details: everything sits on the back surface (or on a hump top) ──
+    def back_poly(self, pts_px, mat, h=0.0012, surf=None, sink=0.003):
+        """A thin patch, outline in crop px, draped over the back so it follows the dome."""
+        surf = surf or self.backY
+        P = dedupe(densify(pts_px, 10))
+        cx = sum(p[0] for p in P) / len(P); cy = sum(p[1] for p in P) / len(P)
+        rings = []
+        def ring(sc, dy):
+            out = []
+            for X, Y in P:
+                Xs, Ys = cx + (X - cx) * sc, cy + (Y - cy) * sc
+                x, z = self.W(Xs, Ys)
+                out.append((x, surf(Xs, Ys) + dy, z))
+            return out
+        rings.append(ring(1.0, -sink))
+        for sc in (1.0, 0.8, 0.6, 0.4, 0.2, 0.05):
+            rings.append(ring(sc, h))
+        self.add(mat, loft(rings, False, True, smooth=True))
+
+    def back_line(self, p0, p1, wpx, mat="inset", **kw):
+        (X0, Y0), (X1, Y1) = p0, p1
+        L_ = math.hypot(X1 - X0, Y1 - Y0)
+        a = math.degrees(math.atan2(Y1 - Y0, X1 - X0))
+        c, s_ = math.cos(math.radians(a)), math.sin(math.radians(a))
+        pts = [(u * c - v * s_ + (X0 + X1) / 2, u * s_ + v * c + (Y0 + Y1) / 2) for u, v in rrect(L_, wpx, wpx * 0.45, 2)]
+        self.back_poly(pts, mat, **kw)
+
+    def back_loop(self, pts_px, wpx, mat="inset", **kw):
+        """A seam groove drawn round a closed outline."""
+        n = len(pts_px)
+        for i in range(n):
+            self.back_line(pts_px[i], pts_px[(i + 1) % n], wpx, mat, **kw)
+
+    def back_text(self, s, X, Y, cap, mat, font="bold", surf=None, h=0.0012):
+        surf = surf or self.backY
+        yb = surf(X, Y)
+        cu = bpy.data.curves.new("t", "FONT")
+        cu.body = s; cu.font = FONTS[font]
+        cu.align_x = "CENTER"; cu.align_y = "CENTER"
+        size = cap * self.s / 0.716
+        cu.size = 1.0; cu.resolution_u = 3
+        e = 0.004
+        cu.extrude = e / size
+        ob = bpy.data.objects.new("t", cu)
+        bpy.context.scene.collection.objects.link(ob)
+        dg = bpy.context.evaluated_depsgraph_get()
+        me = bpy.data.meshes.new_from_object(ob.evaluated_get(dg))
+        bpy.data.objects.remove(ob); bpy.data.curves.remove(cu)
+        x, z = self.W(X, Y)
+        # read from behind: turn the front-facing text half way round the vertical axis
+        m = (Matrix.Translation((x, yb + h - e, z)) @ Matrix.Rotation(math.pi, 4, "Z")
+             @ Matrix.Rotation(math.radians(90), 4, "X") @ Matrix.Scale(size, 4))
+        me.transform(m)
+        bm = bmesh.new(); bm.from_mesh(me); bpy.data.meshes.remove(me)
+        for f in bm.faces: f.smooth = False
+        self.add(mat, bm)
+
+    def hump(self, pts_px, Dtop, mat=None, b=0.03):
+        """A raised battery spine on the back, flat on top at Dtop from the key face."""
+        pts = [self.W(*p) for p in dedupe(densify(pts_px, 12))]
+        y0 = self.front + 0.4 * min(self.depth(Y) for _, Y in pts_px) * self.E
+        self.prism(pts, y0, Dtop - (y0 - self.front), b, mat or self.body_mat, embed=0, up=1)
+        top = self.front + Dtop
+        return lambda X, Y: top
 
     # ── generic prism: outline in world (x, z), base at y0, rising toward -Y ──
-    def prism(self, pts, y0, H, b, mat, smooth=True, embed=0.02):
+    def prism(self, pts, y0, H, b, mat, smooth=True, embed=0.02, up=-1):
+        """up=-1 rises toward the key face side (-Y); up=1 rises off the back."""
         pts = dedupe(pts)
-        rings = [[(x, y0 + embed, z) for x, z in pts]]
-        rings.append([(x, y0 - (H - b), z) for x, z in pts])
+        rings = [[(x, y0 - up * embed, z) for x, z in pts]]
+        rings.append([(x, y0 + up * (H - b), z) for x, z in pts])
         if b > 0:
             for a in (30, 60, 90):
                 ph = math.radians(a)
                 ins = offset_poly(pts, b * (1 - math.cos(ph)))
-                rings.append([(x, y0 - (H - b) - b * math.sin(ph), z) for x, z in ins])
+                rings.append([(x, y0 + up * ((H - b) + b * math.sin(ph)), z) for x, z in ins])
         else:
-            rings.append([(x, y0 - H, z) for x, z in pts])
+            rings.append([(x, y0 + up * H, z) for x, z in pts])
         self.add(mat, loft(rings, False, True, smooth=smooth))
-        return y0 - H
+        return y0 + up * H
 
     def place(self, pts, X, Y, rot=0):
         c, s_ = math.cos(math.radians(rot)), math.sin(math.radians(rot))
@@ -497,10 +651,66 @@ class Remote:
 
 # ───────────────────────── the six remotes ─────────────────────────
 
+def rot_pts(pts, deg, X=0, Y=0):
+    c, s_ = math.cos(math.radians(deg)), math.sin(math.radians(deg))
+    return [(X + u * c - v * s_, Y + u * s_ + v * c) for u, v in pts]
+
+def door_outline(r, y0, y1, inset, rad=30, round_bottom=False):
+    """A battery door outline that follows the body sides, inset by `inset` px."""
+    ys = [y0 + (y1 - y0) * k / 16 for k in range(17)]
+    right = [(r.cx + r.width(Y) - inset, Y) for Y in ys]
+    left = [(r.cx - r.width(Y) + inset, Y) for Y in reversed(ys)]
+    return round_poly(right + left, rad, 4)
+
+def inside(pt, poly):
+    x, y = pt; c = False
+    n = len(poly)
+    for i in range(n):
+        (x0, y0), (x1, y1) = poly[i], poly[(i + 1) % n]
+        if (y0 > y) != (y1 > y) and x < x0 + (y - y0) * (x1 - x0) / (y1 - y0): c = not c
+    return c
+
+def lattice(r, poly, spacing, wpx, mat, surf, margin=6):
+    """Diagonal quilting lines clipped to a polygon."""
+    xs = [p[0] for p in poly]; ys = [p[1] for p in poly]
+    shrunk = offset_poly(poly, margin) if True else poly
+    span = (max(xs) - min(xs)) + (max(ys) - min(ys))
+    for sgn in (1, -1):
+        k = -span
+        while k < span:
+            run = []
+            t = -span
+            while t <= span:
+                X = (min(xs) + max(xs)) / 2 + t
+                Y = (min(ys) + max(ys)) / 2 + sgn * t + k
+                if inside((X, Y), shrunk): run.append((X, Y))
+                elif run:
+                    if len(run) > 1: r.back_line(run[0], run[-1], wpx, mat, surf=surf)
+                    run = []
+                t += 4
+            if len(run) > 1: r.back_line(run[0], run[-1], wpx, mat, surf=surf)
+            k += spacing * math.sqrt(2)
+
 def sr002():
     r = Remote("remote-sr002", 47, 1505, 227, [(47, 185), (1505, 185)], (75, 2.4), (90, 2.2), "graphite")
-    r.body()
-    r.back_seam(860, 1440, 34)
+    # thickness estimated from photos: thinnest at the IR end, deepest over the two AA cells in the end cap
+    r.body([(47, 0.17), (300, 0.185), (800, 0.215), (1000, 0.235), (1505, 0.235)], E=0.5, window=(140, "irwin"))
+    # back: hourglass grip pad with diamond quilting, end-cap battery door, embossed Spectrum on the door
+    pad = []
+    for k in range(41):
+        t = k / 40; Y = 195 + 650 * t
+        g = 0.6 + 0.15 * math.cos(2 * math.pi * t)
+        e = min(t, 1 - t)
+        if e < 0.1: g *= math.sqrt(max(0.0, 1 - (1 - e / 0.1) ** 2))
+        pad.append((227 + 185 * g, Y))
+    pad = pad + [(454 - x, y) for x, y in reversed(pad[1:-1])]
+    r.back_poly(pad, "grip", h=0.0016)
+    lift = lambda X, Y: r.backY(X, Y) + 0.0016
+    lattice(r, pad, 38, 2.5, "inset", lift)
+    r.back_line((227 - 186, 885), (227 + 186, 885), 4)
+    r.back_text("Spectrum", 240, 1385, 28, "raised")
+    r.back_poly(rot_pts(tri(16, 13, 1), 270, 240 - 28 * 3.3, 1390), "raised")
+    r.back_poly([(x + 227, y + 1460) for x, y in ellipse(16, 16, 20)], "inset")
     for t, x in (("TV", 106), ("INPUT", 226), ("ALL", 346)): r.text(t, x, 113, 9, "legend")
     for t, x in (("VOL", 106), ("SEARCH", 226), ("CH", 346)): r.text(t, x, 215, 9, "legend")
     r.key("circle", 106, 160, 72, icon="power", isz=46)
@@ -543,9 +753,15 @@ def sr002():
 def silver():
     r = Remote("remote-1060bc", 45, 1510, 234, [(45, 206), (300, 206), (700, 195), (900, 184), (1300, 186), (1510, 190)],
                (95, 2.4), (120, 2.2), "silver")
-    r.body()
+    # depth from the C4000 listing (8 x 2.2 x 1.4 in); the side photos put the deepest point low on the belly
+    r.body([(45, 0.25), (300, 0.27), (700, 0.34), (1000, 0.385), (1300, 0.37), (1510, 0.32)],
+           E=0.55, back="charcoal", split=0.28, window=(115, "irwin"))
     r.plate(16, "silverface", 0.006)
-    r.back_seam(880, 1450, 40)
+    door = door_outline(r, 830, 1440, 46, 40)
+    r.back_loop(door, 4)
+    r.back_poly([(234 + x, 1395 + y) for x, y in rrect(70, 26, 8)], "charcoal", h=0.004)
+    r.back_line((204, 1395), (264, 1395), 3, h=0.0045)
+    r.back_poly([(234 + x, 200 + y) for x, y in rrect(150, 60, 6)], "sticker", h=0.0006)
     F = r.front - 0.006
     K = dict(y0=F)
     r.text("SYSTEM", 92, 74, 8, "ink", 0, F)
@@ -612,8 +828,16 @@ def silver():
 
 def clikr5():
     r = Remote("remote-clikr5", 40, 1505, 212, [(40, 181), (700, 184), (1505, 181)], (181, 2), (181, 2), "charcoal")
-    r.body()
-    r.back_seam(860, 1400, 36)
+    # thin flat body with a raised battery spine down the back (photos; no published depth)
+    r.body([(40, 0.13), (1505, 0.14)], E=0.75, bumps=[(108, 130, 1460, 0.105, 50)])
+    top = None
+    for row in range(18):
+        for col in range(7):
+            X = 212 + (col - 3) * 20 + (10 if row % 2 else 0)
+            if col == 6 and row % 2: continue
+            r.back_poly([(X + x, 250 + row * 20 + y) for x, y in ellipse(7, 7, 10)], "inset", surf=top, h=0.0006)
+    r.back_loop([(212 + x, 1060 + y) for x, y in rrect(180, 660, 40)], 4, surf=top)
+    r.back_poly([(212 + x, 760 + y) for x, y in rrect(64, 36, 10)], "charcoal", surf=top, h=0.004)
     r.text("System", 132, 100, 9, "legend"); r.text("Power", 290, 100, 9, "legend")
     r.key("rect", 132, 132, 70, 32, mat="lightkey", label="ON/OFF", lmat="red", cap=10)
     r.key("rect", 290, 132, 70, 32, mat="lightkey", icon="power", imat="red", isz=26)
@@ -687,8 +911,11 @@ def clikr5():
 def urc2060():
     r = Remote("remote-urc2060", 40, 1510, 241, [(40, 216), (250, 214), (800, 200), (1300, 184), (1510, 184)],
                (75, 2.5), (184, 2), "graphite")
-    r.body()
-    r.back_seam(880, 1440, 40)
+    r.body([(40, 0.14), (1510, 0.13)], E=0.7, bumps=[(112, 320, 1450, 0.095, 50)])
+    top = None
+    r.back_loop([(241 + x, 950 + y) for x, y in rrect(190, 620, 36)], 4, surf=top)
+    r.back_poly([(241 + x, 668 + y) for x, y in rrect(64, 30, 10)], "graphite", surf=top, h=0.004)
+    r.back_poly([(241 + x, 150 + y) for x, y in rrect(170, 50, 5)], "sticker", h=0.0006)
     O = ("whitekey", 4)
     r.key("pill", 125, 118, 106, 50, mat="red", rot=-8, label="POWER", cap=15)
     r.key("pill", 357, 118, 106, 50, mat="red", rot=8, label="POWER", cap=15)
@@ -735,8 +962,15 @@ def urc2060():
 def ur3():
     r = Remote("remote-ur3", 40, 1515, 250, [(40, 228), (300, 226), (800, 205), (1400, 190), (1515, 190)],
                (85, 2.4), (160, 2.2), "graphite")
-    r.body()
-    r.back_seam(880, 1440, 40)
+    # 1-1/8 in deep over 8-3/8 in (Newegg), deepest at the top where the batteries sit under the door
+    r.body([(40, 0.27), (200, 0.2955), (450, 0.29), (900, 0.23), (1515, 0.19)], E=0.55)
+    r.back_loop(door_outline(r, 95, 405, 40, 50), 4)
+    r.back_poly([(250 + x, 392 + y) for x, y in rrect(66, 30, 10)], "graphite", h=0.004)
+    r.back_poly([(250 + x, 900 + y) for x, y in rrect(220, 300, 8)], "sticker", h=0.0006)
+    on = lambda X, Y: r.backY(X, Y) + 0.0006
+    # printed instructions, left-aligned as read from the back (crop X runs the other way there)
+    for k, w in enumerate((130, 170, 170, 160, 170, 120, 170, 170, 100)):
+        r.back_line((250 + 85, 785 + k * 28), (250 + 85 - w, 785 + k * 28), 5, "legend", surf=on, h=0.0005)
     for t, x, y in (("T\nV", 147, 115), ("D\nV\nD", 250, 105), ("C\nB\nL", 352, 115)):
         r.key("oval", x, y, 56, 86, mat="lightkey", label=t, lmat="ink", cap=12 if len(t) == 3 else 10)
     for t, x, y, a in (("GUIDE", 130, 232, -8), ("MENU", 257, 218, 0), ("INFO", 387, 232, 8)):
@@ -777,9 +1011,15 @@ def ur3():
 
 def rc122():
     r = Remote("remote-rc122", 40, 1510, 226, [(40, 196), (530, 196), (600, 176), (1150, 172), (1350, 150), (1510, 128)],
-               (85, 2.4), (70, 2), "slate")
-    r.body()
-    r.back_seam(860, 1400, 36)
+               (85, 2.4), (70, 2), "charcoal")
+    r.body([(40, 0.15), (1510, 0.13)], E=0.7, bumps=[(115, 290, 1000, 0.1, 60)])
+    top = None
+    r.back_loop([(226 + x, 680 + y) for x, y in rrect(196, 440, 34)], 4, surf=top)
+    r.back_poly([(226 + x, 486 + y) for x, y in rrect(64, 30, 10)], "charcoal", surf=top, h=0.004)
+    for k in range(8):
+        Y = 1110 + k * 42
+        w = r.width(Y) * 0.62
+        r.back_line((226 - w, Y), (226 + w, Y), 10, "charcoal", h=0.0035)
     W = dict(mat="whitekey", lmat="ink")
     r.key("pill", 318, 100, 72, 32, rot=15, label="POWER", cap=8, **W)
     for t, x, y in (("AUX", 95, 183), ("DVD", 157, 165), ("VCR", 221, 157), ("TV", 287, 165), ("CBL", 350, 183)):
