@@ -25,6 +25,22 @@ T = 0.23     # body thickness
 R = 0.06     # body edge radius
 KH = 0.02    # key height: about 2 mm of travel above the face, scaled to the 2.2-unit body
 
+
+def edge_profile(corners, rho, n=3):
+    """(inset, drop) rings for a faceted edge round the key face: a polyline of corners from the
+    face edge (drop 0) to the side wall (inset 0), each inner crease softened over up to rho,
+    then straight down the wall to R like the round-over."""
+    pts = list(corners) + [(0.0, R)]
+    out = [pts[0]]
+    for p, c, q in zip(pts, pts[1:], pts[2:]):
+        d0 = (c[0] - p[0], c[1] - p[1]); l0 = math.hypot(*d0)
+        d1 = (q[0] - c[0], q[1] - c[1]); l1 = math.hypot(*d1)
+        r0, r1 = min(rho, l0 / 2), min(rho, l1 / 2)
+        a = (c[0] - d0[0] / l0 * r0, c[1] - d0[1] / l0 * r0); b = (c[0] + d1[0] / l1 * r1, c[1] + d1[1] / l1 * r1)
+        out += [((1 - t) ** 2 * a[0] + 2 * t * (1 - t) * c[0] + t * t * b[0],
+                 (1 - t) ** 2 * a[1] + 2 * t * (1 - t) * c[1] + t * t * b[1]) for t in (k / n for k in range(n + 1))]
+    return out + [pts[-1]]
+
 # name, linear base colour, roughness, metallic. Names follow the existing models' "Colour • what it is" style.
 MATS = {
     "graphite": ("Graphite • fine textured ABS", (0.011, 0.011, 0.012), 0.46, 0.0),
@@ -100,6 +116,15 @@ def rrect(w, h, r=None, n=5):
             a = math.radians(a0 + 90 * k / n)
             pts.append((cx + r * math.cos(a), cy + r * math.sin(a)))
     return pts
+
+def arch(w, h, top=0.0, bot=0.0, r=None):
+    """A rounded rectangle whose top and/or bottom edge bows outward by top / bot px, like the
+    CLIKR-5 VOL and CH rockers."""
+    out = []
+    for u, v in rrect(w, h, r, 6):
+        f = max(0.0, 1 - (2 * u / w) ** 2) * min(abs(v) / (h / 2), 1.0)
+        out.append((u, v - top * f if v < 0 else v + bot * f))
+    return out
 
 def pill(w, h):
     return rrect(w, h, min(w, h) / 2 - 1e-3, 8)
@@ -306,13 +331,14 @@ class Remote:
             h = max(h, H * ss((hw + sw / 2 - abs(X - self.cx - xo)) / sw) * ss((Y - y0 + sw / 2) / sw) * ss((y1 - Y + sw / 2) / sw))
         return h
 
-    def body(self, dprof, E=0.55, back=None, split=None, Re=60, window=None, bumps=()):
+    def body(self, dprof, E=0.55, back=None, split=None, Re=60, window=None, bumps=(), bevel=None):
         """Flat key face with a rounded front edge, straight side walls, and a back that domes
         from E x depth at the edge to the full depth down the centre line.
         dprof: [(crop row, centre thickness)], read off side photos or published depth.
         back: material of the back shell when it differs from the top (the two-tone Charter remotes);
         split: where that shell starts, as a fraction of the depth.
-        window: (crop row, material) - a smoked IR window wrapping the top end down to that row."""
+        window: (crop row, material) - a smoked IR window wrapping the top end down to that row.
+        bevel: (corners, soften) for edge_profile - a faceted edge round the key face instead of the round-over."""
         self.dprof, self.E, self.bumps = dprof, E, list(bumps)
         self.front = -(max(d for _, d in dprof) + max([b[3] for b in bumps] or [0])) / 2
         f0, D = self.front, self.depth
@@ -323,10 +349,10 @@ class Remote:
         def push(ring, tag=None):
             cur[1].append(ring); flat.append(ring)
             if tag: tags[tag] = len(flat) - 1
-        for a in [i * 90 / 6 for i in range(7)]:
-            ph = math.radians(a)
-            pts = self.outline(R * (1 - math.sin(ph)) / self.s)
-            push([(x, f0 + R * (1 - math.cos(ph)), z) for x, z in (self.W(*q) for q in pts)])
+        for inset, dz in (edge_profile(*bevel) if bevel else
+                          [(R * (1 - math.sin(math.radians(a))), R * (1 - math.cos(math.radians(a)))) for a in range(0, 91, 15)]):
+            pts = self.outline(inset / self.s)
+            push([(x, f0 + dz, z) for x, z in (self.W(*q) for q in pts)])
         if back and split:
             ring = [(x, f0 + split * D(Y), z) for (X, Y), (x, z) in zip(base, (self.W(*q) for q in base))]
             push(ring)
@@ -932,7 +958,9 @@ def clikr5():
     # thin flat body with a raised battery spine down the back (photos; no published depth)
     # back: a narrow perforated spine (55 % of the width) down the upper half, then a wider, taller
     # stadium-shaped battery bulge (70 %) from 48 to 97 %, so the side profile steps out
-    r.body([(40, 0.13), (1505, 0.14)], E=0.75, bumps=[(92, 130, 1000, 0.085, 50), (118, 780, 1440, 0.13, 90)])
+    # flat key face: a thin stepped ledge just inside the edge, then a narrow chamfer down to straight sides (photos)
+    r.body([(40, 0.13), (1505, 0.14)], E=0.75, bumps=[(92, 130, 1000, 0.085, 50), (118, 780, 1440, 0.13, 90)],
+           bevel=([(0.03, 0.0), (0.03, 0.0025), (0.019, 0.0025), (0.0, 0.021)], 0.004))
     top = None
     for row in range(18):
         for col in range(7):
@@ -946,13 +974,13 @@ def clikr5():
     r.back_path([(194, 982), (212, 996), (230, 982)], 5, "charcoal", h=0.0025)
     r.back_poly([(212 + x, 1150 + y) for x, y in rrect(140, 280, 16)], "inset", surf=top, h=0.0014)
     r.text("System", 132, 100, 9, "legend"); r.text("Power", 290, 100, 9, "legend")
-    r.key("rect", 132, 132, 70, 32, mat="lightkey", label="ON/OFF", lmat="red", cap=10)
-    r.key("rect", 290, 132, 70, 32, mat="lightkey", icon="power", imat="red", isz=26)
+    r.key("rrect", 132, 132, 70, 32, mat="lightkey", label="ON/OFF", lmat="red", cap=10)
+    r.key("rrect", 290, 132, 70, 32, mat="lightkey", icon="power", imat="red", isz=26)
     r.key("pill", 212, 197, 276, 52, mat="inset", H=0.01)
     for t, x in (("AUX", 100), ("DVD", 156), ("VCR", 212), ("TV", 268), ("CBL", 324)):
         r.key("circle", x, 197, 36, mat="lightkey", label=t, lmat="ink", cap=8)
     for t, x, y, a in (("GUIDE", 116, 262, -12), ("MENU", 180, 252, -4), ("INFO", 244, 252, 4), ("EXIT", 308, 262, 12)):
-        r.key("rect", x, y, 58, 28, mat="blue", rot=a, label=t, cap=8)
+        r.key("rrect", x, y, 58, 28, mat="blue", rot=a, label=t, cap=8)
     r.key("circle", 212, 390, 186, mat="inset", H=0.01)
     r.arcs(212, 390, 42, 86, "blackkey", gap=6, icons={"up": "up", "down": "down", "left": "left", "right": "right"}, isz=20)
     r.key("circle", 212, 390, 72, H=0.036, label="OK/SEL", cap=8)
@@ -961,12 +989,13 @@ def clikr5():
     r.icon("plus", 325, 336, 18, top, "legend"); r.icon("minus", 325, 404, 18, top, "legend")
     r.key("tri", 108, 475, 36, 30, mat="yellow", label="A", lmat="ink", cap=9)
     r.key("diamond", 306, 475, 26, mat="green", label="D", cap=9)
-    r.key("rect", 175, 518, 28, 28, mat="blue", label="B", cap=9)
+    r.key("rrect", 175, 518, 28, 28, mat="blue", label="B", cap=9)
     r.key("circle", 248, 518, 30, mat="red", label="C", cap=9)
     for x, t in ((108, "VOL"), (316, "CH")):
-        r.key("rrect", x, 568, 68, 126, mat="inset", H=0.01)
-        r.key("rect", x, 536, 50, 42, icon="up", isz=22)
-        r.key("rect", x, 602, 50, 42, icon="down", isz=22)
+        # rockers: the up key bows out at the top, the down key at the bottom, in a surround bowed at both ends
+        r.key(None, x, 568, 1, pts=arch(68, 126, 12, 12, 16), mat="inset", H=0.01)
+        r.key(None, x, 536, 1, pts=arch(50, 42, 10, 0, 10), icon="up", isz=22)
+        r.key(None, x, 602, 1, pts=arch(50, 42, 0, 10, 10), icon="down", isz=22)
         r.text(t, x, 569, 7, "legend", 0, r.front - 0.01)
     for t, x, y in (("MUTE", 172, 572), ("LAST", 250, 572), ("FAV", 210, 610)):
         r.key("circle", x, y, 32, label=t, cap=6)
@@ -975,7 +1004,7 @@ def clikr5():
     r.text("DAY", 112, 680, 7, "legend", 0, P); r.text("DAY", 312, 680, 7, "legend", 0, P)
     r.key("pill", 112, 700, 50, 22, icon="left", isz=18, y0=P)
     r.key("pill", 312, 700, 50, 22, icon="right", isz=18, y0=P)
-    r.key("rect", 212, 690, 82, 42, mat="lightkey", label="ON\nDemand", lmat="ink", cap=9, y0=P)
+    r.key("rrect", 212, 690, 82, 42, mat="lightkey", label="ON\nDemand", lmat="ink", cap=9, y0=P)
     for t, x in (("MOVIES", 112), ("PRIMETIME", 212), ("KIDS", 312)):
         r.text(t, x, 732, 7, "legend", 0, P)
         r.key("oval", x, 752, 52, 22, y0=P)
@@ -987,8 +1016,8 @@ def clikr5():
     r.key("oval", 212, 872, 88, 30, icon="play", isz=30)
     r.key("oval", 316, 872, 56, 30, icon="ff", isz=28)
     for t, x in (("STOP", 108), ("PAUSE", 212), ("REC", 316)): r.text(t, x, 905, 7, "legend")
-    r.key("rect", 108, 935, 36, 36, mat="lightkey", icon="stop", imat="ink", isz=30)
-    r.key("rect", 212, 935, 36, 36, mat="lightkey", icon="pause", imat="ink", isz=30)
+    r.key("rrect", 108, 935, 36, 36, mat="lightkey", icon="stop", imat="ink", isz=30)
+    r.key("rrect", 212, 935, 36, 36, mat="lightkey", icon="pause", imat="ink", isz=30)
     r.key("circle", 316, 935, 34, mat="lightkey", icon="rec", imat="red", isz=34)
     keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "*", "0", "#"]
     for c, x in enumerate((118, 212, 306)):
@@ -1000,14 +1029,14 @@ def clikr5():
                 pts = [(u, max(v, -2) if row == 0 else min(v, 2)) for u, v in pts]
                 r.key(None, x, y, 1, pts=dedupe(pts), label=k, cap=10, y0=r.front - 0.01)
             else:
-                r.key("rect", x, y, 56, 32, label=k, cap=10, y0=r.front - 0.01)
+                r.key("rrect", x, y, 56, 32, label=k, cap=10, y0=r.front - 0.01)
     r.text("ASPECT", 306, 1140, 6, "legend", 0, r.front - 0.01)
     for t, x in (("ON-OFF", 108), ("SWAP", 168), ("MOVE", 246)):
         r.key("rrect", x, 1235, 50, 24, label=t, cap=6)
     r.key("rrect", 314, 1235, 44, 24, icon="plus", isz=18)
     r.text("PIP", 207, 1236, 7, "legend")
     r.key("rrect", 112, 1292, 60, 30, label="VIDEO\nSOURCE", cap=6)
-    r.key("rect", 210, 1293, 62, 32, mat="lightkey", icon="sun", imat="red", isz=28)
+    r.key("rrect", 210, 1293, 62, 32, mat="lightkey", icon="sun", imat="red", isz=28)
     r.text("Light", 210, 1326, 7, "legend")
     r.key("rrect", 314, 1292, 44, 24, icon="minus", isz=18)
     r.text("CH", 314, 1265, 7, "legend")
