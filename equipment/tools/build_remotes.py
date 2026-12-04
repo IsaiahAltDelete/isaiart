@@ -30,8 +30,8 @@ MATS = {
     "graphite": ("Graphite • fine textured ABS", (0.011, 0.011, 0.012), 0.46, 0.0),
     "charcoal": ("Charcoal gray • textured ABS", (0.017, 0.018, 0.02), 0.48, 0.0),
     "slate": ("Slate gray • textured ABS", (0.075, 0.075, 0.078), 0.5, 0.0),
-    "silver": ("Satin silver • painted ABS", (0.085, 0.088, 0.092), 0.32, 0.6),
-    "silverface": ("Pale silver • molded face", (0.15, 0.153, 0.157), 0.36, 0.3),
+    "silver": ("Satin silver • painted ABS", (0.6, 0.61, 0.63), 0.3, 0.9),
+    "silverface": ("Pale silver • molded face", (0.56, 0.57, 0.59), 0.34, 0.8),
     "inset": ("Piano black • inset surrounds", (0.004, 0.005, 0.006), 0.3, 0.0),
     "blackkey": ("Rubber • black keys", (0.008, 0.008, 0.009), 0.55, 0.0),
     "graykey": ("Rubber • gray keys", (0.045, 0.047, 0.05), 0.5, 0.0),
@@ -447,7 +447,9 @@ class Remote:
 
     def back_text(self, s, X, Y, cap, mat, font="bold", surf=None, h=0.0012):
         surf = surf or self.backY
-        yb = surf(X, Y)
+        # one flat plane at the highest point under the whole word, so no glyph sinks into a lobe or curve
+        half = len(max(s.splitlines(), key=len)) * cap * 0.33
+        yb = max(surf(X + half * k / 6, Y + dy) for k in range(-6, 7) for dy in (-cap * 0.5, 0, cap * 0.5))
         cu = bpy.data.curves.new("t", "FONT")
         cu.body = s; cu.font = FONTS[font]
         cu.align_x = "CENTER"; cu.align_y = "CENTER"
@@ -766,6 +768,8 @@ def sr002():
     ys = [TIP + (SEAM - 8 - TIP) * (1 - math.cos(math.pi * k / 120)) / 2 for k in range(121)]
     pad = [(227 + pad_hw(Y), Y) for Y in ys] + [(227 - pad_hw(Y), Y) for Y in reversed(ys[1:])]
     r.back_poly(pad, "grip", h=0.0016)
+    lens = [(227 + 0.8 * r.width(Y), Y) for Y in range(78, 134, 4)] + [(227 - 0.8 * r.width(Y), Y) for Y in range(130, 74, -4)]
+    r.back_poly(lens, "irwin", h=0.0008)
     lift = lambda X, Y: r.backY(X, Y) + 0.0016
     lattice(r, pad, 38, 2.5, "inset", lift)
     r.back_path([(227 - 186, SEAM), (227 + 186, SEAM)], 4)
@@ -993,9 +997,10 @@ def urc2060():
            bumps=[(112, 255, 385, 0.105, 140), (100, 320, 1450, 0.095, 60)])
     # battery door 46-92 %, flared wider at the top, latch at the bottom
     # its top flares out to about 80 % of the body width where it climbs into the boss
+    arc = [(162 * math.cos(math.radians(a)), -345 - 42 * math.sin(math.radians(a))) for a in range(0, 181, 15)]
     door = [(241 + x, 1060 + y) for x, y in round_poly(
-        [(-162, -345), (162, -345), (120, -285), (90, -215), (84, 335), (-84, 335), (-90, -215), (-120, -285)], 30, 4)]
-    r.back_loop(door, 6, h=0.002)
+        [(120, -285)] + arc + [(-120, -285), (-90, -215), (-84, 335), (84, 335), (90, -215)], 30, 4)]
+    r.back_loop(door, 6, h=0.0012)
     r.back_poly([(241 + x, 1362 + y) for x, y in rrect(60, 28, 10)], "graphite", h=0.0035)
     r.back_text("Made in China", 241, 108, 19, "legend", font="reg", h=0.0022)
     r.back_text("www.urcsupport.com", 241, 156, 19, "legend", font="reg", h=0.0026)
@@ -1067,7 +1072,8 @@ def ur3():
     bottom = [p for p in seam if abs(p[0] - 250) <= r.width(372) - inset]
     right_up = [(250 + r.width(Y) - inset, Y) for Y in reversed(sides)]
     lid = left_down + bottom + right_up
-    r.back_poly(lid, "graphite", h=0.0004, sink=0.002)
+    # the panel skips the latch notch (its inner rings would fold into a crease there); the seam keeps it
+    r.back_poly([p for p in lid if abs(p[0] - 250) > 34 or p[1] < 380], "graphite", h=0.0004, sink=0.002)
     r.back_loop(lid, 4, h=0.0008)
     proud = lambda X, Y: r.backY(X, Y) + 0.0004
     for k, w in enumerate((200, 230, 180)):
@@ -1077,8 +1083,9 @@ def ur3():
     r.back_poly([(250 + x, 1013 + y) for x, y in rrect(196, 320, 8)], "sticker", h=0.0014)
     on = lambda X, Y: r.backY(X, Y) + 0.0014
     # printed instructions, left-aligned as read from the back (crop X runs the other way there)
-    for k, w in enumerate((120, 156, 156, 146, 156, 110, 156, 156, 92)):
-        r.back_line((250 + 78, 882 + k * 33), (250 + 78 - w, 882 + k * 33), 5, "legend", surf=on, h=0.0008)
+    r.back_text("Quick Programming Instructions", 250, 878, 9, "legend", surf=on, h=0.0008)
+    for k, w in enumerate((156, 156, 146, 156, 110, 156, 156, 92)):
+        r.back_line((250 + 78, 912 + k * 32), (250 + 78 - w, 912 + k * 32), 5, "legend", surf=on, h=0.0008)
     for t, x, y in (("T\nV", 147, 115), ("D\nV\nD", 250, 105), ("C\nB\nL", 352, 115)):
         r.key("oval", x, y, 56, 86, mat="lightkey", label=t, lmat="ink", cap=12 if len(t) == 3 else 10)
     for t, x, y, a in (("GUIDE", 130, 232, -8), ("MENU", 257, 218, 0), ("INFO", 387, 232, 8)):
@@ -1121,8 +1128,8 @@ def rc122():
     r = Remote("remote-rc122", 40, 1510, 226, [(40, 196), (530, 196), (600, 176), (1150, 172), (1350, 150), (1510, 128)],
                (85, 2.4), (70, 2), "charcoal")
     # the back swells over the batteries and pinches to a waist at 75-80 % before the bottom cap
-    r.body([(40, 0.15), (400, 0.19), (800, 0.215), (1060, 0.19), (1180, 0.14), (1380, 0.16), (1510, 0.14)], E=0.7,
-           window=(140, "irwin"), bumps=[(86, 640, 980, 0.065, 120, 0, 0.3)])
+    r.body([(40, 0.17), (400, 0.22), (800, 0.245), (1060, 0.22), (1180, 0.165), (1380, 0.185), (1510, 0.16)], E=0.7,
+           window=(140, "irwin"), bumps=[(86, 640, 980, 0.045, 140, 0, 0.15)])
     # flat back panel whose top edge dips in a concave curve just below the IR cap
     edge = [(226 + (t - 0.5) * 2 * (r.width(160) - 6), 150 + 22 * math.cos((t - 0.5) * math.pi)) for t in (k / 16 for k in range(17))]
     r.back_path(edge, 3)
