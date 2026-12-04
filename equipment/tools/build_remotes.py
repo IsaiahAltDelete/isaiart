@@ -858,6 +858,7 @@ def silver():
     r.back_text("www.chartercom.com", 234, 162, 20, "legend", font="reg")
     F = r.front - 0.006
     K = dict(y0=F)
+    r.text("SYSTEM", 112, 82, 8, "ink", -8, F)          # printed above the ON/OFF key, as on the remote
     r.key("pill", 114, 108, 92, 38, mat="whitekey", rot=-8, label="ON/OFF", lmat="red", cap=13, **K)
     r.key("pill", 234, 88, 80, 30, mat="graykey", label="SET UP", cap=9, **K)
     r.key("pill", 354, 108, 92, 38, mat="red", rot=8, label="POWER", cap=13, **K)

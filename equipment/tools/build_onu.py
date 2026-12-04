@@ -7,10 +7,11 @@
 #
 # Shape from Spectrum's "ONU Device Images" sheet and the SONU user guide (rear I/O drawing, top LED drawing):
 # a low box whose shell is one continuous band over the top and down both ends, like a "C" laid on its
-# side. Front and back are open and recessed: the front holds a full-width grille of vertical slots under
-# the rolled lip, the back holds a rounded port panel (Power, Battery, 1G ATA, 10G Internet, Voice 1-2) over
+# side. The front is a plain wall under a big rolled bullnose with a strip of fine vent slots on its curve
+# (no recessed mouth: the user's photos of a wall-mounted unit show a solid slab); the back holds a rounded port panel (Power, Battery, 1G ATA, 10G Internet, Voice 1-2) over
 # a band of slots, with the fiber entry cap low on the left and the reset button low on the right. The top
-# is perforated with short front-to-back dashes that thin out toward the front. The status light runs along
+# is perforated with short front-to-back dashes mixed with round dots, thinning out toward the front, and a
+# glossy black base plate sits slightly proud under the matte shell. The status light runs along
 # the right-hand top edge from the front corner, with the Voice and Battery lights behind it; "Spectrum" is
 # moulded into the right end. Two rubber rails carry it.
 # Blender: up is +Z, the front faces -Y (glTF +Z after export, like the other models).
@@ -25,11 +26,10 @@ W, D = 0.190, 0.138        # width (front edge) and depth; top view is 290 x 210
 FEET = 0.005               # rubber rails
 ZB, ZT = FEET, 0.042       # body bottom and top
 A = W / 2
-RF = 0.013                 # the lip: the roll of the top over the front
+RF = 0.017                 # the bullnose: the roll of the top over the front
 RS = 0.006                 # rounding of the other top edges
 RBOT = 0.0018              # rounding along the floor
 RPF, RPB = 0.0055, 0.011   # plan corner radii: tight at the front, softer at the back
-ZM = ZB + 0.68 * (ZT - ZB) # top of the front mouth, just under the lip
 REC_F, REC_B = 0.0085, 0.007   # depth of the front mouth and of the back recess
 
 MATS = {
@@ -50,6 +50,7 @@ MATS = {
     "amber": ("Amber • activity light", (0.75, 0.38, 0.02), 0.3, 0.0),
     "legend": ("Warm white • printed legends", (0.72, 0.76, 0.79), 0.5, 0.0),
     "feet": ("Rubber • feet", (0.006, 0.006, 0.007), 0.75, 0.0),
+    "base": ("Piano black • base plate", (0.004, 0.004, 0.005), 0.12, 0.0),
 }
 parts = {}
 def add(key, bm):
@@ -130,21 +131,31 @@ zs += [ZB + RBOT + (ZT - RF - ZB - RBOT) * k / 6 for k in range(1, 7)]
 zs += [ZT - RF + RF * math.sin(math.radians(a)) for a in range(6, 91, 6)]
 BODY = loft([plan_ring(z) for z in zs], True, True)
 
-# the front mouth: the hood overhangs a low, full-width grille whose top corners sweep down to the floor
-MOUTH_F = mouth(W - 0.0045, ZB + 0.0022, ZM, 0.019, 0.0015)
 MOUTH_B = mouth(W - 0.010, ZB + 0.0010, ZT - 0.0055, 0.011, 0.0015)
-cutters = [(MOUTH_F, -D / 2 - 0.03, -D / 2 + REC_F), (MOUTH_B, D / 2 - REC_B, D / 2 + 0.03)]
+cutters = [(MOUTH_B, D / 2 - REC_B, D / 2 + 0.03)]
 
-# grille: vertical slats on the back wall of the mouth
-yf = -D / 2 + REC_F
-x = -A
-while x < A:
-    z0 = ZB + 0.0030
-    z1 = ZM - 0.0030
-    while z1 > z0 and half_at(MOUTH_F, z1) - 0.0008 < abs(x) + 0.0006: z1 -= 0.0005
-    if z1 - z0 > 0.002 and half_at(MOUTH_F, z0) - 0.0008 > abs(x) + 0.0006:
-        box(x - 0.0006, x + 0.0006, yf - 0.0005, yf + 0.0004, z0, z1, "vent")
-    x += 0.0024
+# vent strip: fine slots across the bullnose curve, from just over the front wall to about half way round
+def lip_pt(x, ph, out):
+    return (x, -D / 2 + RF - (RF + out) * math.cos(ph), ZT - RF + (RF + out) * math.sin(ph))
+x = -A + RPF + 0.012
+while x < A - RPF - 0.012:
+    rows_ = []
+    for a in range(30, 55, 3):
+        ph = math.radians(a)
+        rows_.append([lip_pt(x + dx, ph, o) for dx, o in ((-0.00032, -0.0005), (0.00032, -0.0005), (0.00032, 0.00003), (-0.00032, 0.00003))])
+    add("vent", loft(rows_, True, True, False))
+    x += 0.0018
+
+# glossy base plate under the shell, a hair proud of the walls
+def base_ring(z, grow):
+    pts = []
+    for (cx, cy, r), a0 in (((A - RPB, D / 2 - RPB, RPB), 0), ((-A + RPB, D / 2 - RPB, RPB), 90),
+                            ((-A + RPF, -D / 2 + RPF, RPF), 180), ((A - RPF, -D / 2 + RPF, RPF), 270)):
+        for k in range(NP + 1):
+            a = math.radians(a0 + 90 * k / NP)
+            pts.append((cx + (r + grow) * math.cos(a), cy + (r + grow) * math.sin(a), z))
+    return pts
+add("base", loft([base_ring(ZB - 0.0003, 0.0001), base_ring(ZB + 0.0006, 0.0005), base_ring(ZB + 0.0014, 0.0005), base_ring(ZB + 0.0018, -0.0002)], True, True))
 
 # ── top: a perforated plate inside a fine groove; dashes run front to back and thin out toward the hood ──
 TX, TY0, TY1 = A - RS - 0.004, -D / 2 + RF - 0.001, D / 2 - RS - 0.004
@@ -171,9 +182,14 @@ while y < TY1 - 0.004:
         p = 0.0 if t < edge else min(0.62, 0.12 + (t - edge) * 1.2)
         if random.random() < p:
             L = random.choice((0.0014, 0.0022, 0.0030, 0.0042, 0.0055, 0.0068))
+            if random.random() < 0.35: L = 0.0011       # a round dot among the slots
             if all(abs(x - tx) > 0.001 or y - L / 2 > ty1 + 0.0016 for tx, ty1 in taken):
                 yy = min(y + L / 2, TY1 - 0.004)
-                box(x - 0.00055, x + 0.00055, y - L / 2, yy, ZT - 0.0006, ZT + 0.00004, "dash")
+                if L < 0.0012:
+                    ring = lambda z: [(x + 0.00058 * math.cos(math.radians(a)), y + 0.00058 * math.sin(math.radians(a)), z) for a in range(0, 360, 30)]
+                    add("dash", loft([ring(ZT - 0.0006), ring(ZT + 0.00004)], True, True, False))
+                else:
+                    box(x - 0.00055, x + 0.00055, y - L / 2, yy, ZT - 0.0006, ZT + 0.00004, "dash")
                 taken.append((x, yy))
         x += ux
     taken = [(tx, ty1) for tx, ty1 in taken if ty1 > y - 0.002]
@@ -347,7 +363,7 @@ for sx in (-1, 1):
     xc = (x0 + x1) / 2
     add("feet", loft([[(xc + u, v, 0.0) for u, v in pts], [(xc + u, v, ZB + 0.0012) for u, v in pts]], True, False, False))
 
-# ── cut the front mouth and the back recess out of the body ──
+# ── cut the back recess out of the body ──
 me = bpy.data.meshes.new("body"); BODY.to_mesh(me); BODY.free()
 body_ob = bpy.data.objects.new("body", me); bpy.context.scene.collection.objects.link(body_ob)
 for outline, y0, y1 in cutters:
