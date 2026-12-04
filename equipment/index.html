@@ -57,6 +57,22 @@ canvas#stage.drag { cursor: grabbing; }
 .search .clear:hover { color: var(--ink); }
 .search:focus-within { outline: 2px solid var(--ink); outline-offset: 2px; }
 @media (hover: none) { .search kbd { display: none; } }
+/* Type filter, a row of chips under the search. It hides with the search while a device is open. */
+.cats {
+  position: fixed; z-index: 5; top: 62px; left: 50%; transform: translateX(-50%);
+  width: max-content; max-width: calc(100% - 32px); display: flex; flex-wrap: wrap; justify-content: center; gap: 6px;
+  transition: opacity .2s var(--ease), visibility 0s;
+}
+.cats.off { opacity: 0; visibility: hidden; transition: opacity .2s var(--ease), visibility 0s linear .2s; }
+.cats button {
+  font: 13px/1 var(--mono); color: var(--ink-2); background: var(--paper); border: 1px solid var(--line);
+  padding: 6px 9px; cursor: pointer; white-space: nowrap;
+}
+.cats button small { font-size: 11px; color: var(--ink-3); margin-left: 4px; }
+.cats button:hover { color: var(--ink); border-color: var(--ink); }
+.cats button[aria-pressed="true"] { color: var(--paper); background: var(--ink); border-color: var(--ink); }
+.cats button[aria-pressed="true"] small { color: rgba(255,255,255,.62); }
+.cats button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .empty { position: fixed; z-index: 3; top: 50%; left: 0; right: 0; text-align: center; color: var(--ink-2); font-size: 14px; display: none; }
 .empty.on { display: block; }
 
@@ -167,6 +183,7 @@ p { margin: 0; }
   <button type="button" class="clear" id="clear" aria-label="Clear search" hidden>[x]</button>
   <kbd aria-hidden="true">/</kbd>
 </form>
+<div class="cats" id="cats" role="group" aria-label="Show one type of equipment"></div>
 <div class="empty" id="empty" aria-live="polite">no matches</div>
 <div class="tag" id="tag" aria-hidden="true"></div>
 
@@ -443,7 +460,7 @@ function layout() {
   const cols = Math.min(maxCols, n), rows = Math.ceil(n / cols);
   const fullRows = Math.ceil(items.length / maxCols);
   const padX = narrow ? 0.03 : 0.08, padBottom = narrow ? 0.03 : 0.05;
-  const padTop = Math.min(0.2, 72 / H);   // room for the search bar
+  const padTop = Math.min(0.24, (catsEl.offsetTop + catsEl.offsetHeight + 12) / H);   // room for the search bar and type chips
   const span = (f, k) => (1 - f) / k;
   const fill = narrow ? 0.72 : 0.62;
   /* cell size of the full grid; search results never get bigger than 1.6x that */
@@ -509,6 +526,7 @@ function focus(i) {
   focused = i;
   zoom = 1;
   searchEl.classList.toggle("off", i >= 0);
+  catsEl.classList.toggle("off", i >= 0);
   emptyEl.classList.toggle("on", i < 0 && !items.some((it) => it.match));
   if (i < 0) {
     panel.classList.remove("open"); closeBtn.classList.remove("open");
@@ -538,6 +556,7 @@ addEventListener("keydown", (e) => {
 
 const searchEl = document.getElementById("search"), qEl = document.getElementById("q");
 const clearEl = document.getElementById("clear"), emptyEl = document.getElementById("empty");
+const catsEl = document.getElementById("cats");
 function setQuery(v) {
   if (qEl.value !== v) qEl.value = v;
   /* every word has to appear somewhere: name, type, description or specs.
@@ -546,7 +565,7 @@ function setQuery(v) {
     const e = w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     return new RegExp(/^\d+$/.test(w) ? `(?<![\\w.])${e}(?![\\w.])` : e);
   });
-  items.forEach((it) => { it.match = words.every((re) => re.test(it.hay)); });
+  items.forEach((it) => { it.match = (cat === "all" || it.d.group === cat) && words.every((re) => re.test(it.hay)); });
   clearEl.hidden = !v;
   emptyEl.classList.toggle("on", focused < 0 && !items.some((it) => it.match));
   hovered = -1;
@@ -557,6 +576,23 @@ qEl.addEventListener("keydown", (e) => {
   if (e.key === "Enter") { const j = items.findIndex((it) => it.match && it.ready); if (j >= 0) focus(j); }
 });
 clearEl.addEventListener("click", () => { setQuery(""); qEl.focus(); });
+
+/* type chips: one type at a time, combined with whatever is typed in the search */
+const CATS = [["all", "All"], ["modems", "Modems"], ["routers", "Routers"], ["extenders", "Extenders"],
+              ["backup", "Battery backups"], ["tv", "Streaming"], ["remotes", "Remotes"]];
+let cat = "all";
+CATS.forEach(([k, label]) => {
+  const b = document.createElement("button");
+  b.type = "button"; b.dataset.cat = k; b.setAttribute("aria-pressed", String(k === cat));
+  const n = k === "all" ? DEVICES.length : DEVICES.filter((d) => d.group === k).length;
+  b.innerHTML = `${esc(label)}<small>${n}</small>`;
+  b.addEventListener("click", () => {
+    cat = k;
+    catsEl.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.cat === k)));
+    setQuery(qEl.value);
+  });
+  catsEl.appendChild(b);
+});
 const picker = document.getElementById("picker");
 DEVICES.forEach((d, i) => {
   const b = document.createElement("button"); b.type = "button"; b.textContent = d.name;
