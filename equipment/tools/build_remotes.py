@@ -30,6 +30,10 @@ MATS = {
     "graphite": ("Graphite • fine textured ABS", (0.011, 0.011, 0.012), 0.46, 0.0),
     "charcoal": ("Charcoal gray • textured ABS", (0.017, 0.018, 0.02), 0.48, 0.0),
     "slate": ("Slate gray • textured ABS", (0.075, 0.075, 0.078), 0.5, 0.0),
+    "rcbody": ("Medium gray • textured ABS", (0.082, 0.08, 0.08), 0.5, 0.0),
+    "rcwell": ("Dark gray • key wells", (0.045, 0.045, 0.047), 0.42, 0.0),
+    "door": ("Battery door • matte ABS", (0.036, 0.036, 0.039), 0.62, 0.0),
+    "rcdoor": ("Battery door • matte gray ABS", (0.11, 0.108, 0.108), 0.62, 0.0),
     "silver": ("Satin silver • painted ABS", (0.6, 0.61, 0.63), 0.3, 0.9),
     "silverface": ("Pale silver • molded face", (0.56, 0.57, 0.59), 0.34, 0.8),
     "inset": ("Piano black • inset surrounds", (0.004, 0.005, 0.006), 0.3, 0.0),
@@ -384,7 +388,7 @@ class Remote:
         self.prism(pts, self.front, h, h * 0.6, mat, embed=R)
 
     # ── back details: everything sits on the back surface (or on a hump top) ──
-    def back_poly(self, pts_px, mat, h=0.0012, surf=None, sink=0.003):
+    def back_poly(self, pts_px, mat, h=0.0012, surf=None, sink=0.003, fine=False):
         """A thin patch, outline in crop px, draped over the back so it follows the dome."""
         surf = surf or self.backY
         P = dedupe(densify(pts_px, 10))
@@ -398,7 +402,7 @@ class Remote:
                 out.append((x, surf(Xs, Ys) + dy, z))
             return out
         rings.append(ring(1.0, -sink))
-        for sc in (1.0, 0.8, 0.6, 0.4, 0.2, 0.05):
+        for sc in ([1 - k / 12 for k in range(12)] + [0.03] if fine else (1.0, 0.8, 0.6, 0.4, 0.2, 0.05)):
             rings.append(ring(sc, h))
         self.add(mat, loft(rings, False, True, smooth=True))
 
@@ -680,13 +684,16 @@ class Remote:
     def charter(self, X, Y, cap, mat="teal", mark="lime", y0=None):
         y0 = self.front if y0 is None else y0
         self.text("Charter", X + cap * 0.55, Y, cap, mat, 0, y0, "reg")
-        mx = X - cap * 2.45
-        # one compact mark, a bold swooshed "7" as tall as the capitals, standing on the baseline
-        mx = X - cap * 1.95
-        t, b_ = Y - cap * 0.5, Y + cap * 0.5
-        self.stroke([(mx - cap * 0.42, t + cap * 0.12), (mx + cap * 0.38, t + cap * 0.12)], cap * 0.24, y0, mat)
-        self.stroke([(mx + cap * 0.32, t + cap * 0.05), (mx - cap * 0.12, b_)], cap * 0.26, y0 - 0.0003, mat)
-        self.stroke(self.arcpath(mx + cap * 0.55, b_ - cap * 0.05, cap * 0.78, 175, 240, 12), cap * 0.17, y0, mark)
+        # the mark (Spectrum's lineup image): a slanted screen outline, open at its upper left, with two
+        # wavy lines streaming through it from the left
+        x0 = X + cap * 0.55 + min(p[0] for p in self.glyph_box("Charter", cap, "reg"))
+        mx = x0 - cap * 0.72
+        P = lambda u, v: (mx + u * cap, Y + v * cap)
+        frame = [P(-0.22, -0.47), P(0.46, -0.52), P(0.06, 0.52), P(-0.40, 0.42), P(-0.31, -0.02)]
+        self.stroke(frame, cap * 0.15, y0, mat)
+        for dv in (-0.08, 0.1):
+            wave = [P(-0.82 + 1.25 * k / 12, dv + 0.05 * math.sin(k / 12 * 2 * math.pi)) for k in range(13)]
+            self.stroke(wave, cap * 0.09, y0 - 0.0003, mark)
 
     def twc(self, X, Y, u, mat="legend"):
         # Time Warner Cable's eye-and-spiral mark
@@ -850,12 +857,12 @@ def silver():
     # shield point, with the latch at 87 % in a round recess
     door = [(234 + x, 1070 + y) for x, y in round_poly(
         [(-86, -305), (86, -305), (86, 100), (60, 210), (0, 305), (-60, 210), (-86, 100)], 26, 4)]
+    r.back_poly(door, "door", h=0.0009, sink=0.002, fine=True)
     r.back_loop(door, 4)
-    r.back_poly([(234 + x, 1320 + y) for x, y in ellipse(58, 58, 28)], "inset", h=0.0006)
+    r.back_poly([(234 + x, 1320 + y) for x, y in ellipse(58, 58, 28)], "inset", h=0.0014)
     r.back_poly([(234 + x, 1320 + y) for x, y in rrect(34, 20, 6)], "charcoal", h=0.0035)
     # white print across the flat top of the back
     r.back_text("Made in China", 234, 108, 20, "legend", font="reg")
-    r.back_text("www.chartercom.com", 234, 162, 20, "legend", font="reg")
     F = r.front - 0.006
     K = dict(y0=F)
     r.text("SYSTEM", 112, 82, 8, "ink", -8, F)          # printed above the ON/OFF key, as on the remote
@@ -933,18 +940,19 @@ def clikr5():
             if col == 6 and row % 2: continue
             r.back_poly([(X + x, 250 + row * 20 + y) for x, y in ellipse(7, 7, 10)], "inset", surf=top, h=0.0006)
     # battery door: a rounded tab 45 % wide over 52-90 %, latch in its upper third, recessed label panel below
+    r.back_poly([(212 + x, 1080 + y) for x, y in rrect(164, 556, 70)], "door", surf=top, h=0.0009, sink=0.002, fine=True)
     r.back_loop([(212 + x, 1080 + y) for x, y in rrect(164, 556, 70)], 4, surf=top)
     r.back_poly([(212 + x, 948 + y) for x, y in rrect(60, 30, 10)], "charcoal", surf=top, h=0.0035)
     r.back_path([(194, 982), (212, 996), (230, 982)], 5, "charcoal", h=0.0025)
-    r.back_poly([(212 + x, 1150 + y) for x, y in rrect(140, 280, 16)], "inset", surf=top, h=0.0005)
+    r.back_poly([(212 + x, 1150 + y) for x, y in rrect(140, 280, 16)], "inset", surf=top, h=0.0014)
     r.text("System", 132, 100, 9, "legend"); r.text("Power", 290, 100, 9, "legend")
     r.key("rect", 132, 132, 70, 32, mat="lightkey", label="ON/OFF", lmat="red", cap=10)
     r.key("rect", 290, 132, 70, 32, mat="lightkey", icon="power", imat="red", isz=26)
-    r.key("pill", 212, 197, 312, 58, mat="inset", H=0.01)
-    for t, x in (("AUX", 88), ("DVD", 150), ("VCR", 212), ("TV", 272), ("CBL", 334)):
-        r.key("circle", x, 197, 38, mat="lightkey", label=t, lmat="ink", cap=8)
-    for t, x, y, a in (("GUIDE", 110, 282, -16), ("MENU", 180, 265, -5), ("INFO", 244, 265, 5), ("EXIT", 312, 282, 16)):
-        r.key("rect", x, y, 54, 26, mat="blue", rot=a, label=t, cap=8)
+    r.key("pill", 212, 197, 276, 52, mat="inset", H=0.01)
+    for t, x in (("AUX", 100), ("DVD", 156), ("VCR", 212), ("TV", 268), ("CBL", 324)):
+        r.key("circle", x, 197, 36, mat="lightkey", label=t, lmat="ink", cap=8)
+    for t, x, y, a in (("GUIDE", 116, 262, -12), ("MENU", 180, 252, -4), ("INFO", 244, 252, 4), ("EXIT", 308, 262, 12)):
+        r.key("rect", x, y, 58, 28, mat="blue", rot=a, label=t, cap=8)
     r.key("circle", 212, 390, 186, mat="inset", H=0.01)
     r.arcs(212, 390, 42, 86, "blackkey", gap=6, icons={"up": "up", "down": "down", "left": "left", "right": "right"}, isz=20)
     r.key("circle", 212, 390, 72, H=0.036, label="OK/SEL", cap=8)
@@ -955,54 +963,55 @@ def clikr5():
     r.key("diamond", 306, 475, 26, mat="green", label="D", cap=9)
     r.key("rect", 175, 518, 28, 28, mat="blue", label="B", cap=9)
     r.key("circle", 248, 518, 30, mat="red", label="C", cap=9)
-    for x, t in ((100, "VOL"), (323, "CH")):
-        r.key("rrect", x, 568, 80, 126, mat="inset", H=0.01)
-        r.key("rect", x, 536, 58, 42, icon="up", isz=24)
-        r.key("rect", x, 602, 58, 42, icon="down", isz=24)
+    for x, t in ((108, "VOL"), (316, "CH")):
+        r.key("rrect", x, 568, 68, 126, mat="inset", H=0.01)
+        r.key("rect", x, 536, 50, 42, icon="up", isz=22)
+        r.key("rect", x, 602, 50, 42, icon="down", isz=22)
         r.text(t, x, 569, 7, "legend", 0, r.front - 0.01)
     for t, x, y in (("MUTE", 172, 572), ("LAST", 250, 572), ("FAV", 210, 610)):
         r.key("circle", x, y, 32, label=t, cap=6)
-    r.key("rrect", 212, 705, 292, 88, mat="inset", H=0.01)
+    r.key("rrect", 212, 705, 270, 88, mat="inset", H=0.01)
     P = r.front - 0.01
-    r.text("DAY", 100, 680, 7, "legend", 0, P); r.text("DAY", 323, 680, 7, "legend", 0, P)
-    r.key("pill", 100, 700, 56, 22, icon="left", isz=20, y0=P)
-    r.key("pill", 323, 700, 56, 22, icon="right", isz=20, y0=P)
+    r.text("DAY", 112, 680, 7, "legend", 0, P); r.text("DAY", 312, 680, 7, "legend", 0, P)
+    r.key("pill", 112, 700, 50, 22, icon="left", isz=18, y0=P)
+    r.key("pill", 312, 700, 50, 22, icon="right", isz=18, y0=P)
     r.key("rect", 212, 690, 82, 42, mat="lightkey", label="ON\nDemand", lmat="ink", cap=9, y0=P)
-    for t, x in (("MOVIES", 102), ("PRIMETIME", 212), ("KIDS", 322)):
+    for t, x in (("MOVIES", 112), ("PRIMETIME", 212), ("KIDS", 312)):
         r.text(t, x, 732, 7, "legend", 0, P)
-        r.key("oval", x, 752, 58, 22, y0=P)
-    r.key("oval", 100, 815, 58, 28, icon="replay", isz=26)
+        r.key("oval", x, 752, 52, 22, y0=P)
+    r.key("oval", 108, 815, 54, 28, icon="replay", isz=24)
     r.key("pill", 210, 813, 86, 30, mat="green", label="LIST", cap=8)
-    r.key("oval", 322, 815, 58, 28, label="LIVE", cap=7)
-    for t, x in (("REW", 100), ("PLAY", 210), ("FF", 322)): r.text(t, x, 848, 7, "legend")
-    r.key("oval", 100, 872, 60, 30, icon="rew", isz=30)
-    r.key("oval", 210, 872, 90, 30, icon="play", isz=30)
-    r.key("oval", 322, 872, 60, 30, icon="ff", isz=30)
-    for t, x in (("STOP", 100), ("PAUSE", 210), ("REC", 322)): r.text(t, x, 905, 7, "legend")
-    r.key("rect", 100, 935, 36, 36, mat="lightkey", icon="stop", imat="ink", isz=30)
-    r.key("rect", 210, 935, 36, 36, mat="lightkey", icon="pause", imat="ink", isz=30)
-    r.key("circle", 322, 935, 34, mat="lightkey", icon="rec", imat="red", isz=34)
+    r.key("oval", 316, 815, 54, 28, label="LIVE", cap=7)
+    for t, x in (("REW", 108), ("PLAY", 212), ("FF", 316)): r.text(t, x, 848, 7, "legend")
+    r.key("oval", 108, 872, 56, 30, icon="rew", isz=28)
+    r.key("oval", 212, 872, 88, 30, icon="play", isz=30)
+    r.key("oval", 316, 872, 56, 30, icon="ff", isz=28)
+    for t, x in (("STOP", 108), ("PAUSE", 212), ("REC", 316)): r.text(t, x, 905, 7, "legend")
+    r.key("rect", 108, 935, 36, 36, mat="lightkey", icon="stop", imat="ink", isz=30)
+    r.key("rect", 212, 935, 36, 36, mat="lightkey", icon="pause", imat="ink", isz=30)
+    r.key("circle", 316, 935, 34, mat="lightkey", icon="rec", imat="red", isz=34)
     keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "*", "0", "#"]
-    for c, x in enumerate((110, 210, 310)):
-        r.key("pill", x, 1082, 88, 232, mat="inset", H=0.01)
+    for c, x in enumerate((118, 212, 306)):
+        r.key("pill", x, 1082, 80, 232, mat="inset", H=0.01)
         for row, y in enumerate((995, 1050, 1110, 1168)):
             k = keys[row * 3 + c]
             if row in (0, 3):
-                pts = [(u, v * 0.75 + (6 if row == 0 else -6)) for u, v in ellipse(66, 48, 36)]
+                pts = [(u, v * 0.75 + (6 if row == 0 else -6)) for u, v in ellipse(60, 48, 36)]
                 pts = [(u, max(v, -2) if row == 0 else min(v, 2)) for u, v in pts]
                 r.key(None, x, y, 1, pts=dedupe(pts), label=k, cap=10, y0=r.front - 0.01)
             else:
-                r.key("rect", x, y, 62, 32, label=k, cap=10, y0=r.front - 0.01)
-    r.text("ASPECT", 310, 1140, 6, "legend", 0, r.front - 0.01)
-    for t, x in (("ON-OFF", 82), ("SWAP", 165), ("MOVE", 246)):
-        r.key("rrect", x, 1235, 56, 24, label=t, cap=6)
-    r.key("rrect", 330, 1235, 50, 24, icon="plus", isz=20)
-    r.text("PIP", 205, 1236, 7, "legend")
-    r.key("rrect", 95, 1292, 68, 30, label="VIDEO\nSOURCE", cap=6)
+                r.key("rect", x, y, 56, 32, label=k, cap=10, y0=r.front - 0.01)
+    r.text("ASPECT", 306, 1140, 6, "legend", 0, r.front - 0.01)
+    for t, x in (("ON-OFF", 108), ("SWAP", 168), ("MOVE", 246)):
+        r.key("rrect", x, 1235, 50, 24, label=t, cap=6)
+    r.key("rrect", 314, 1235, 44, 24, icon="plus", isz=18)
+    r.text("PIP", 207, 1236, 7, "legend")
+    r.key("rrect", 112, 1292, 60, 30, label="VIDEO\nSOURCE", cap=6)
     r.key("rect", 210, 1293, 62, 32, mat="lightkey", icon="sun", imat="red", isz=28)
     r.text("Light", 210, 1326, 7, "legend")
-    r.key("rrect", 330, 1292, 50, 24, icon="minus", isz=20)
-    r.text("CH", 330, 1265, 7, "legend")
+    r.key("rrect", 314, 1292, 44, 24, icon="minus", isz=18)
+    r.text("CH", 314, 1265, 7, "legend")
+
     r.spectrum(198, 1390, 30)
     return r
 
@@ -1019,10 +1028,10 @@ def urc2060():
     arc = [(162 * math.cos(math.radians(a)), -345 - 42 * math.sin(math.radians(a))) for a in range(0, 181, 15)]
     door = [(241 + x, 1060 + y) for x, y in round_poly(
         [(120, -285)] + arc + [(-120, -285), (-90, -215), (-84, 335), (84, 335), (90, -215)], 30, 4)]
+    r.back_poly(door, "door", h=0.0009, sink=0.002, fine=True)
     r.back_loop(door, 6, h=0.0012)
     r.back_poly([(241 + x, 1362 + y) for x, y in rrect(60, 28, 10)], "graphite", h=0.0035)
     r.back_text("Made in China", 241, 108, 19, "legend", font="reg", h=0.0022)
-    r.back_text("www.urcsupport.com", 241, 156, 19, "legend", font="reg", h=0.0026)
     O = ("whitekey", 4)
     r.key("pill", 125, 118, 106, 50, mat="red", rot=-8, label="POWER", cap=15)
     r.key("pill", 357, 118, 106, 50, mat="red", rot=8, label="POWER", cap=15)
@@ -1092,8 +1101,8 @@ def ur3():
     right_up = [(250 + r.width(Y) - inset, Y) for Y in reversed(sides)]
     lid = left_down + bottom + right_up
     # the panel skips the latch notch (its inner rings would fold into a crease there); the seam keeps it
-    r.back_poly([p for p in lid if abs(p[0] - 250) > 34 or p[1] < 380], "graphite", h=0.0004, sink=0.002)
-    r.back_loop(lid, 4, h=0.0008)
+    r.back_poly([p for p in lid if abs(p[0] - 250) > 34 or p[1] < 380], "door", h=0.0009, sink=0.002, fine=True)
+    r.back_loop(lid, 4, h=0.0014)
     proud = lambda X, Y: r.backY(X, Y) + 0.0004
     for k, w in enumerate((200, 230, 180)):
         r.back_line((250 - w / 2, 150 + k * 30), (250 + w / 2, 150 + k * 30), 6, "raised", surf=proud, h=0.0009)
@@ -1105,17 +1114,17 @@ def ur3():
     r.back_text("Quick Programming Instructions", 250, 878, 9, "legend", surf=on, h=0.0008)
     for k, w in enumerate((156, 156, 146, 156, 110, 156, 156, 92)):
         r.back_line((250 + 78, 912 + k * 32), (250 + 78 - w, 912 + k * 32), 5, "legend", surf=on, h=0.0008)
-    for t, x, y in (("T\nV", 147, 115), ("D\nV\nD", 250, 105), ("C\nB\nL", 352, 115)):
-        r.key("oval", x, y, 56, 86, mat="lightkey", label=t, lmat="ink", cap=12 if len(t) == 3 else 10)
-    for t, x, y, a in (("GUIDE", 130, 232, -8), ("MENU", 257, 218, 0), ("INFO", 387, 232, 8)):
-        r.key("pill", x, y, 94, 40, mat="whitekey", rot=a, label=t, lmat="ink", cap=12)
-    r.key("circle", 103, 312, 52, mat="whitekey", label="LIST", lmat="ink", cap=10)
-    r.key("circle", 406, 312, 52, mat="whitekey", label="EXIT", lmat="ink", cap=10)
-    r.key("pill", 98, 400, 68, 36, mat="whitekey", label="-Page", lmat="ink", cap=9)
-    r.key("pill", 418, 400, 68, 36, mat="whitekey", label="Page+", lmat="ink", cap=9)
-    r.key("circle", 258, 372, 232, mat="inset", H=0.01)
-    r.arcs(258, 372, 46, 100, "whitekey", gap=6, icons={"up": "up", "down": "down", "left": "left", "right": "right"}, imat="ink", isz=26)
-    r.key("circle", 258, 372, 74, mat="whitekey", H=0.036, label="OK/SEL", lmat="ink", cap=9)
+    for t, x, y in (("T\nV", 150, 128), ("D\nV\nD", 252, 118), ("C\nB\nL", 354, 128)):
+        r.key("oval", x, y, 52, 78, mat="lightkey", label=t, lmat="ink", cap=12 if len(t) == 3 else 10)
+    for t, x, y, a in (("GUIDE", 142, 234, -8), ("MENU", 252, 220, 0), ("INFO", 362, 234, 8)):
+        r.key("pill", x, y, 86, 36, mat="whitekey", rot=a, label=t, lmat="ink", cap=12)
+    r.key("circle", 108, 312, 48, mat="whitekey", label="LIST", lmat="ink", cap=10)
+    r.key("circle", 396, 312, 48, mat="whitekey", label="EXIT", lmat="ink", cap=10)
+    r.key("pill", 110, 422, 56, 30, mat="whitekey", label="-Page", lmat="ink", cap=9)
+    r.key("pill", 392, 422, 56, 30, mat="whitekey", label="Page+", lmat="ink", cap=9)
+    r.key("circle", 252, 372, 232, mat="inset", H=0.01)
+    r.arcs(252, 372, 46, 100, "whitekey", gap=6, icons={"up": "up", "down": "down", "left": "left", "right": "right"}, imat="ink", isz=26)
+    r.key("circle", 252, 372, 74, mat="whitekey", H=0.036, label="OK/SEL", lmat="ink", cap=9)
     r.key("tri", 138, 478, 54, 46, mat="yellow", label="A", cap=13)
     r.key("diamond", 378, 478, 38, mat="green", label="D", cap=13)
     r.key("rect", 212, 525, 46, 46, mat="blue", label="B", cap=12)
@@ -1145,7 +1154,7 @@ def ur3():
 
 def rc122():
     r = Remote("remote-rc122", 40, 1510, 226, [(40, 196), (530, 196), (600, 176), (1150, 172), (1350, 150), (1510, 128)],
-               (85, 2.4), (70, 2), "charcoal")
+               (85, 2.4), (70, 2), "rcbody")
     # the back swells over the batteries and pinches to a waist at 75-80 % before the bottom cap
     r.body([(40, 0.17), (400, 0.22), (800, 0.245), (1060, 0.22), (1180, 0.165), (1380, 0.185), (1510, 0.16)], E=0.7,
            window=(140, "irwin"), bumps=[(86, 640, 980, 0.045, 140, 0, 0.15)])
@@ -1158,51 +1167,52 @@ def rc122():
     on = lambda X, Y: r.backY(X, Y) + 0.0004
     for k, w in enumerate((290, 270, 290, 250, 290, 200, 280)):
         r.back_line((226 + w / 2, 334 + k * 20), (226 - w / 2, 334 + k * 20), 4, "legend", surf=on, h=0.0004)
-    r.back_text("www.twc.com/remote", 226, 505, 20, "legend", font="reg")
     # battery door 37-68 %, 45 % of the width: flat top, U-shaped bottom, latch at the top
     door = [(226 - 88, 590), (226 + 88, 590)] + [(226 + 88 * math.cos(math.radians(a)), 952 + 88 * math.sin(math.radians(a))) for a in range(0, 181, 15)]
+    r.back_poly(door, "rcdoor", h=0.0009, sink=0.002, fine=True)
     r.back_loop(door, 4)
-    r.back_poly([(226 + x, 622 + y) for x, y in rrect(60, 26, 10)], "charcoal", h=0.0035)
+    r.back_poly([(226 + x, 622 + y) for x, y in rrect(60, 26, 10)], "rcbody", h=0.0035)
+
     # glossy bottom cap over the last 14 %
     cap = [(226 + r.width(Y) - 3, Y) for Y in range(1305, 1500, 8)] + [(226 - r.width(Y) + 3, Y) for Y in range(1497, 1304, -8)]
     r.back_poly(cap, "irwin", h=0.0008)
     # front: key groups sit in recessed dark islands ringed by a raised rim
     for (X, Y), pts in (((222, 172), rrect(338, 78, 36)), ((226, 375), ellipse(246, 246, 64)),
                         ((229, 1088), rrect(262, 256, 44))):
-        r.prism(r.place(pts, X, Y), r.front, 0.004, 0, "inset", smooth=False, embed=0.0004)
+        r.prism(r.place(pts, X, Y), r.front, 0.004, 0, "rcwell", smooth=False, embed=0.0004)
         ring = [(X + x, Y + y) for x, y in offset_poly(pts, -5)]
-        r.stroke(ring, 7, r.front, "charcoal", h=0.009, closed=True)
+        r.stroke(ring, 7, r.front, "rcbody", h=0.009, closed=True)
     I = r.front - 0.004   # printing on an island sits on its floor
     W = dict(mat="whitekey", lmat="ink")
-    r.key("pill", 318, 100, 72, 32, rot=15, label="POWER", cap=8, **W)
+    r.key("pill", 306, 106, 66, 28, rot=15, label="POWER", cap=8, **W)
     for t, x, y in (("AUX", 95, 183), ("DVD", 157, 165), ("VCR", 221, 157), ("TV", 287, 165), ("CBL", 350, 183)):
         r.key("circle", x, y, 42, label=t, cap=8, **W)
     r.key("pill", 130, 262, 78, 36, mat="blue", rot=-20, label="GUIDE", cap=10)
     r.key("pill", 221, 238, 78, 36, mat="blue", label="MENU", cap=10)
     r.key("pill", 313, 262, 78, 36, mat="blue", rot=20, label="INFO", cap=10)
-    r.key("pill", 75, 355, 40, 104, rot=8, label="–  DAY  +", lrot=-82, cap=8, **W)
-    r.key("pill", 375, 355, 40, 104, rot=-8, label="+  PAGE  –", lrot=82, cap=8, **W)
+    r.key("pill", 85, 355, 36, 96, rot=8, label="–  DAY  +", lrot=-82, cap=8, **W)
+    r.key("pill", 367, 355, 36, 96, rot=-8, label="+  PAGE  –", lrot=82, cap=8, **W)
     r.arcs(226, 375, 50, 100, "whitekey", gap=6, icons={"up": "cup", "down": "cdown", "left": "cleft", "right": "cright"}, imat="ink", isz=34)
     r.key("circle", 226, 375, 82, mat="blue", H=0.036, label="SELECT\nOK", cap=8)
-    r.key("circle", 82, 457, 42, mat="whitekey")
-    r.text("SETTINGS", 82, 488, 6, "legend")
-    r.key("circle", 370, 457, 42, label="EXIT", cap=8, **W)
+    r.key("circle", 90, 457, 38, mat="whitekey")
+    r.text("SETTINGS", 90, 486, 6, "legend")
+    r.key("circle", 362, 457, 38, label="EXIT", cap=8, **W)
     r.key("tri", 128, 500, 36, 32, mat="yellow", label="A", cap=9, lmat="ink")
     r.key("rect", 190, 525, 34, 34, mat="blue", label="B", cap=9)
     r.key("circle", 262, 527, 38, mat="red", label="C", cap=9)
     r.key("diamond", 325, 500, 34, mat="green", label="D", cap=10)
-    for x, t, a in ((122, "VOL", -18), (330, "CH", 18)):
-        top = r.key("pill", x, 623, 62, 130, rot=a, label=t, cap=12, **W)
+    for x, t, a in ((132, "VOL", -16), (320, "CH", 16)):
+        top = r.key("pill", x, 623, 56, 118, rot=a, label=t, cap=12, **W)
     r.key("pill", 226, 690, 74, 28, mat="blue", label="OnDemand", cap=7)
     r.key("pill", 135, 738, 68, 32, rot=8, label="MUTE", cap=9, **W)
     r.key("pill", 226, 748, 68, 32, label="FAV", cap=9, **W)
     r.key("pill", 318, 738, 68, 32, rot=-8, label="LAST", cap=9, **W)
-    r.key("pill", 120, 800, 78, 30, rot=6, icon="replay", isz=28, **W)
+    r.key("pill", 130, 800, 68, 28, rot=6, icon="replay", isz=26, **W)
     r.key("pill", 226, 802, 94, 36, mat="green", label="LIST", cap=12)
-    r.key("pill", 336, 800, 78, 30, rot=-6, label="LIVE", cap=9, **W)
-    r.key("pill", 122, 855, 78, 30, rot=6, icon="rew", isz=30, **W)
+    r.key("pill", 324, 800, 68, 28, rot=-6, label="LIVE", cap=9, **W)
+    r.key("pill", 131, 855, 68, 28, rot=6, icon="rew", isz=28, **W)
     r.key("oval", 226, 862, 98, 40, icon="play", isz=32, **W)
-    r.key("pill", 333, 855, 78, 30, rot=-6, icon="ff", isz=30, **W)
+    r.key("pill", 323, 855, 68, 28, rot=-6, icon="ff", isz=28, **W)
     r.key("rect", 130, 920, 42, 42, rot=-8, icon="stop", isz=32, **W)
     r.key("rect", 226, 932, 44, 44, icon="pause", isz=34, **W)
     r.key("circle", 320, 920, 40, mat="whitekey", icon="rec", imat="red", isz=34)
@@ -1213,14 +1223,15 @@ def rc122():
         r.key("oval", x, y, 62, 40, label=n, cap=12, **W)
         if n in subs: r.text(subs[n], x + 34, y + 27, 7, "legend", 0, I)
     r.text("Aspect", 300, 1212, 7, "legend", 0, I)
-    for t, x, y in (("ON/OFF", 121, 1250), ("SWAP", 192, 1255), ("MOVE", 268, 1255)):
-        r.key("circle", x, y, 42, label=t, cap=5, **W)
-    r.key("circle", 336, 1248, 42, icon="plus", isz=26, **W)
+    for t, x, y in (("ON/OFF", 130, 1250), ("SWAP", 192, 1255), ("MOVE", 264, 1255)):
+        r.key("circle", x, y, 38, label=t, cap=5, **W)
+    r.key("circle", 324, 1248, 36, icon="plus", isz=24, **W)
     r.text("PIP", 230, 1262, 9, "legend"); r.text("LIGHT", 230, 1284, 7, "legend")
-    r.key("pill", 143, 1316, 72, 34, label="VIDEO\nSOURCE", cap=6, **W)
-    r.key("pill", 231, 1318, 72, 34, icon="sun", isz=30, **W)
-    r.key("circle", 332, 1312, 42, icon="minus", isz=26, **W)
-    r.text("CH", 336, 1282, 7, "legend")
+    r.key("pill", 152, 1316, 64, 32, label="VIDEO\nSOURCE", cap=6, **W)
+    r.key("pill", 234, 1318, 66, 32, icon="sun", isz=28, **W)
+    r.key("circle", 318, 1312, 34, icon="minus", isz=24, **W)
+    r.text("CH", 321, 1281, 7, "legend")
+
     r.twc(226, 1418, 100)
     return r
 
