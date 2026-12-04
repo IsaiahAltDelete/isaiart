@@ -90,5 +90,7 @@
  "nba/det": "https://a.espncdn.com/i/teamlogos/nba/500/det.png",
  "nba/mia": "https://a.espncdn.com/i/teamlogos/nba/500/mia.png",
  "nhl/chi": "https://a.espncdn.com/i/teamlogos/nhl/500/chi.png",
- "nhl/buf": "https://a.espncdn.com/i/teamlogos/nhl/500/buf.png"
+ "nhl/buf": "https://a.espncdn.com/i/teamlogos/nhl/500/buf.png",
+ "nba/atl": "https://a.espncdn.com/i/teamlogos/nba/500/atl.png",
+ "nba/dal": "https://a.espncdn.com/i/teamlogos/nba/500/dal.png"
 }

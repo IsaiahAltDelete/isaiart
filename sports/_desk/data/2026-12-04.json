@@ -1,0 +1,322 @@
+{
+ "date": "2026-12-04",
+ "updated": "2026-12-04T07:56:00-05:00",
+ "dst_note": "Eastern, Central, Mountain and Pacific are on standard time. Arizona matches Mountain time; Hawaii is five hours behind Eastern. Venue timezones are listed on every card.",
+ "light_day_note": "",
+ "headlines": [
+  "No. 8 Texas Tech vs. No. 2 Utah, Big 12 Championship (8:00 PM ET, ABC)",
+  "No. 16 UConn vs. No. 4 Illinois in Chicago, men’s basketball (7:00 PM ET, FOX)",
+  "Spurs at Mavericks (9:30 PM ET, Prime Video)"
+ ],
+ "leagues": [
+  {
+   "key": "NCAAF",
+   "name": "College Football",
+   "subtitle": "Conference championships",
+   "note": "Friday title games • ranks from the Week 14 AP poll"
+  },
+  {
+   "key": "NBA",
+   "name": "NBA",
+   "subtitle": "Regular season",
+   "note": "Prime Video doubleheader"
+  },
+  {
+   "key": "NCAAM",
+   "name": "Men's College Basketball",
+   "subtitle": "Regular season",
+   "note": "AP Top 25 teams on national TV"
+  }
+ ],
+ "footer_note": "Nine qualifying events fall inside Friday’s Eastern calendar day. Regional NHL and NBA games, NHL Network games, and ranked college basketball games streaming only on ESPN+, SECN+, ACCNX or B1G+ are excluded. Saturday brings the rest of championship weekend.",
+ "sources": [
+  {
+   "label": "ESPN college football scoreboard",
+   "url": "https://www.espn.com/college-football/scoreboard/_/date/20261204"
+  },
+  {
+   "label": "ESPN NBA scoreboard",
+   "url": "https://www.espn.com/nba/scoreboard/_/date/20261204"
+  },
+  {
+   "label": "ESPN men's college basketball scoreboard",
+   "url": "https://www.espn.com/mens-college-basketball/scoreboard/_/date/20261204"
+  },
+  {
+   "label": "NHL schedule API",
+   "url": "https://api-web.nhle.com/v1/schedule/2026-12-04"
+  }
+ ],
+ "events": [
+  {
+   "id": "ncaaf-jxst-lib",
+   "league": "NCAAF",
+   "label": "NCAAF • Week 15",
+   "flags": [
+    "Conference USA Championship"
+   ],
+   "competitors": [
+    {
+     "name": "Jacksonville State Gamecocks",
+     "abbr": "JXST",
+     "detail": "9–3"
+    },
+    {
+     "name": "Liberty Flames",
+     "abbr": "LIB",
+     "detail": "No. 22 • 11–1"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-04T18:00:00-05:00",
+   "watch": "CBSSN",
+   "streaming": "TBD",
+   "coverage_type": "National",
+   "coverage": "National CBSSN window.",
+   "venue": "Williams Stadium, Lynchburg, Va.",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "Conference USA title game at No. 22 Liberty.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaaf-lt-gaso",
+   "league": "NCAAF",
+   "label": "NCAAF • Week 15",
+   "flags": [
+    "Sun Belt Championship"
+   ],
+   "competitors": [
+    {
+     "name": "Louisiana Tech Bulldogs",
+     "abbr": "LT",
+     "detail": "9–3"
+    },
+    {
+     "name": "Georgia Southern Eagles",
+     "abbr": "GASO",
+     "detail": "8–4"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-04T19:00:00-05:00",
+   "watch": "ESPN",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National ESPN window.",
+   "venue": "Allen E. Paulson Stadium, Statesboro, Ga.",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "Sun Belt title game in Statesboro.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaam-conn-ill",
+   "league": "NCAAM",
+   "label": "NCAAM • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "UConn Huskies",
+     "abbr": "CONN",
+     "detail": "No. 16 • 5–2"
+    },
+    {
+     "name": "Illinois Fighting Illini",
+     "abbr": "ILL",
+     "detail": "No. 4 • 7–1"
+    }
+   ],
+   "separator": "vs.",
+   "start": "2026-12-04T19:00:00-05:00",
+   "watch": "FOX",
+   "streaming": "FOX One",
+   "coverage_type": "National",
+   "coverage": "National FOX window.",
+   "venue": "United Center, Chicago",
+   "venue_tz": "Central Standard Time",
+   "notes": "Ranked neutral-site matchup; Illinois is the designated home team. 6 p.m. local tip.",
+   "blackout": "No territorial blackout is expected. Local FOX carriage varies by affiliate and provider."
+  },
+  {
+   "id": "ncaam-harv-duke",
+   "league": "NCAAM",
+   "label": "NCAAM • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Harvard Crimson",
+     "abbr": "HARV",
+     "detail": "3–7"
+    },
+    {
+     "name": "Duke Blue Devils",
+     "abbr": "DUKE",
+     "detail": "No. 13 • 6–2"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-04T19:00:00-05:00",
+   "watch": "ESPN2",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National ESPN2 window.",
+   "venue": "Cameron Indoor Stadium, Durham, N.C.",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "No. 13 Duke at home.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "nba-phi-atl",
+   "league": "NBA",
+   "label": "NBA • Regular season",
+   "flags": [
+    "Prime Video doubleheader"
+   ],
+   "competitors": [
+    {
+     "name": "Philadelphia 76ers",
+     "abbr": "PHI",
+     "detail": "18–5",
+     "logo": "nba/phi"
+    },
+    {
+     "name": "Atlanta Hawks",
+     "abbr": "ATL",
+     "detail": "13–8",
+     "logo": "nba/atl"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-04T19:00:00-05:00",
+   "watch": "Prime Video",
+   "streaming": "Prime Video",
+   "coverage_type": "Streaming exclusive",
+   "coverage": "National Prime Video window.",
+   "venue": "State Farm Arena, Atlanta",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "Philadelphia brings an 18–5 record to Atlanta.",
+   "blackout": "Prime Video subscription required; local team-network availability varies by market. NBA League Pass restrictions may apply."
+  },
+  {
+   "id": "ncaaf-ttu-utah",
+   "league": "NCAAF",
+   "label": "NCAAF • Week 15",
+   "flags": [
+    "Big 12 Championship"
+   ],
+   "competitors": [
+    {
+     "name": "Texas Tech Red Raiders",
+     "abbr": "TTU",
+     "detail": "No. 8 • 11–1"
+    },
+    {
+     "name": "Utah Utes",
+     "abbr": "UTAH",
+     "detail": "No. 2 • 12–0"
+    }
+   ],
+   "separator": "vs.",
+   "start": "2026-12-04T20:00:00-05:00",
+   "watch": "ABC",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National ABC window.",
+   "venue": "AT&T Stadium, Arlington, Texas",
+   "venue_tz": "Central Standard Time",
+   "notes": "Big 12 title game; unbeaten No. 2 Utah is the designated home team. 7 p.m. local kickoff.",
+   "blackout": "No territorial blackout is expected. Local ABC carriage varies by affiliate and provider."
+  },
+  {
+   "id": "ncaaf-sdsu-bois",
+   "league": "NCAAF",
+   "label": "NCAAF • Week 15",
+   "flags": [
+    "Pac-12 Championship"
+   ],
+   "competitors": [
+    {
+     "name": "San Diego State Aztecs",
+     "abbr": "SDSU",
+     "detail": "6–6"
+    },
+    {
+     "name": "Boise State Broncos",
+     "abbr": "BOIS",
+     "detail": "No. 23 • 10–2"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-04T20:00:00-05:00",
+   "watch": "CBS",
+   "streaming": "Paramount+",
+   "coverage_type": "National",
+   "coverage": "National CBS window.",
+   "venue": "Albertsons Stadium, Boise, Idaho",
+   "venue_tz": "Mountain Standard Time",
+   "notes": "Pac-12 title game at No. 23 Boise State; 6 p.m. local kickoff.",
+   "blackout": "No territorial blackout is expected. Local CBS carriage varies by affiliate and provider."
+  },
+  {
+   "id": "ncaaf-ndsu-unm",
+   "league": "NCAAF",
+   "label": "NCAAF • Week 15",
+   "flags": [
+    "Mountain West Championship"
+   ],
+   "competitors": [
+    {
+     "name": "North Dakota State Bison",
+     "abbr": "NDSU",
+     "detail": "10–2"
+    },
+    {
+     "name": "New Mexico Lobos",
+     "abbr": "UNM",
+     "detail": "10–2"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-04T21:00:00-05:00",
+   "watch": "FOX",
+   "streaming": "FOX One",
+   "coverage_type": "National",
+   "coverage": "National FOX window.",
+   "venue": "University Stadium, Albuquerque, N.M.",
+   "venue_tz": "Mountain Standard Time",
+   "notes": "Mountain West title game; 7 p.m. local kickoff.",
+   "blackout": "No territorial blackout is expected. Local FOX carriage varies by affiliate and provider."
+  },
+  {
+   "id": "nba-sa-dal",
+   "league": "NBA",
+   "label": "NBA • Regular season",
+   "flags": [
+    "Prime Video doubleheader"
+   ],
+   "competitors": [
+    {
+     "name": "San Antonio Spurs",
+     "abbr": "SA",
+     "detail": "18–5",
+     "logo": "nba/sa"
+    },
+    {
+     "name": "Dallas Mavericks",
+     "abbr": "DAL",
+     "detail": "12–9",
+     "logo": "nba/dal"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-04T21:30:00-05:00",
+   "watch": "Prime Video",
+   "streaming": "Prime Video",
+   "coverage_type": "Streaming exclusive",
+   "coverage": "National Prime Video window.",
+   "venue": "American Airlines Center, Dallas",
+   "venue_tz": "Central Standard Time",
+   "notes": "Texas matchup; San Antonio enters 18–5. Tip is 8:30 p.m. local.",
+   "blackout": "Prime Video subscription required; local team-network availability varies by market. NBA League Pass restrictions may apply."
+  }
+ ]
+}
