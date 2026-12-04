@@ -237,7 +237,7 @@ text("RESET", 0, back_at(0.1575) + 0.0004, 0.1575, 0.0032, "legend", rot_z=math.
 back_box(-0.0012, 0.0012, 0.1515, 0.1539, "vent", out=0.0004)                 # pinhole
 text("WPS", 0, back_at(0.1465) + 0.0004, 0.1465, 0.0032, "legend", rot_z=math.pi)
 ring = [(0.0035 * math.cos(2 * math.pi * k / 20), 0.1395 + 0.0035 * math.sin(2 * math.pi * k / 20)) for k in range(20)]
-add("inset", loft([[(x, back_at(0.1395) - 0.002, z) for x, z in ring], [(x, back_at(0.1395) + 0.0012, z) for x, z in ring]], False, True))
+add("inset", loft([[(x, back_at(0.1395) - 0.002, z) for x, z in ring], [(x, back_at(0.1395) + 0.0002, z) for x, z in ring]], False, True))
 text("ETHERNET", 0, back_at(0.1315) + 0.0004, 0.1315, 0.0030, "legend", rot_z=math.pi)
 
 # RJ45 jacks turned on their side (latch notch toward the viewer's left as seen from behind, like the
@@ -257,7 +257,7 @@ def jack(z0, mat):
     # in the back view +X is on the viewer's left, so flip x for the notch
     hole = [(-x, z0 + z) for x, z in opening(JW, JH)]
     rim = [(x, z0 + z) for x, z in outer]
-    face = yb + 0.0003
+    face = yb + 0.0001   # liner face flush with the shell
     # liner: rim face, then walls running down into the shell
     bm = bmesh.new()
     def ringv(pts, y): return [bm.verts.new((x, y, z)) for x, z in pts]
@@ -297,14 +297,14 @@ text("INTERNET", 0, back_at(0.067) + 0.0004, 0.067, 0.0028, "legend", rot_z=math
 jack(0.0575, "wan")
 # USB-A port, landscape, just below
 text("USB", 0, back_at(0.0478) + 0.0004, 0.0478, 0.0026, "legend", rot_z=math.pi)
-back_box(-0.0068, 0.0068, 0.0393, 0.0433, "inset", out=0.0004)
-back_box(-0.0056, 0.0056, 0.0400, 0.0426, "vent", out=0.00045)
-back_box(-0.0050, 0.0050, 0.0410, 0.0419, "nickel", out=0.0005)
+back_box(-0.0068, 0.0068, 0.0393, 0.0433, "inset", out=0.0001)
+back_box(-0.0056, 0.0056, 0.0400, 0.0426, "vent", out=0.00015)
+back_box(-0.0050, 0.0050, 0.0410, 0.0419, "nickel", out=0.0002)
 # power jack on the plinth back
 ring = [(0.0032 * math.cos(2 * math.pi * k / 20), 0.017 + 0.0032 * math.sin(2 * math.pi * k / 20)) for k in range(20)]
-add("nickel", loft([[(x, PD / 2 - 0.002, z) for x, z in ring], [(x, PD / 2 + 0.0006, z) for x, z in ring]], False, True))
+add("nickel", loft([[(x, PD / 2 - 0.002, z) for x, z in ring], [(x, PD / 2 + 0.0001, z) for x, z in ring]], False, True))
 ring2 = [(0.0016 * math.cos(2 * math.pi * k / 16), 0.017 + 0.0016 * math.sin(2 * math.pi * k / 16)) for k in range(16)]
-add("vent", loft([[(x, PD / 2 - 0.001, z) for x, z in ring2], [(x, PD / 2 + 0.0009, z) for x, z in ring2]], False, True))
+add("vent", loft([[(x, PD / 2 - 0.001, z) for x, z in ring2], [(x, PD / 2 + 0.0002, z) for x, z in ring2]], False, True))
 
 # cut the jack openings through the back of the shell
 me = bpy.data.meshes.new("body"); BODY.to_mesh(me); BODY.free()
