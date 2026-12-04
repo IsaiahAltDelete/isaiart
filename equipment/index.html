@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Equipment</title>
-<meta name="description" content="Sixteen spinning 3D models of Spectrum home equipment: modems, WiFi routers, extenders, battery backups and Xumo Stream Boxes. Click one for what it is and its specs.">
+<meta name="description" content="Twenty-two spinning 3D models of Spectrum home equipment: modems, WiFi routers, extenders, battery backups, Xumo Stream Boxes and TV remotes. Click one for what it is and its specs.">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap">
 <style>
-/* One white stage, sixteen turntables. Selecting a device pulls it forward and opens a black-ink readout beside it. */
+/* One white stage, twenty-two turntables. Selecting a device pulls it forward and opens a black-ink readout beside it. */
 :root {
   --paper: #ffffff;
   --ink: #000000;
@@ -32,7 +32,7 @@ canvas#stage { position: fixed; inset: 0; width: 100%; height: 100%; display: bl
 canvas#stage.hover { cursor: pointer; }
 canvas#stage.drag { cursor: grabbing; }
 
-/* Screen-reader / keyboard entry points that mirror the sixteen devices. */
+/* Screen-reader / keyboard entry points that mirror the devices. */
 .picker { position: fixed; left: 0; top: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .picker:focus-within { clip-path: none; width: auto; height: auto; left: 16px; bottom: 16px; top: auto; display: flex; flex-wrap: wrap; gap: 6px; z-index: 5; max-width: calc(100% - 32px); }
 .picker button { font: inherit; background: var(--paper); color: var(--ink); border: 1px solid var(--ink); padding: 4px 8px; }
@@ -156,14 +156,14 @@ p { margin: 0; }
 </script>
 </head>
 <body>
-<canvas id="stage" tabindex="-1" aria-label="Sixteen spinning pieces of Spectrum home equipment. Select one to inspect it."></canvas>
+<canvas id="stage" tabindex="-1" aria-label="Twenty-two spinning pieces of Spectrum home equipment. Select one to inspect it."></canvas>
 <nav class="picker" id="picker" aria-label="Inspect a device"></nav>
 <button class="x" id="close" type="button" aria-label="Close readout">[esc] close</button>
 <aside class="panel" id="panel" aria-live="polite"></aside>
-<div class="status" id="status" aria-hidden="true">loading 0/16</div>
+<div class="status" id="status" aria-hidden="true">loading 0/22</div>
 <form class="search" id="search" role="search" onsubmit="return false">
   <label for="q">&gt; find</label>
-  <input type="search" id="q" placeholder="modem, wifi 7, SAX2V1S…" autocomplete="off" spellcheck="false" aria-label="Search equipment">
+  <input type="search" id="q" placeholder="modem, remote, SAX2V1S…" autocomplete="off" spellcheck="false" aria-label="Search equipment">
   <button type="button" class="clear" id="clear" aria-label="Clear search" hidden>[x]</button>
   <kbd aria-hidden="true">/</kbd>
 </form>
@@ -181,7 +181,8 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 /* Specs come from Spectrum's own support pages: the equipment manuals list, the CableLabs
    energy-use table on spectrum.net, the Invincible WiFi FAQ, the Advanced WiFi features page,
    the WiFi 7 extender user guide, the WiFi extenders page, the Voice battery backup page and
-   the Xumo Stream Box pages. Idle power is the CableLabs figure Spectrum publishes. */
+   the Xumo Stream Box pages. Idle power is the CableLabs figure Spectrum publishes.
+   Remote specs come from each remote's user guide and Spectrum's program-your-remote pages. */
 const SRC = {
   manuals: ["Spectrum equipment manuals", "https://www.spectrum.net/page/spectrum-equipment-manuals"],
   energy: ["Spectrum equipment energy use", "https://www.spectrum.net/support/internet/energy-usage-your-charter-equipment"],
@@ -191,9 +192,17 @@ const SRC = {
   pods: ["Spectrum WiFi Extenders", "https://www.spectrum.com/internet/wifi-service/wifi-extenders"],
   voice: ["Spectrum Voice: Battery backup", "https://www.spectrum.net/support/home-phone/spectrum-voice-battery-backup"],
   xumo: ["Xumo Stream Box features", "https://www.spectrum.net/support/tv/xumo-stream-box-features"],
+  program: ["How to program your Spectrum remote", "https://www.spectrum.net/support/tv/program-your-remote"],
+  remoteHelp: ["Remote control troubleshooting", "https://www.spectrum.net/support/tv/remote-control-troubleshooting"],
+  silver: ["Program your remote: 1060BC2/1060BC3", "https://www.spectrum.net/support/remote/1060bc21060bc3"],
+  clikr: ["Program your remote: CLIKR-5 UR5U-8780L / 8790L", "https://www.spectrum.net/support/remote/universal-clikr-5-ur5u-8780l-8790l"],
+  ur3: ["Program your remote: UR3-SR3M/UR3-SR3S", "https://www.spectrum.net/support/remote/ur3-sr3mur3-sr3s"],
+  rc122: ["Program your remote: Philips RC122", "https://www.spectrum.net/support/remote/philips-rc122"],
 };
 
-const GROUPS = { modems: "Modem", routers: "WiFi router", extenders: "Extender", backup: "Battery backup", tv: "Xumo TV" };
+const GROUPS = { modems: "Modem", routers: "WiFi router", extenders: "Extender", backup: "Battery backup", tv: "Xumo TV", remotes: "Remote" };
+/* extra words a group answers to in search, so "> find clicker" finds the remotes */
+const ALIASES = { remotes: "remote control clicker" };
 
 const DEVICES = [
   {
@@ -276,6 +285,36 @@ const DEVICES = [
     lit: "The square Xumo Stream Box. It has the same features as the rounded model in a different enclosure: live Spectrum TV and streaming apps in one guide, and a Bluetooth voice remote. It has no DVR, coax or component connections.",
     specs: [["Model", "ES1 (A) / COESST11AEI"], ["Connection", "HDMI"], ["Remote", "Bluetooth voice remote"], ["Not included", "DVR, coax, component video"]],
     src: [SRC.xumo] },
+  {
+    id: "remote-sr002", name: "Spectrum Remote", group: "remotes",
+    lit: "The standard Spectrum remote, the one most Spectrum Guide customers get. Spectrum's setup and troubleshooting steps cover the URC-1160 too. It controls the Spectrum receiver and can be set up for the TV and an audio device. ALL turns the TV and receiver on or off together, and it can be paired to the receiver over RF as well as working by infrared.",
+    specs: [["Models", "SR-002 (SR-002-R), URC-1160"], ["Controls", "Spectrum receiver, TV, audio device"], ["Batteries", "2 AA"], ["Setup", "Hold MENU + OK until INPUT blinks twice"], ["Link", "Infrared, or RF when paired"]],
+    src: [SRC.remoteHelp, SRC.program] },
+  {
+    id: "remote-1060bc", name: "Silver Remote", group: "remotes",
+    lit: "Charter's silver four-device remote. Its manual calls it the OCAP 4-Device Remote Control, built by Universal Electronics as the C4000. Out of the box it runs the cable box, an RCA TV, a Toshiba DVD player and a Pioneer audio receiver; other brands are set with five-digit codes. SYSTEM ON/OFF turns every programmed device on or off in sequence.",
+    specs: [["Models", "1060BC2, 1060BC3"], ["Listed as", "Charter OCAP 4-Device Remote (C4000)"], ["Devices", "AUX, DVD, TV, CBL"], ["Batteries", "2 AA"], ["Setup codes", "5 digits"]],
+    src: [SRC.silver] },
+  {
+    id: "remote-clikr5", name: "CLIKR-5", group: "remotes",
+    lit: "Universal Remote Control's CLIKR-5 cable remote. It runs Cisco / SA, Pioneer, Pace Micro, Samsung and Motorola set-top boxes, plus most TVs, VCRs, DVD players and audio gear. Popular TV brands set up with a one-digit Quick Setup code, and it keeps its programming for 10 years, even with the batteries out.",
+    specs: [["Models", "UR5U-8780L, UR5U-8790L"], ["Maker", "Universal Remote Control, Inc."], ["Devices", "CBL, TV, VCR, DVD, AUX"], ["Batteries", "2 AA"], ["Memory", "Kept 10 years without batteries"]],
+    src: [SRC.clikr] },
+  {
+    id: "remote-urc2060", name: "New Big Button Remote", group: "remotes",
+    lit: "Spectrum's newer big-button remote, with oversized number keys and plain labels. It runs the cable box, and the TV is set up by direct code entry or a code search. Its LED blinks on every key press; when it stops blinking, the batteries need replacing.",
+    specs: [["Model", "URC 2060"], ["Maker", "Universal Electronics"], ["Controls", "Cable box and TV"], ["Batteries", "2 AA"], ["Setup", "Direct code entry or code search"]],
+    src: [SRC.program] },
+  {
+    id: "remote-ur3", name: "Big Button Remote", group: "remotes",
+    lit: "Charter's big-button remote, which its manual calls the Easy Clicker. It runs most digital and analog cable boxes, a TV and a VCR or DVD player. It is the only remote here that takes AAA batteries, and it keeps its programming for 10 years without them.",
+    specs: [["Models", "UR3-SR3M, UR3-SR3S"], ["Listed as", "Easy Clicker UR3-SR3"], ["Devices", "CBL, TV, DVD"], ["Batteries", "2 AAA"], ["Memory", "Kept 10 years without batteries"]],
+    src: [SRC.ur3] },
+  {
+    id: "remote-rc122", name: "Philips RC122", group: "remotes",
+    lit: "A Philips remote made for Time Warner Cable. It comes programmed for the TWC set-top box and runs most TVs, DVD players, VCRs and audio devices with four-digit codes. Its keys are backlit, and the LIGHT key turns that on or off.",
+    specs: [["Model", "RC122"], ["Made for", "Time Warner Cable"], ["Devices", "AUX, DVD, VCR, TV, CBL"], ["Batteries", "2 AA"], ["Setup codes", "4 digits"]],
+    src: [SRC.rc122] },
 ];
 
 
@@ -306,7 +345,8 @@ scene.add(new THREE.HemisphereLight(0xffffff, 0x666666, 0.9));
 
 /* Relative footprint in the grid, so a plug-in pod does not look as big as a tower router. */
 const MASS = { modem: 1, hitron: 1, "wall-modem": 0.95, fiber: 0.9, router: 1.05, wifi7: 1, wifi6e: 1, "wifi6e-wall": 0.95, wifi6: 1, wifi5: 1,
-  extender: 0.92, pod: 0.72, backup: 0.85, "voice-backup": 0.85, "xumo-round": 0.78, "xumo-square": 0.78 };
+  extender: 0.92, pod: 0.72, backup: 0.85, "voice-backup": 0.85, "xumo-round": 0.78, "xumo-square": 0.78,
+  "remote-sr002": 1.1, "remote-1060bc": 1.1, "remote-clikr5": 1.1, "remote-urc2060": 1.1, "remote-ur3": 1.1, "remote-rc122": 1.1 };
 const TILT = 0.2;
 
 /* Soft contact shadow, one per device. */
@@ -325,7 +365,7 @@ const items = DEVICES.map((d, i) => {
   root.visible = false;
   return {
     d, root, tilt, spin, face, content: null, fitW: 1, fitH: 1, ready: false, match: true,
-    hay: [d.name, GROUPS[d.group], d.lit, ...d.specs.flat()].join(" ").toLowerCase(),
+    hay: [d.name, GROUPS[d.group], ALIASES[d.group] || "", d.lit, ...d.specs.flat()].join(" ").toLowerCase(),
     pos: new THREE.Vector3(), scl: 0.001, tPos: new THREE.Vector3(), tScl: 1,
     vel: 0.4, angle: 0, pitch: 0, hover: 0 };
 });
@@ -394,9 +434,11 @@ function layout() {
   viewH = 2 * CAM_Z * Math.tan(THREE.MathUtils.degToRad(FOV / 2));
   viewW = viewH * camera.aspect;
   narrow = W <= 760 || W / H <= 1;
-  /* tall phone screens get three bigger columns; everything else gets a 4 x 4 grid.
-     A search re-flows the matches into a smaller grid, capped so one result does not fill the screen. */
-  const tall = H / W > 1.5, maxCols = tall ? 3 : 4;
+  /* Columns follow the screen's shape: six across a wide screen, fewer as it gets squarer, four on tall phones,
+     so 22 devices keep cells close to square. A search re-flows the matches into a smaller grid,
+     capped so one result does not fill the screen. */
+  const tall = H / W > 1.5;
+  const maxCols = tall ? 4 : Math.max(4, Math.min(6, Math.round(Math.sqrt(items.length * (W / H) * 0.9))));
   const shown = items.filter((it) => it.match), n = Math.max(1, shown.length);
   const cols = Math.min(maxCols, n), rows = Math.ceil(n / cols);
   const fullRows = Math.ceil(items.length / maxCols);
@@ -479,7 +521,7 @@ function focus(i) {
   }
   applyTargets();
 }
-/* prev / next walk the search results when there is a search, otherwise all sixteen */
+/* prev / next walk the search results when there is a search, otherwise every device */
 const step = (dir) => { let j = focused; do { j = (j + dir + DEVICES.length) % DEVICES.length; } while ((!items[j].ready || !items[j].match) && j !== focused); focus(j); };
 
 panel.addEventListener("click", (e) => { const b = e.target.closest("[data-go]"); if (b) step(+b.dataset.go); });

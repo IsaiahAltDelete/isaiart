@@ -1,0 +1,848 @@
+# Builds the six remote-control models for /equipment.
+#
+#   F:/Blender/blender.exe -b --factory-startup -P equipment/tools/build_remotes.py -- <out_dir> [ids...]
+#
+# Writes <out_dir>/<id>.glb (uncompressed). Compress each before it goes in equipment/models:
+#   npx -y @gltf-transform/cli@4.1.1 optimize in.glb out.glb --compress meshopt --texture-compress false --palette false
+#
+# Layouts are traced from Spectrum's "Select a Remote" lineup image, scaled up 3x per remote:
+# every X / Y below is a pixel in that 3x crop (Y down), so it can be checked against the image.
+# The page loads models Y-up with the keys facing +Z; Blender's -Y becomes glTF +Z on export.
+
+import bpy, bmesh, math, os, sys
+from mathutils import Matrix, Vector
+
+ARGV = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+OUT = ARGV[0] if ARGV else os.path.join(os.path.dirname(__file__), "out")
+ONLY = set(ARGV[1:])
+
+FONT_DIR = "C:/Windows/Fonts/"
+FONTS = {k: bpy.data.fonts.load(FONT_DIR + f) for k, f in
+         (("bold", "arialbd.ttf"), ("reg", "arial.ttf"), ("black", "ariblk.ttf"))}
+
+L = 2.2      # remote length in model units (all six stand about the same height in the lineup)
+T = 0.23     # body thickness
+R = 0.06     # body edge radius
+KH = 0.03    # key height
+
+# name, linear base colour, roughness, metallic. Names follow the existing models' "Colour • what it is" style.
+MATS = {
+    "graphite": ("Graphite • fine textured ABS", (0.011, 0.011, 0.012), 0.46, 0.0),
+    "charcoal": ("Charcoal gray • textured ABS", (0.030, 0.032, 0.035), 0.48, 0.0),
+    "slate": ("Slate gray • textured ABS", (0.075, 0.075, 0.078), 0.5, 0.0),
+    "silver": ("Satin silver • painted ABS", (0.085, 0.088, 0.092), 0.32, 0.6),
+    "silverface": ("Pale silver • molded face", (0.15, 0.153, 0.157), 0.36, 0.3),
+    "inset": ("Piano black • inset surrounds", (0.004, 0.005, 0.006), 0.3, 0.0),
+    "blackkey": ("Rubber • black keys", (0.008, 0.008, 0.009), 0.55, 0.0),
+    "graykey": ("Rubber • gray keys", (0.045, 0.047, 0.05), 0.5, 0.0),
+    "lightkey": ("Rubber • light gray keys", (0.55, 0.56, 0.57), 0.5, 0.0),
+    "whitekey": ("Rubber • white keys", (0.78, 0.78, 0.77), 0.5, 0.0),
+    "legend": ("Warm white • printed legends", (0.72, 0.76, 0.79), 0.5, 0.0),
+    "ink": ("Ink black • printed legends", (0.004, 0.004, 0.005), 0.5, 0.0),
+    "blue": ("Spectrum blue • key accents", (0.0, 0.12, 0.52), 0.35, 0.0),
+    "sky": ("Sky blue • menu key", (0.0, 0.33, 0.80), 0.3, 0.0),
+    "ring": ("Spectrum blue • OK ring", (0.0, 0.22, 0.75), 0.3, 0.0),
+    "red": ("Power red", (0.55, 0.012, 0.02), 0.4, 0.0),
+    "yellow": ("Yellow • A key", (0.75, 0.55, 0.02), 0.45, 0.0),
+    "green": ("Green • D and On Demand keys", (0.07, 0.36, 0.04), 0.45, 0.0),
+    "teal": ("Charter teal • printed logo", (0.02, 0.17, 0.24), 0.45, 0.0),
+    "lime": ("Charter green • printed logo", (0.18, 0.45, 0.06), 0.45, 0.0),
+    "logogray": ("Light gray • printed logo", (0.42, 0.43, 0.44), 0.5, 0.0),
+}
+_matcache = {}
+def material(key):
+    if key in _matcache: return _matcache[key]
+    name, col, rough, metal = MATS[key]
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    p = m.node_tree.nodes.get("Principled BSDF")
+    p.inputs["Base Color"].default_value = (*col, 1)
+    p.inputs["Roughness"].default_value = rough
+    p.inputs["Metallic"].default_value = metal
+    _matcache[key] = m
+    return m
+
+# ───────────────────────── 2D shapes (local px, Y down, centred) ─────────────────────────
+
+def ellipse(w, h, n=40):
+    return [(w / 2 * math.cos(2 * math.pi * i / n), h / 2 * math.sin(2 * math.pi * i / n)) for i in range(n)]
+
+def round_poly(pts, r, n=4):
+    """Round every corner of a polygon by cutting r back along both edges and filling with a curve."""
+    out = []
+    N = len(pts)
+    for i in range(N):
+        p0, p1, p2 = Vector(pts[i - 1]), Vector(pts[i]), Vector(pts[(i + 1) % N])
+        a, b = p0 - p1, p2 - p1
+        ra = min(r, a.length * 0.45); rb = min(r, b.length * 0.45); rr = min(ra, rb)
+        if rr < 1e-6 or a.length < 1e-9 or b.length < 1e-9:
+            out.append(tuple(p1)); continue
+        s, e = p1 + a.normalized() * rr, p1 + b.normalized() * rr
+        for k in range(n + 1):
+            t = k / n
+            q = s * (1 - t) ** 2 + p1 * 2 * t * (1 - t) + e * t * t
+            out.append((q.x, q.y))
+    return out
+
+def rrect(w, h, r=None, n=5):
+    r = min(w, h) * 0.22 if r is None else min(r, w / 2 - 1e-3, h / 2 - 1e-3)
+    pts = []
+    for cx, cy, a0 in ((w / 2 - r, h / 2 - r, 0), (-w / 2 + r, h / 2 - r, 90), (-w / 2 + r, -h / 2 + r, 180), (w / 2 - r, -h / 2 + r, 270)):
+        for k in range(n + 1):
+            a = math.radians(a0 + 90 * k / n)
+            pts.append((cx + r * math.cos(a), cy + r * math.sin(a)))
+    return pts
+
+def pill(w, h):
+    return rrect(w, h, min(w, h) / 2 - 1e-3, 8)
+
+def tri(w, h, r=4):
+    return round_poly([(0, -h / 2), (w / 2, h / 2), (-w / 2, h / 2)], r)
+
+def sector(r1, r2, a0, a1, r=6, n=14):
+    pts = [(r2 * math.cos(math.radians(a0 + (a1 - a0) * k / n)), r2 * math.sin(math.radians(a0 + (a1 - a0) * k / n))) for k in range(n + 1)]
+    pts += [(r1 * math.cos(math.radians(a1 - (a1 - a0) * k / n)), r1 * math.sin(math.radians(a1 - (a1 - a0) * k / n))) for k in range(n + 1)]
+    return round_poly(pts, r, 3)
+
+def rew_shape(w, h):
+    # two overlapping arrowheads pointing left, as one outline
+    s = w / 75
+    x = lambda v: v * s
+    k = h / 2
+    pts = [(x(-40), 0), (x(0), -k), (x(0), -k * 0.22), (x(35), -k), (x(35), k), (x(0), k * 0.22), (x(0), k)]
+    return round_poly(pts, 3)
+
+def ff_shape(w, h):
+    return [(-x, y) for x, y in reversed(rew_shape(w, h))]
+
+def play_shape(w, h):
+    return round_poly([(-w * 0.42, -h / 2), (w * 0.58, 0), (-w * 0.42, h / 2)], 4)
+
+def shape(kind, w, h):
+    if kind == "circle": return ellipse(w, w)
+    if kind == "oval": return ellipse(w, h)
+    if kind == "pill": return pill(w, h)
+    if kind == "rrect": return rrect(w, h)
+    if kind == "rect": return rrect(w, h, min(w, h) * 0.1)
+    if kind == "tri": return tri(w, h)
+    if kind == "diamond": return [((x - y) / math.sqrt(2), (x + y) / math.sqrt(2)) for x, y in rrect(w, h, min(w, h) * 0.18)]
+    if kind == "rew": return rew_shape(w, h)
+    if kind == "ff": return ff_shape(w, h)
+    if kind == "play": return play_shape(w, h)
+    raise ValueError(kind)
+
+def offset_poly(pts, d):
+    """Move every vertex of a polygon inward by d (mitred, clamped)."""
+    N = len(pts)
+    area = sum(pts[i][0] * pts[(i + 1) % N][1] - pts[(i + 1) % N][0] * pts[i][1] for i in range(N))
+    sgn = 1 if area > 0 else -1
+    out = []
+    for i in range(N):
+        p0, p1, p2 = Vector(pts[i - 1]), Vector(pts[i]), Vector(pts[(i + 1) % N])
+        def inward(a, b):
+            e = (b - a)
+            if e.length < 1e-12: return None
+            e.normalize()
+            return Vector((-e.y, e.x)) * sgn
+        n1, n2 = inward(p0, p1), inward(p1, p2)
+        n1 = n1 or n2; n2 = n2 or n1
+        m = (n1 + n2)
+        if m.length < 1e-9: m = n1
+        m.normalize()
+        k = d / max(0.35, m.dot(n1))
+        q = p1 + m * k
+        out.append((q.x, q.y))
+    return out
+
+def dedupe(pts, eps=1e-7):
+    out = []
+    for p in pts:
+        if not out or (Vector(p) - Vector(out[-1])).length > eps: out.append(p)
+    while len(out) > 2 and (Vector(out[0]) - Vector(out[-1])).length <= eps: out.pop()
+    return out
+
+# ───────────────────────── mesh building ─────────────────────────
+
+def loft(rings, cap_first, cap_last, smooth=True):
+    """rings: lists of (x, y, z) with the same count. Quads between them, ngon caps at the ends."""
+    bm = bmesh.new()
+    vs = [[bm.verts.new(p) for p in ring] for ring in rings]
+    N = len(rings[0])
+    for a, b in zip(vs, vs[1:]):
+        for i in range(N):
+            j = (i + 1) % N
+            quad = [a[i], a[j], b[j], b[i]]
+            if len({id(v) for v in quad}) < 3: continue
+            try:
+                f = bm.faces.new(quad); f.smooth = smooth
+            except ValueError:
+                pass
+    caps = []
+    for ring, want in ((vs[0], cap_first), (vs[-1], cap_last)):
+        if want:
+            try:
+                f = bm.faces.new(ring); f.smooth = False; caps.append(f)
+            except ValueError:
+                pass
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-7)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    for f in caps:
+        if f.is_valid:
+            for e in f.edges: e.smooth = False
+    return bm
+
+
+class Remote:
+    def __init__(self, rid, top, bottom, cx, prof, cap_top, cap_bot, body):
+        self.id, self.top, self.bottom, self.cx = rid, top, bottom, cx
+        self.prof, self.cap_top, self.cap_bot = prof, cap_top, cap_bot
+        self.s = L / (bottom - top)
+        self.cy = (top + bottom) / 2
+        self.front = -T / 2
+        self.parts = {}
+        self.body_mat = body
+
+    # crop px -> world (x, z)
+    def W(self, X, Y):
+        return ((X - self.cx) * self.s, (self.cy - Y) * self.s)
+
+    def hw(self, Y):
+        p = self.prof
+        if Y <= p[0][0]: return p[0][1]
+        for (y0, w0), (y1, w1) in zip(p, p[1:]):
+            if Y <= y1:
+                t = (Y - y0) / (y1 - y0)
+                t = (1 - math.cos(math.pi * t)) / 2
+                return w0 + (w1 - w0) * t
+        return p[-1][1]
+
+    def outline(self, dpx, M=60, ymax=None):
+        top, bot = self.top + dpx, self.bottom - dpx
+        ys = [top + (bot - top) * (1 - math.cos(math.pi * k / M)) / 2 for k in range(M + 1)]
+        def w(Y):
+            h = self.hw(Y) - dpx
+            f = 1.0
+            for dist, (C, p) in ((Y - top, self.cap_top), (bot - Y, self.cap_bot)):
+                C = max(C - dpx, 1e-3)
+                if dist < C:
+                    u = 1 - max(dist, 0) / C
+                    f *= max(0.0, 1 - u ** p) ** (1 / p)
+            return max(h * f, 0.0)
+        right = [(self.cx + w(Y), Y) for Y in ys]
+        left = [(self.cx - w(Y), Y) for Y in reversed(ys[1:-1])]
+        pts = right + left
+        if ymax is not None:
+            pts = [p for p in pts if p[1] <= ymax]
+            i = max(k for k, p in enumerate(pts) if p[0] >= self.cx)
+            pts = pts[:i + 1] + [(self.cx + w(ymax), ymax), (self.cx - w(ymax), ymax)] + pts[i + 1:]
+        return pts
+
+    def add(self, key, bm):
+        me = bpy.data.meshes.new("tmp")
+        bm.to_mesh(me); bm.free()
+        dst = self.parts.setdefault(key, bmesh.new())
+        dst.from_mesh(me)
+        bpy.data.meshes.remove(me)
+
+    # ── body ──
+    def body(self):
+        rings = []
+        steps = [i * 90 / 6 for i in range(7)]
+        def ring(d, y):
+            return [(*(lambda x, z: (x, y, z))(*self.W(X, Y)),) for X, Y in self.outline(d / self.s)]
+        for a in steps:
+            ph = math.radians(a)
+            rings.append(ring(R * (1 - math.sin(ph)), -T / 2 + R * (1 - math.cos(ph))))
+        for a in reversed(steps):
+            ph = math.radians(a)
+            rings.append(ring(R * (1 - math.sin(ph)), T / 2 - R * (1 - math.cos(ph))))
+        rings = [[(x, y, z) for (x, y, z) in r] for r in rings]
+        self.add(self.body_mat, loft(rings, True, True))
+
+    def plate(self, dpx, mat, h=0.005, ymax=None):
+        """A raised face plate that follows the body outline, inset by dpx."""
+        pts = [self.W(X, Y) for X, Y in self.outline(dpx, ymax=ymax)]
+        self.prism(pts, self.front, h, h * 0.6, mat, embed=R)
+
+    def back_seam(self, y0, y1, inset, mat="inset"):
+        """The battery door seam on the back."""
+        w = self.hw((y0 + y1) / 2) - inset
+        pts = rrect(2 * w, y1 - y0, 40)
+        pts = [(self.cx + x, (y0 + y1) / 2 + y) for x, y in pts]
+        outer = [self.W(*p) for p in pts]
+        inner = offset_poly(outer, 0.006)
+        ringA = [(x, T / 2 - 0.0004, z) for x, z in outer]
+        ringB = [(x, T / 2 - 0.0004, z) for x, z in inner]
+        ringA2 = [(x, T / 2 + 0.0012, z) for x, z in outer]
+        ringB2 = [(x, T / 2 + 0.0012, z) for x, z in inner]
+        self.add(mat, loft([ringA, ringA2, ringB2, ringB], False, False, smooth=False))
+
+    # ── generic prism: outline in world (x, z), base at y0, rising toward -Y ──
+    def prism(self, pts, y0, H, b, mat, smooth=True, embed=0.02):
+        pts = dedupe(pts)
+        rings = [[(x, y0 + embed, z) for x, z in pts]]
+        rings.append([(x, y0 - (H - b), z) for x, z in pts])
+        if b > 0:
+            for a in (30, 60, 90):
+                ph = math.radians(a)
+                ins = offset_poly(pts, b * (1 - math.cos(ph)))
+                rings.append([(x, y0 - (H - b) - b * math.sin(ph), z) for x, z in ins])
+        else:
+            rings.append([(x, y0 - H, z) for x, z in pts])
+        self.add(mat, loft(rings, False, True, smooth=smooth))
+        return y0 - H
+
+    def place(self, pts, X, Y, rot=0):
+        c, s_ = math.cos(math.radians(rot)), math.sin(math.radians(rot))
+        return [self.W(X + u * c - v * s_, Y + u * s_ + v * c) for u, v in pts]
+
+    def flat(self, pts_px, X, Y, rot, y0, mat, h=0.0018):
+        self.prism(self.place(pts_px, X, Y, rot), y0, h, 0, mat, smooth=False, embed=0.0004)
+
+    # ── keys ──
+    def key(self, kind, X, Y, w, h=None, mat="blackkey", rot=0, H=KH, label=None, lmat="legend", cap=None,
+            icon=None, isz=None, imat=None, font="bold", lrot=None, y0=None, outline=None, pts=None):
+        h = w if h is None else h
+        y0 = self.front if y0 is None else y0
+        base = pts if pts is not None else shape(kind, w, h)
+        if outline:  # white rim under a darker key, like the Big Button remotes
+            omat, opx = outline
+            self.prism(self.place(offset_poly(base, -opx), X, Y, rot), y0, H * 0.85, 0.006, omat)
+        top = self.prism(self.place(base, X, Y, rot), y0, H, min(0.009, H * 0.35), mat)
+        if label:
+            self.text(label, X, Y, cap or h * 0.3, lmat, rot if lrot is None else lrot, top, font)
+        if icon:
+            self.icon(icon, X, Y, isz or min(w, h) * 0.55, top, imat or lmat, rot)
+        return top
+
+    def arcs(self, X, Y, r1, r2, mat, gap=5, H=KH, icons=None, imat="legend", isz=26, spans=None, outline=None):
+        spans = spans or {"up": (-135, -45), "right": (-45, 45), "down": (45, 135), "left": (135, 225)}
+        tops = {}
+        for name, (a0, a1) in spans.items():
+            pts = sector(r1, r2, a0 + gap, a1 - gap)
+            tops[name] = self.key(None, X, Y, 1, mat=mat, H=H, pts=pts, outline=outline)
+            if icons:
+                am = math.radians((a0 + a1) / 2)
+                rm = (r1 + r2) / 2
+                self.icon(icons[name], X + rm * math.cos(am), Y + rm * math.sin(am), isz, tops[name], imat)
+        return tops
+
+    # ── text ──
+    def text(self, s, X, Y, cap, mat, rot=0, y0=None, font="bold", ext=0.0012, offset=0.0, thick=None):
+        y0 = self.front if y0 is None else y0
+        cu = bpy.data.curves.new("t", "FONT")
+        cu.body = s
+        cu.font = FONTS[font]
+        cu.align_x = "CENTER"; cu.align_y = "CENTER"
+        size = cap * self.s / 0.716
+        cu.size = 1.0
+        cu.space_line = 0.95
+        cu.resolution_u = 3
+        e = (thick / 2) if thick else ext
+        cu.extrude = e / size
+        cu.offset = offset
+        cu.fill_mode = "BOTH"
+        ob = bpy.data.objects.new("t", cu)
+        bpy.context.scene.collection.objects.link(ob)
+        dg = bpy.context.evaluated_depsgraph_get()
+        me = bpy.data.meshes.new_from_object(ob.evaluated_get(dg))
+        bpy.data.objects.remove(ob); bpy.data.curves.remove(cu)
+        x, z = self.W(X, Y)
+        m = (Matrix.Translation((x, y0 - e + 0.0004, z)) @ Matrix.Rotation(math.radians(rot), 4, "Y")
+             @ Matrix.Rotation(math.radians(90), 4, "X") @ Matrix.Scale(size, 4))
+        me.transform(m)
+        bm = bmesh.new(); bm.from_mesh(me); bpy.data.meshes.remove(me)
+        for f in bm.faces: f.smooth = False
+        self.add(mat, bm)
+
+    # ── strokes and icons ──
+    def stroke(self, path, width, y0, mat, h=0.0018, closed=False):
+        """A flat ribbon along a path of crop px points."""
+        P = [Vector(p) for p in path]
+        left, right = [], []
+        n = len(P)
+        for i in range(n):
+            if closed:
+                a, b = P[i - 1], P[(i + 1) % n]
+            else:
+                a, b = P[max(i - 1, 0)], P[min(i + 1, n - 1)]
+            t = (b - a).normalized()
+            nrm = Vector((-t.y, t.x)) * (width / 2)
+            left.append(P[i] + nrm); right.append(P[i] - nrm)
+        if closed:
+            A = [(x, y0 + 0.0004, z) for x, z in (self.W(*p) for p in left)]
+            B = [(x, y0 + 0.0004, z) for x, z in (self.W(*p) for p in right)]
+            A2 = [(x, y0 - h, z) for x, z in (self.W(*p) for p in left)]
+            B2 = [(x, y0 - h, z) for x, z in (self.W(*p) for p in right)]
+            self.add(mat, loft([A, A2, B2, B], False, False, smooth=False))
+            return
+        poly = [self.W(*p) for p in left] + [self.W(*p) for p in reversed(right)]
+        self.prism(poly, y0, h, 0, mat, smooth=False, embed=0.0004)
+
+    def arcpath(self, X, Y, r, a0, a1, n=24):
+        return [(X + r * math.cos(math.radians(a0 + (a1 - a0) * k / n)), Y + r * math.sin(math.radians(a0 + (a1 - a0) * k / n))) for k in range(n + 1)]
+
+    def icon(self, kind, X, Y, sz, y0, mat, rot=0):
+        f = lambda pts, x=X, y=Y: self.flat(pts, x, y, rot, y0, mat)
+        u = sz
+        if kind == "power":
+            self.stroke(self.arcpath(X, Y + u * 0.05, u * 0.34, -55, 235), u * 0.11, y0, mat)
+            self.stroke([(X, Y - u * 0.45), (X, Y - u * 0.02)], u * 0.11, y0, mat)
+        elif kind == "input":
+            self.stroke(self.arcpath(X, Y, u * 0.36, 0, 360, 32)[:-1], u * 0.1, y0, mat, closed=True)
+            f(ellipse(u * 0.25, u * 0.25, 20))
+        elif kind == "play": f(play_shape(u * 0.7, u * 0.8))
+        elif kind == "ff": f(ff_shape(u * 0.95, u * 0.62))
+        elif kind == "rew": f(rew_shape(u * 0.95, u * 0.62))
+        elif kind == "stop": f(rrect(u * 0.55, u * 0.55, u * 0.06))
+        elif kind == "pause":
+            f(rrect(u * 0.16, u * 0.6, u * 0.03), X - u * 0.15); f(rrect(u * 0.16, u * 0.6, u * 0.03), X + u * 0.15)
+        elif kind == "rec": f(ellipse(u * 0.55, u * 0.55, 28))
+        elif kind == "dot": f(ellipse(u * 0.4, u * 0.4, 24))
+        elif kind == "ringred":
+            self.stroke(self.arcpath(X, Y, u * 0.33, 0, 360, 32)[:-1], u * 0.16, y0, mat, closed=True)
+        elif kind in ("up", "down", "left", "right"):
+            a = {"up": 0, "right": 90, "down": 180, "left": 270}[kind]
+            self.flat(tri(u * 0.7, u * 0.55, 2), X, Y, rot + a, y0, mat)
+        elif kind in ("cup", "cdown", "cleft", "cright"):
+            a = {"cup": 0, "cright": 90, "cdown": 180, "cleft": 270}[kind] + rot
+            c, s_ = math.cos(math.radians(a)), math.sin(math.radians(a))
+            pts = [(-0.38, 0.18), (0, -0.2), (0.38, 0.18)]
+            self.stroke([(X + (px * c - py * s_) * u, Y + (px * s_ + py * c) * u) for px, py in pts], u * 0.1, y0, mat)
+        elif kind in ("dleft", "dright"):
+            sg = -1 if kind == "dleft" else 1
+            for off in (-0.16, 0.16):
+                self.stroke([(X + (off - 0.12 * sg) * u, Y - 0.3 * u), (X + (off + 0.12 * sg) * u, Y), (X + (off - 0.12 * sg) * u, Y + 0.3 * u)], u * 0.09, y0, mat)
+        elif kind == "plus":
+            f(rrect(u * 0.62, u * 0.13, 1)); f(rrect(u * 0.13, u * 0.62, 1))
+        elif kind == "minus": f(rrect(u * 0.62, u * 0.13, 1))
+        elif kind == "search":
+            self.stroke(self.arcpath(X - u * 0.07, Y - u * 0.07, u * 0.22, 0, 360, 28)[:-1], u * 0.1, y0, mat, closed=True)
+            self.stroke([(X + u * 0.09, Y + u * 0.09), (X + u * 0.3, Y + u * 0.3)], u * 0.12, y0, mat)
+        elif kind == "menu3":
+            for dy in (-0.2, 0, 0.2): f(rrect(u * 0.5, u * 0.09, 1), X - u * 0.08, Y + dy * u)
+            self.flat(tri(u * 0.28, u * 0.2, 1), X + u * 0.3, Y, 90, y0, mat)
+        elif kind == "opts":
+            self.flat(tri(u * 0.26, u * 0.22, 1), X - u * 0.32, Y, 0, y0, mat)
+            f(ellipse(u * 0.22, u * 0.22, 16))
+            f(rrect(u * 0.2, u * 0.2, 1), X + u * 0.32)
+        elif kind == "last":
+            self.stroke(self.arcpath(X, Y, u * 0.42, 0, 360, 32)[:-1], u * 0.07, y0, mat, closed=True)
+            self.stroke([(X - u * 0.12, Y), (X + u * 0.22, Y)], u * 0.1, y0, mat)
+            self.flat(tri(u * 0.26, u * 0.22, 1), X - u * 0.18, Y, 270, y0, mat)
+        elif kind == "mute":
+            f(rrect(u * 0.14, u * 0.24, 1), X - u * 0.2)
+            f(round_poly([(-0.13 * u, -0.08 * u), (0.12 * u, -0.28 * u), (0.12 * u, 0.28 * u), (-0.13 * u, 0.08 * u)], 1), X - u * 0.02)
+            self.stroke([(X - u * 0.32, Y - u * 0.32), (X + u * 0.3, Y + u * 0.32)], u * 0.07, y0, mat)
+        elif kind == "replay":
+            self.stroke(self.arcpath(X, Y, u * 0.28, -60, 230), u * 0.09, y0, mat)
+            self.flat(tri(u * 0.26, u * 0.22, 1), X - u * 0.2, Y - u * 0.22, -20, y0, mat)
+        elif kind == "sun":
+            f(ellipse(u * 0.3, u * 0.3, 18))
+            for k in range(8):
+                a = math.radians(45 * k)
+                self.stroke([(X + math.cos(a) * u * 0.26, Y + math.sin(a) * u * 0.26), (X + math.cos(a) * u * 0.42, Y + math.sin(a) * u * 0.42)], u * 0.07, y0, mat)
+        elif kind == "playpause":
+            self.flat(play_shape(u * 0.32, u * 0.42), X - u * 0.17, Y, 0, y0, mat)
+            f(rrect(u * 0.09, u * 0.4, 1), X + u * 0.12); f(rrect(u * 0.09, u * 0.4, 1), X + u * 0.26)
+        else:
+            raise ValueError(kind)
+
+    # ── logos ──
+    def spectrum(self, X, Y, cap, mat="legend", arrow="blue"):
+        self.text("Spectrum", X, Y, cap, mat, 0, None, "bold")
+        self.flat(tri(cap * 0.55, cap * 0.42, 1), X + cap * 3.35, Y + cap * 0.18, 90, self.front, arrow)
+
+    def charter(self, X, Y, cap, mat="teal", mark="lime"):
+        self.text("Charter", X + cap * 0.55, Y, cap, mat, 0, None, "reg")
+        mx = X - cap * 2.45
+        # the stylised bracket-and-sweep mark to the left of the word
+        self.stroke([(mx - cap * 0.25, Y - cap * 0.62), (mx + cap * 0.45, Y - cap * 0.62), (mx + cap * 0.05, Y + cap * 0.72)], cap * 0.16, self.front, mat)
+        self.stroke(self.arcpath(mx - cap * 0.05, Y + cap * 0.9, cap * 0.75, -150, -95, 10), cap * 0.12, self.front, mark)
+        self.stroke(self.arcpath(mx - cap * 0.05, Y + cap * 1.25, cap * 0.95, -150, -105, 10), cap * 0.1, self.front, mark)
+
+    def twc(self, X, Y, u, mat="legend"):
+        # Time Warner Cable's eye-and-spiral mark
+        pts = []
+        turns = 1.55
+        for k in range(70):
+            t = k / 69
+            a = math.radians(-90 + 360 * turns * t)
+            r = u * (0.06 + 0.3 * t)
+            pts.append((X + r * math.cos(a), Y + r * math.sin(a)))
+        self.stroke(pts, u * 0.07, self.front, mat)
+        self.stroke(self.arcpath(X + u * 0.05, Y - u * 0.05, u * 0.52, 140, 330, 30), u * 0.08, self.front, mat)
+
+    # ── export ──
+    def export(self, path):
+        col = bpy.data.collections.new(self.id)
+        bpy.context.scene.collection.children.link(col)
+        objs = []
+        for key, bm in self.parts.items():
+            me = bpy.data.meshes.new(f"{self.id} {key}")
+            bm.to_mesh(me); bm.free()
+            me.materials.append(material(key))
+            ob = bpy.data.objects.new(MATS[key][0], me)
+            col.objects.link(ob)
+            objs.append(ob)
+        for ob in bpy.context.scene.objects: ob.select_set(False)
+        for ob in objs: ob.select_set(True)
+        bpy.context.view_layer.objects.active = objs[0]
+        bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", use_selection=True, export_yup=True,
+                                  export_apply=True, export_normals=True, export_texcoords=False,
+                                  export_materials="EXPORT", export_cameras=False, export_lights=False)
+        for ob in objs: bpy.data.objects.remove(ob)
+        bpy.data.collections.remove(col)
+
+
+# ───────────────────────── the six remotes ─────────────────────────
+
+def sr002():
+    r = Remote("remote-sr002", 47, 1505, 227, [(47, 185), (1505, 185)], (75, 2.4), (90, 2.2), "graphite")
+    r.body()
+    r.back_seam(860, 1440, 34)
+    for t, x in (("TV", 106), ("INPUT", 226), ("ALL", 346)): r.text(t, x, 113, 9, "legend")
+    for t, x in (("VOL", 106), ("SEARCH", 226), ("CH", 346)): r.text(t, x, 215, 9, "legend")
+    r.key("circle", 106, 160, 72, icon="power", isz=46)
+    r.key("circle", 226, 152, 48, icon="input", isz=30)
+    r.key("circle", 346, 160, 72, icon="power", isz=46)
+    for x, icons in ((106, ("plus", "mute", "minus")), (346, ("cup", "last", "cdown"))):
+        r.key("rrect", x, 361, 74, 272, mat="inset", H=0.012)
+        for y, ic in zip((272, 360, 450), icons):
+            r.key("rrect", x, y, 62, 84, icon=ic, isz=36 if ic != "last" else 40)
+    r.key("circle", 226, 262, 72, icon="search", isz=42)
+    r.key("circle", 226, 362, 72, label="DVR", cap=14)
+    r.key("circle", 226, 460, 72, icon="playpause", isz=40)
+    for t, x, y in (("GUIDE", 106, 566), ("INFO", 346, 566), ("BACK", 106, 800), ("EXIT", 346, 800)):
+        r.key("circle", x, y, 74, label=t, cap=12)
+    # D-pad: a rounded diamond with a blue rim, four rocker zones and a raised OK
+    r.key("diamond", 226, 682, 214, mat="ring", H=0.018)
+    top = r.key("diamond", 226, 682, 202, H=0.03)
+    for a in (45, 135, 225, 315):
+        c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
+        r.stroke([(226 + c * 55, 682 + s * 55), (226 + c * 136, 682 + s * 136)], 3, top, "inset", h=0.001)
+    r.key("circle", 226, 682, 100, H=0.046, label="OK", cap=18)
+    r.icon("cup", 226, 600, 38, top, "legend"); r.icon("cdown", 226, 765, 38, top, "legend")
+    r.icon("dleft", 140, 682, 40, top, "ring"); r.icon("dright", 312, 682, 40, top, "ring")
+    r.key("rect", 110, 903, 80, 50, icon="opts", isz=44)
+    r.text("OPTIONS", 110, 944, 8, "legend")
+    r.key("circle", 226, 903, 94, mat="inset", H=0.012)
+    r.key("circle", 226, 903, 84, mat="sky", icon="menu3", isz=50)
+    r.text("MENU", 226, 964, 8, "legend")
+    r.key("rect", 343, 903, 80, 50, label="REC", lmat="red", cap=12)
+    subs = {"2": "ABC", "3": "DEF", "4": "GHI", "5": "JKL", "6": "MNO", "7": "PQRS", "8": "TUV", "9": "WXYZ"}
+    for i, n in enumerate("123456789"):
+        x, y = (106, 226, 346)[i % 3], (1018, 1112, 1206)[i // 3]
+        r.key("circle", x, y, 72, label=n, cap=24)
+        if n in subs: r.text(subs[n], x, y + 48, 8, "legend")
+    r.key("circle", 226, 1300, 72, label="0", cap=24)
+    r.spectrum(218, 1410, 34)
+    return r
+
+
+def silver():
+    r = Remote("remote-1060bc", 45, 1510, 234, [(45, 206), (300, 206), (700, 195), (900, 184), (1300, 186), (1510, 190)],
+               (95, 2.4), (120, 2.2), "silver")
+    r.body()
+    r.plate(16, "silverface", 0.006)
+    r.back_seam(880, 1450, 40)
+    F = r.front - 0.006
+    K = dict(y0=F)
+    r.text("SYSTEM", 92, 74, 8, "ink", 0, F)
+    r.key("pill", 100, 105, 96, 40, mat="whitekey", rot=-8, label="ON/OFF", lmat="red", cap=13, **K)
+    r.key("pill", 234, 88, 80, 30, mat="graykey", label="SET UP", cap=9, **K)
+    r.key("pill", 356, 105, 96, 40, mat="red", rot=8, label="POWER", cap=13, **K)
+    for t, x, y in (("AUX", 80, 180), ("DVD", 180, 152), ("TV", 280, 152), ("CBL", 380, 180)):
+        r.key("circle", x, y, 50, mat="whitekey", label=t, lmat="ink", cap=11, **K)
+    r.key("pill", 234, 207, 86, 28, mat="blue", label="MENU", cap=9, **K)
+    r.key("pill", 132, 248, 94, 34, mat="blue", rot=-40, label="GUIDE", cap=9, **K)
+    r.key("pill", 336, 248, 94, 34, mat="blue", rot=40, label="INFO", cap=9, **K)
+    for name, (a0, a1) in {"up": (-128, -52), "right": (-38, 38), "down": (52, 128), "left": (142, 218)}.items():
+        top = r.key(None, 234, 342, 1, mat="graykey", pts=sector(52, 98, a0, a1), y0=F)
+        am = math.radians((a0 + a1) / 2)
+        r.icon(name, 234 + 75 * math.cos(am), 342 + 75 * math.sin(am), 36, top, "legend")
+    r.key("oval", 234, 345, 96, 66, mat="blue", H=0.036, label="OK\nSELECT", cap=11, **K)
+    r.key("pill", 88, 340, 36, 92, mat="blue", label="PAGE +", lrot=-90, cap=8, **K)
+    r.key("pill", 380, 340, 36, 92, mat="blue", label="PAGE –", lrot=90, cap=8, **K)
+    r.key("circle", 104, 413, 46, mat="blue", label="EXIT", cap=8, **K)
+    r.key("circle", 365, 413, 46, mat="blue", label="LAST", cap=8, **K)
+    r.key("tri", 150, 465, 44, 38, mat="yellow", label="A", lmat="ink", cap=11, **K)
+    r.key("rect", 207, 488, 36, 36, mat="blue", label="B", cap=11, **K)
+    r.key("circle", 262, 488, 40, mat="red", label="C", cap=11, **K)
+    r.key("diamond", 320, 460, 32, mat="green", label="D", cap=11, **K)
+    for x, t in ((110, "VOL"), (355, "CH")):
+        top = r.key("pill", x, 578, 56, 132, mat="graykey", label=t, cap=9, **K)
+        r.icon("plus", x, 540, 26, top, "legend"); r.icon("minus", x, 616, 26, top, "legend")
+    r.key("rrect", 180, 558, 62, 40, mat="blue", icon="minus", isz=30, **K)
+    r.key("rrect", 285, 558, 62, 40, mat="blue", icon="plus", isz=30, **K)
+    r.text("DAY", 232, 560, 8, "ink", 0, F)
+    r.key("pill", 232, 628, 122, 50, mat="green", label="ON DEMAND", cap=12, **K)
+    r.key("pill", 130, 684, 86, 32, mat="graykey", label="MUTE", cap=9, **K)
+    r.key("pill", 337, 684, 86, 32, mat="graykey", label="FAV", cap=9, **K)
+    r.key("rrect", 130, 734, 86, 40, icon="replay", isz=36, **K)
+    r.key("pill", 232, 730, 98, 46, mat="green", label="MY DVR", cap=13, **K)
+    r.key("rrect", 337, 734, 86, 40, label="LIVE", cap=9, **K)
+    for t, x in (("REW", 130), ("PLAY", 232), ("FWD", 337)): r.text(t, x, 775, 8, "ink", 0, F)
+    r.key("rrect", 130, 804, 84, 40, icon="rew", isz=40, **K)
+    r.key("rrect", 232, 804, 104, 40, icon="play", isz=40, **K)
+    r.key("rrect", 337, 804, 84, 40, icon="ff", isz=40, **K)
+    for t, x in (("STOP", 130), ("PAUSE", 232), ("REC", 337)): r.text(t, x, 845, 8, "ink", 0, F)
+    r.key("rect", 130, 878, 50, 50, icon="stop", isz=40, **K)
+    r.key("rect", 232, 878, 50, 50, icon="pause", isz=40, **K)
+    r.key("circle", 337, 878, 54, mat="red", icon="rec", isz=40, **K)
+    r.stroke([(64, 915), (404, 915)], 3, F, "silver")
+    labels = ["1", "2 abc", "3 def", "4 ghi", "5 jkl", "6 mno", "7 pqrs", "8 tuv", "9 wxyz", "INPUT", "0 _", "#"]
+    for i, t in enumerate(labels):
+        r.key("pill", (130, 232, 330)[i % 3], (943, 1007, 1072, 1137)[i // 3], 82, 34, mat="graykey", label=t, cap=11, **K)
+    r.text("SHIFT", 130, 1110, 8, "ink", 0, F); r.text("ASPECT", 330, 1110, 8, "ink", 0, F)
+    r.stroke([(64, 1165), (404, 1165)], 3, F, "silver")
+    r.text("PICTURE-IN-PICTURE", 234, 1180, 7, "ink", 0, F)
+    r.stroke([(84, 1180), (150, 1180)], 2, F, "ink"); r.stroke([(318, 1180), (392, 1180), (392, 1290), (380, 1290)], 2, F, "ink")
+    for t, x in (("ON-OFF", 112), ("SWAP", 185), ("MOVE", 267)):
+        r.key("circle", x, 1212, 42, label=t, cap=6, **K)
+    r.key("circle", 348, 1212, 42, icon="plus", isz=28, **K)
+    r.key("circle", 115, 1277, 46, **K)
+    r.text("VIDEO", 115, 1244, 7, "ink", 0, F); r.text("SOURCE", 115, 1308, 7, "ink", 0, F)
+    r.key("circle", 348, 1277, 42, icon="minus", isz=28, **K)
+    r.text("CH", 355, 1245, 7, "ink", 0, F)
+    r.stroke([(64, 1312), (404, 1312)], 3, F, "silver")
+    r.charter(262, 1405, 36)
+    return r
+
+
+def clikr5():
+    r = Remote("remote-clikr5", 40, 1505, 212, [(40, 181), (700, 184), (1505, 181)], (181, 2), (181, 2), "charcoal")
+    r.body()
+    r.back_seam(860, 1400, 36)
+    r.text("System", 132, 100, 9, "legend"); r.text("Power", 290, 100, 9, "legend")
+    r.key("rect", 132, 132, 70, 32, mat="lightkey", label="ON/OFF", lmat="red", cap=10)
+    r.key("rect", 290, 132, 70, 32, mat="lightkey", icon="power", imat="red", isz=26)
+    r.key("pill", 212, 197, 312, 58, mat="inset", H=0.01)
+    for t, x in (("AUX", 88), ("DVD", 150), ("VCR", 212), ("TV", 272), ("CBL", 334)):
+        r.key("circle", x, 197, 38, mat="lightkey", label=t, lmat="ink", cap=8)
+    for t, x, y, a in (("GUIDE", 110, 282, -16), ("MENU", 180, 265, -5), ("INFO", 244, 265, 5), ("EXIT", 312, 282, 16)):
+        r.key("rect", x, y, 54, 26, mat="blue", rot=a, label=t, cap=8)
+    r.key("circle", 212, 390, 186, mat="inset", H=0.01)
+    r.arcs(212, 390, 42, 86, "blackkey", gap=6, icons={"up": "up", "down": "down", "left": "left", "right": "right"}, isz=20)
+    r.key("circle", 212, 390, 72, H=0.036, label="OK/SEL", cap=8)
+    r.key("pill", 100, 370, 40, 94, label="SETTINGS", lrot=-90, cap=7)
+    top = r.key("pill", 325, 370, 40, 94, label="PAGE", lrot=90, cap=7)
+    r.icon("plus", 325, 336, 18, top, "legend"); r.icon("minus", 325, 404, 18, top, "legend")
+    r.key("tri", 108, 475, 36, 30, mat="yellow", label="A", lmat="ink", cap=9)
+    r.key("diamond", 306, 475, 26, mat="green", label="D", cap=9)
+    r.key("rect", 175, 518, 28, 28, mat="blue", label="B", cap=9)
+    r.key("circle", 248, 518, 30, mat="red", label="C", cap=9)
+    for x, t in ((100, "VOL"), (323, "CH")):
+        r.key("rrect", x, 568, 80, 126, mat="inset", H=0.01)
+        r.key("rect", x, 536, 58, 42, icon="up", isz=24)
+        r.key("rect", x, 602, 58, 42, icon="down", isz=24)
+        r.text(t, x, 569, 7, "legend", 0, r.front - 0.01)
+    for t, x, y in (("MUTE", 172, 572), ("LAST", 250, 572), ("FAV", 210, 610)):
+        r.key("circle", x, y, 32, label=t, cap=6)
+    r.key("rrect", 212, 705, 292, 88, mat="inset", H=0.01)
+    P = r.front - 0.01
+    r.text("DAY", 100, 680, 7, "legend", 0, P); r.text("DAY", 323, 680, 7, "legend", 0, P)
+    r.key("pill", 100, 700, 56, 22, icon="left", isz=20, y0=P)
+    r.key("pill", 323, 700, 56, 22, icon="right", isz=20, y0=P)
+    r.key("rect", 212, 690, 82, 42, mat="lightkey", label="ON\nDemand", lmat="ink", cap=9, y0=P)
+    for t, x in (("MOVIES", 102), ("PRIMETIME", 212), ("KIDS", 322)):
+        r.text(t, x, 732, 7, "legend", 0, P)
+        r.key("oval", x, 752, 58, 22, y0=P)
+    r.key("oval", 100, 815, 58, 28, icon="replay", isz=26)
+    r.key("pill", 210, 813, 86, 30, mat="green", label="LIST", cap=8)
+    r.key("oval", 322, 815, 58, 28, label="LIVE", cap=7)
+    for t, x in (("REW", 100), ("PLAY", 210), ("FF", 322)): r.text(t, x, 848, 7, "legend")
+    r.key("oval", 100, 872, 60, 30, icon="rew", isz=30)
+    r.key("oval", 210, 872, 90, 30, icon="play", isz=30)
+    r.key("oval", 322, 872, 60, 30, icon="ff", isz=30)
+    for t, x in (("STOP", 100), ("PAUSE", 210), ("REC", 322)): r.text(t, x, 905, 7, "legend")
+    r.key("rect", 100, 935, 36, 36, mat="lightkey", icon="stop", imat="ink", isz=30)
+    r.key("rect", 210, 935, 36, 36, mat="lightkey", icon="pause", imat="ink", isz=30)
+    r.key("circle", 322, 935, 34, mat="lightkey", icon="rec", imat="red", isz=34)
+    keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "*", "0", "#"]
+    for c, x in enumerate((110, 210, 310)):
+        r.key("pill", x, 1082, 88, 232, mat="inset", H=0.01)
+        for row, y in enumerate((995, 1050, 1110, 1168)):
+            k = keys[row * 3 + c]
+            if row in (0, 3):
+                pts = [(u, v * 0.75 + (6 if row == 0 else -6)) for u, v in ellipse(66, 48, 36)]
+                pts = [(u, max(v, -2) if row == 0 else min(v, 2)) for u, v in pts]
+                r.key(None, x, y, 1, pts=dedupe(pts), label=k, cap=10, y0=r.front - 0.01)
+            else:
+                r.key("rect", x, y, 62, 32, label=k, cap=10, y0=r.front - 0.01)
+    r.text("ASPECT", 310, 1140, 6, "legend", 0, r.front - 0.01)
+    for t, x in (("ON-OFF", 82), ("SWAP", 165), ("MOVE", 246)):
+        r.key("rrect", x, 1235, 56, 24, label=t, cap=6)
+    r.key("rrect", 330, 1235, 50, 24, icon="plus", isz=20)
+    r.text("PIP", 205, 1236, 7, "legend")
+    r.key("rrect", 95, 1292, 68, 30, label="VIDEO\nSOURCE", cap=6)
+    r.key("rect", 210, 1293, 62, 32, mat="lightkey", icon="sun", imat="red", isz=28)
+    r.text("Light", 210, 1326, 7, "legend")
+    r.key("rrect", 330, 1292, 50, 24, icon="minus", isz=20)
+    r.text("CH", 330, 1265, 7, "legend")
+    r.spectrum(198, 1390, 30)
+    return r
+
+
+def urc2060():
+    r = Remote("remote-urc2060", 40, 1510, 241, [(40, 216), (250, 214), (800, 200), (1300, 184), (1510, 184)],
+               (75, 2.5), (184, 2), "graphite")
+    r.body()
+    r.back_seam(880, 1440, 40)
+    O = ("whitekey", 4)
+    r.key("pill", 125, 118, 106, 50, mat="red", rot=-8, label="POWER", cap=15)
+    r.key("pill", 357, 118, 106, 50, mat="red", rot=8, label="POWER", cap=15)
+    r.key("pill", 241, 100, 70, 26, label="SET UP", cap=9, outline=O)
+    r.key("pill", 241, 178, 110, 36, label="MENU", cap=11, outline=O)
+    r.key("pill", 122, 213, 108, 40, rot=-30, label="GUIDE", cap=11, outline=O)
+    r.key("pill", 360, 213, 108, 40, rot=30, label="INFO", cap=11, outline=O)
+    r.arcs(241, 318, 56, 104, "whitekey", gap=6, icons={"up": "up", "down": "down", "left": "left", "right": "right"}, imat="ink", isz=34,
+           spans={"up": (-140, -40), "right": (-40, 40), "down": (40, 140), "left": (140, 220)})
+    r.key("oval", 241, 318, 102, 70, mat="blue", H=0.036, label="OK\nSELECT", cap=13, outline=("whitekey", 3))
+    r.key("circle", 108, 407, 54, label="EXIT", cap=10, outline=O)
+    r.key("circle", 373, 407, 54, label="FAV", cap=10, outline=O)
+    r.key("tri", 128, 470, 44, 38, mat="yellow", label="A", cap=11, outline=("whitekey", 3))
+    r.key("rect", 205, 470, 40, 40, mat="blue", label="B", cap=11, outline=("whitekey", 3))
+    r.key("circle", 277, 470, 42, mat="red", label="C", cap=11, outline=("whitekey", 3))
+    r.key("diamond", 350, 470, 32, mat="green", label="D", cap=11, outline=("whitekey", 3))
+    for x, t in ((130, "VOL"), (352, "CH")):
+        top = r.key("rrect", x, 588, 56, 150, mat="whitekey", label=t, lmat="ink", cap=13)
+        r.icon("plus", x, 544, 30, top, "lightkey"); r.icon("minus", x, 634, 30, top, "lightkey")
+    r.key("pill", 241, 550, 126, 50, mat="whitekey", label="ON DEMAND", lmat="blue", cap=12)
+    r.key("circle", 205, 630, 48, mat="whitekey", label="MUTE", lmat="ink", cap=8)
+    r.key("circle", 277, 630, 48, mat="whitekey", label="LAST", lmat="ink", cap=8)
+    for t, x in (("REW", 142), ("PLAY", 241), ("FFWD", 340)): r.text(t, x, 700, 11, "legend")
+    r.key(None, 142, 748, 1, pts=rew_shape(80, 56), outline=O)
+    r.key(None, 248, 748, 1, pts=play_shape(56, 62), outline=O)
+    r.key(None, 340, 748, 1, pts=ff_shape(80, 56), outline=O)
+    for t, x in (("STOP", 142), ("PAUSE", 241), ("REC", 340)): r.text(t, x, 800, 11, "legend")
+    r.key("rect", 142, 848, 56, 56, icon="stop", isz=36, outline=O)
+    r.key("rect", 241, 848, 56, 56, icon="pause", isz=40, outline=O)
+    r.key("circle", 340, 848, 56, mat="whitekey", icon="ringred", imat="red", isz=44)
+    r.stroke([(84, 898), (398, 898)], 3, r.front, "inset")
+    for i, n in enumerate("123456789"):
+        x, y = (132, 241, 348)[i % 3], (955, 1040, 1128)[i // 3]
+        r.text(n, x, y, 58, "whitekey", 0, None, "black", offset=0.035, thick=0.026)
+        r.text(n, x, y, 58, "blackkey", 0, r.front - 0.026, "black", thick=0.008)
+    r.text("0", 241, 1210, 58, "whitekey", 0, None, "black", offset=0.035, thick=0.026)
+    r.text("0", 241, 1210, 58, "blackkey", 0, r.front - 0.026, "black", thick=0.008)
+    r.key("circle", 132, 1210, 64, label="TV\nINPUT", cap=9, outline=O)
+    r.key("circle", 348, 1210, 64, label="HELP", cap=11, outline=O)
+    r.spectrum(230, 1380, 30)
+    return r
+
+
+def ur3():
+    r = Remote("remote-ur3", 40, 1515, 250, [(40, 228), (300, 226), (800, 205), (1400, 190), (1515, 190)],
+               (85, 2.4), (160, 2.2), "graphite")
+    r.body()
+    r.back_seam(880, 1440, 40)
+    for t, x, y in (("T\nV", 147, 115), ("D\nV\nD", 250, 105), ("C\nB\nL", 352, 115)):
+        r.key("oval", x, y, 56, 86, mat="lightkey", label=t, lmat="ink", cap=12 if len(t) == 3 else 10)
+    for t, x, y, a in (("GUIDE", 130, 232, -8), ("MENU", 257, 218, 0), ("INFO", 387, 232, 8)):
+        r.key("pill", x, y, 94, 40, mat="whitekey", rot=a, label=t, lmat="ink", cap=12)
+    r.key("circle", 103, 312, 52, mat="whitekey", label="LIST", lmat="ink", cap=10)
+    r.key("circle", 406, 312, 52, mat="whitekey", label="EXIT", lmat="ink", cap=10)
+    r.key("pill", 98, 400, 68, 36, mat="whitekey", label="-Page", lmat="ink", cap=9)
+    r.key("pill", 418, 400, 68, 36, mat="whitekey", label="Page+", lmat="ink", cap=9)
+    r.key("circle", 258, 372, 232, mat="inset", H=0.01)
+    r.arcs(258, 372, 46, 100, "whitekey", gap=6, icons={"up": "up", "down": "down", "left": "left", "right": "right"}, imat="ink", isz=26)
+    r.key("circle", 258, 372, 74, mat="whitekey", H=0.036, label="OK/SEL", lmat="ink", cap=9)
+    r.key("tri", 138, 478, 54, 46, mat="yellow", label="A", cap=13)
+    r.key("diamond", 378, 478, 38, mat="green", label="D", cap=13)
+    r.key("rect", 212, 525, 46, 46, mat="blue", label="B", cap=12)
+    r.key("circle", 300, 528, 50, mat="red", label="C", cap=13)
+    r.key(None, 140, 608, 1, mat="whitekey", pts=rew_shape(74, 52))
+    r.key(None, 266, 608, 1, mat="whitekey", pts=play_shape(58, 54))
+    r.key(None, 375, 608, 1, mat="whitekey", pts=ff_shape(74, 52))
+    r.key("circle", 140, 686, 56, mat="whitekey")
+    r.key("circle", 140, 686, 46, mat="red", H=KH + 0.004, icon="dot", imat="whitekey", isz=34)
+    r.key("rect", 258, 688, 54, 54, mat="whitekey", icon="stop", imat="ink", isz=40)
+    r.key("rect", 372, 688, 54, 54, mat="whitekey", icon="pause", imat="ink", isz=40)
+    r.key("circle", 258, 770, 72, mat="whitekey", label="ON\nDemand", lmat="ink", cap=11)
+    for x, t in ((152, "VOL"), (362, "CH")):
+        top = r.key("pill", x, 850, 66, 154, mat="whitekey", label=t, lmat="ink", cap=15)
+        r.icon("up", x, 795, 22, top, "ink"); r.icon("down", x, 905, 22, top, "ink")
+    r.key("circle", 258, 853, 50, mat="whitekey", label="MUTE", lmat="ink", cap=7)
+    r.key("circle", 258, 920, 50, mat="whitekey", label="LAST", lmat="ink", cap=7)
+    for i, n in enumerate("123456789"):
+        x, y = (148, 258, 365)[i % 3], (1000, 1090, 1180)[i // 3]
+        r.text(n, x, y, 62, "whitekey", 0, None, "black", thick=0.03)
+    r.key("circle", 148, 1270, 58, mat="whitekey", label="FAV", lmat="ink", cap=12)
+    r.key("circle", 258, 1270, 62, mat="whitekey", icon="dot", imat="lightkey", isz=60)
+    r.key("circle", 365, 1270, 62, mat="whitekey")
+    r.charter(282, 1390, 32, mat="logogray", mark="logogray")
+    return r
+
+
+def rc122():
+    r = Remote("remote-rc122", 40, 1510, 226, [(40, 196), (530, 196), (600, 176), (1150, 172), (1350, 150), (1510, 128)],
+               (85, 2.4), (70, 2), "slate")
+    r.body()
+    r.back_seam(860, 1400, 36)
+    W = dict(mat="whitekey", lmat="ink")
+    r.key("pill", 318, 100, 72, 32, rot=15, label="POWER", cap=8, **W)
+    for t, x, y in (("AUX", 95, 183), ("DVD", 157, 165), ("VCR", 221, 157), ("TV", 287, 165), ("CBL", 350, 183)):
+        r.key("circle", x, y, 42, label=t, cap=8, **W)
+    r.key("pill", 130, 262, 78, 36, mat="blue", rot=-20, label="GUIDE", cap=10)
+    r.key("pill", 221, 238, 78, 36, mat="blue", label="MENU", cap=10)
+    r.key("pill", 313, 262, 78, 36, mat="blue", rot=20, label="INFO", cap=10)
+    r.key("pill", 75, 355, 40, 104, rot=8, label="–  DAY  +", lrot=-82, cap=8, **W)
+    r.key("pill", 375, 355, 40, 104, rot=-8, label="+  PAGE  –", lrot=82, cap=8, **W)
+    r.arcs(226, 375, 50, 100, "whitekey", gap=6, icons={"up": "cup", "down": "cdown", "left": "cleft", "right": "cright"}, imat="ink", isz=34)
+    r.key("circle", 226, 375, 82, mat="blue", H=0.036, label="SELECT\nOK", cap=8)
+    r.key("circle", 82, 457, 42, mat="whitekey")
+    r.text("SETTINGS", 82, 488, 6, "legend")
+    r.key("circle", 370, 457, 42, label="EXIT", cap=8, **W)
+    r.key("tri", 128, 500, 36, 32, mat="yellow", label="A", cap=9, lmat="ink")
+    r.key("rect", 190, 525, 34, 34, mat="blue", label="B", cap=9)
+    r.key("circle", 262, 527, 38, mat="red", label="C", cap=9)
+    r.key("diamond", 325, 500, 34, mat="green", label="D", cap=10)
+    for x, t, a in ((122, "VOL", -18), (330, "CH", 18)):
+        top = r.key("pill", x, 623, 62, 130, rot=a, label=t, cap=12, **W)
+    r.key("pill", 226, 690, 74, 28, mat="blue", label="OnDemand", cap=7)
+    r.key("pill", 135, 738, 68, 32, rot=8, label="MUTE", cap=9, **W)
+    r.key("pill", 226, 748, 68, 32, label="FAV", cap=9, **W)
+    r.key("pill", 318, 738, 68, 32, rot=-8, label="LAST", cap=9, **W)
+    r.key("pill", 120, 800, 78, 30, rot=6, icon="replay", isz=28, **W)
+    r.key("pill", 226, 802, 94, 36, mat="green", label="LIST", cap=12)
+    r.key("pill", 336, 800, 78, 30, rot=-6, label="LIVE", cap=9, **W)
+    r.key("pill", 122, 855, 78, 30, rot=6, icon="rew", isz=30, **W)
+    r.key("oval", 226, 862, 98, 40, icon="play", isz=32, **W)
+    r.key("pill", 333, 855, 78, 30, rot=-6, icon="ff", isz=30, **W)
+    r.key("rect", 130, 920, 42, 42, rot=-8, icon="stop", isz=32, **W)
+    r.key("rect", 226, 932, 44, 44, icon="pause", isz=34, **W)
+    r.key("circle", 320, 920, 40, mat="whitekey", icon="rec", imat="red", isz=34)
+    nums = [("1", 138, 995), ("2", 230, 1003), ("3", 320, 995), ("4", 138, 1052), ("5", 230, 1062), ("6", 320, 1052),
+            ("7", 138, 1118), ("8", 230, 1128), ("9", 320, 1118), ("*", 138, 1180), ("0", 230, 1188), ("#", 320, 1175)]
+    subs = {"2": "abc", "3": "def", "4": "ghi", "5": "jkl", "6": "mno", "7": "pqrs", "8": "tuv", "9": "wxyz"}
+    for n, x, y in nums:
+        r.key("oval", x, y, 62, 40, label=n, cap=12, **W)
+        if n in subs: r.text(subs[n], x + 34, y + 27, 7, "legend")
+    r.text("Aspect", 300, 1212, 7, "legend")
+    for t, x, y in (("ON/OFF", 121, 1250), ("SWAP", 192, 1255), ("MOVE", 268, 1255)):
+        r.key("circle", x, y, 42, label=t, cap=5, **W)
+    r.key("circle", 336, 1248, 42, icon="plus", isz=26, **W)
+    r.text("PIP", 230, 1262, 9, "legend"); r.text("LIGHT", 230, 1284, 7, "legend")
+    r.key("pill", 143, 1316, 72, 34, label="VIDEO\nSOURCE", cap=6, **W)
+    r.key("pill", 231, 1318, 72, 34, icon="sun", isz=30, **W)
+    r.key("circle", 332, 1312, 42, icon="minus", isz=26, **W)
+    r.text("CH", 336, 1282, 7, "legend")
+    r.twc(226, 1418, 100)
+    return r
+
+
+BUILDERS = [sr002, silver, clikr5, urc2060, ur3, rc122]
+
+def main():
+    os.makedirs(OUT, exist_ok=True)
+    for fn in BUILDERS:
+        r = fn()
+        if ONLY and r.id not in ONLY:
+            for bm in r.parts.values(): bm.free()
+            continue
+        path = os.path.join(OUT, r.id + ".glb")
+        r.export(path)
+        print("wrote", path)
+
+main()
