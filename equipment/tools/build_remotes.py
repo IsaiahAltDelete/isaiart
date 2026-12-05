@@ -54,6 +54,7 @@ MATS = {
     "silverface": ("Pale silver • molded face", (0.56, 0.57, 0.59), 0.34, 0.8),
     "inset": ("Piano black • inset surrounds", (0.004, 0.005, 0.006), 0.3, 0.0),
     "blackkey": ("Rubber • black keys", (0.008, 0.008, 0.009), 0.55, 0.0),
+    "srkey": ("Rubber • charcoal keys", (0.026, 0.028, 0.031), 0.55, 0.0),
     "graykey": ("Rubber • gray keys", (0.045, 0.047, 0.05), 0.5, 0.0),
     "lightkey": ("Rubber • light gray keys", (0.55, 0.56, 0.57), 0.5, 0.0),
     "whitekey": ("Rubber • white keys", (0.78, 0.78, 0.77), 0.5, 0.0),
@@ -70,6 +71,7 @@ MATS = {
     "logogray": ("Light gray • printed logo", (0.42, 0.43, 0.44), 0.5, 0.0),
     "irwin": ("Smoked IR window • gloss", (0.004, 0.004, 0.005), 0.1, 0.0),
     "grip": ("Graphite • quilted grip pad", (0.016, 0.016, 0.018), 0.72, 0.0),
+    "petal": ("Graphite • grip pad recess", (0.008, 0.008, 0.009), 0.6, 0.0),
     "raised": ("Graphite • raised back logo", (0.018, 0.018, 0.02), 0.32, 0.0),
     "sticker": ("Black foil • back sticker", (0.006, 0.006, 0.007), 0.22, 0.3),
 }
@@ -309,10 +311,35 @@ class Remote:
         """Thickness down the centre line at crop row Y (world units)."""
         p = self.dprof
         if Y <= p[0][0]: return p[0][1]
+        if getattr(self, "depth_spline", False):
+            return self._pchip(Y)
         for (y0, d0), (y1, d1) in zip(p, p[1:]):
             if Y <= y1:
                 t = (1 - math.cos(math.pi * (Y - y0) / (y1 - y0))) / 2
                 return d0 + (d1 - d0) * t
+        return p[-1][1]
+
+    def _pchip(self, Y):
+        """Monotone cubic through the depth profile: flat only at its peaks and valleys. The cosine ease
+        above is flat at every control row, which terraces a densely sampled profile into ripples."""
+        p = self.dprof
+        if getattr(self, "_pchip_for", None) is not p:
+            xs = [a for a, _ in p]; ys = [b for _, b in p]
+            h = [x1 - x0 for x0, x1 in zip(xs, xs[1:])]
+            d = [(y1 - y0) / hh for y0, y1, hh in zip(ys, ys[1:], h)]
+            m = [d[0]] + [0.0] * (len(p) - 2) + [d[-1]]
+            for i in range(1, len(p) - 1):
+                if d[i - 1] * d[i] > 0:
+                    w1, w2 = 2 * h[i] + h[i - 1], h[i] + 2 * h[i - 1]
+                    m[i] = (w1 + w2) / (w1 / d[i - 1] + w2 / d[i])
+            self._pchip_for, self._pchip_m = p, m
+        m = self._pchip_m
+        if Y >= p[-1][0]: return p[-1][1]
+        for i, ((y0, d0), (y1, d1)) in enumerate(zip(p, p[1:])):
+            if Y <= y1:
+                hh = y1 - y0; t = (Y - y0) / hh
+                return ((2 * t ** 3 - 3 * t ** 2 + 1) * d0 + (t ** 3 - 2 * t ** 2 + t) * hh * m[i]
+                        + (-2 * t ** 3 + 3 * t ** 2) * d1 + (t ** 3 - t ** 2) * hh * m[i + 1])
         return p[-1][1]
 
     def bump(self, X, Y):
@@ -329,6 +356,15 @@ class Remote:
             H = H * (1 + crown * (1 - u * u))
             # overlapping bumps (a boss flowing into a spine) take the higher of the two, not the sum
             h = max(h, H * ss((hw + sw / 2 - abs(X - self.cx - xo)) / sw) * ss((Y - y0 + sw / 2) / sw) * ss((y1 - Y + sw / 2) / sw))
+        for fld in getattr(self, "fields", ()):
+            h = max(h, fld(X, Y))
+        # creases: narrow grooves across the pads, (row, half width px, share of the height cut away at
+        # the sides, share cut on the centre line): deep from behind, only a slight notch in profile
+        for Yc, hw_, cut, mid in getattr(self, "creases", ()):
+            u = (Y - Yc) / hw_
+            if abs(u) < 1:
+                f = min(abs(X - self.cx) / 110, 1.0) ** 2
+                h *= 1 - (mid + (cut - mid) * f) * (1 - u * u) ** 2
         return h
 
     def body(self, dprof, E=0.55, back=None, split=None, Re=60, window=None, bumps=(), bevel=None):
@@ -340,9 +376,10 @@ class Remote:
         window: (crop row, material) - a smoked IR window wrapping the top end down to that row.
         bevel: (corners, soften) for edge_profile - a faceted edge round the key face instead of the round-over."""
         self.dprof, self.E, self.bumps = dprof, E, list(bumps)
-        self.front = -(max(d for _, d in dprof) + max([b[3] for b in bumps] or [0])) / 2
+        fmax = max([f.H for f in getattr(self, "fields", ())] or [0])
+        self.front = -(max(d for _, d in dprof) + max([b[3] for b in bumps] + [fmax] or [0])) / 2
         f0, D = self.front, self.depth
-        base = self.outline(0)
+        base = self.outline(0, M=getattr(self, "M", 120))
         groups = []          # (material, [rings])
         cur = [self.body_mat, []]
         tags, flat = {}, []
@@ -351,7 +388,7 @@ class Remote:
             if tag: tags[tag] = len(flat) - 1
         for inset, dz in (edge_profile(*bevel) if bevel else
                           [(R * (1 - math.sin(math.radians(a))), R * (1 - math.cos(math.radians(a)))) for a in range(0, 91, 15)]):
-            pts = self.outline(inset / self.s)
+            pts = self.outline(inset / self.s, M=getattr(self, "M", 120))
             push([(x, f0 + dz, z) for x, z in (self.W(*q) for q in pts)])
         if back and split:
             ring = [(x, f0 + split * D(Y), z) for (X, Y), (x, z) in zip(base, (self.W(*q) for q in base))]
@@ -359,12 +396,20 @@ class Remote:
             groups.append(cur); cur = [back, [ring]]
         span = self.bottom - self.top
         # rings step in across the width; the first few follow the rounded edge closely
-        cs = [math.cos(math.radians(a)) for a in (0, 12, 24, 36)] + [0.78 - 0.04 * k for k in range(20)] + [0.0]
+        step = getattr(self, "cs_step", 0.04)
+        cs = [math.cos(math.radians(a)) for a in (0, 12, 24, 36)] + [0.78 - step * k for k in range(round(0.76 / step) + 1)] + [0.0]
+        D_end = getattr(self, "end_remap", None)
+        ss = lambda t: 0.0 if t <= 0 else 1.0 if t >= 1 else t * t * (3 - 2 * t)
         for k, c in enumerate(cs):
             e = Re * (1 - c)
             ring = []
             for X, Y in base:
-                Yc = self.top + e + (Y - self.top) * (span - 2 * e) / span
+                if D_end:
+                    # pull the rings in only near the two ends, so rows stay straight across the
+                    # middle of the back (a fine feature across the pads otherwise aliases along them)
+                    Yc = Y + e * (1 - ss((Y - self.top) / D_end)) - e * (1 - ss((self.bottom - Y) / D_end))
+                else:
+                    Yc = self.top + e + (Y - self.top) * (span - 2 * e) / span
                 Xc = self.cx + (X - self.cx) * c
                 x, z = self.W(Xc, Yc)
                 ring.append((x, f0 + D(Yc) * (E + (1 - E) * math.sqrt(1 - c * c)) + self.bump(Xc, Yc), z))
@@ -428,9 +473,58 @@ class Remote:
                 out.append((x, surf(Xs, Ys) + dy, z))
             return out
         rings.append(ring(1.0, -sink))
-        for sc in ([1 - k / 12 for k in range(12)] + [0.03] if fine else (1.0, 0.8, 0.6, 0.4, 0.2, 0.05)):
+        scales = [1 - k / 12 for k in range(12)] + [0.03] if fine else (1.0, 0.8, 0.6, 0.4, 0.2, 0.05)
+        for sc in scales:
             rings.append(ring(sc, h))
         self.add(mat, loft(rings, False, True, smooth=True))
+
+    def back_skin(self, pts_px, mat, h=0.0012, sink=0.0015, surf=None, band=15.0, ring_step=1.5, grid=3.5,
+                  edge_step=3.0, fine=(), fine_step=1.0):
+        """A thin patch like back_poly, meshed for a surface with sharp features under it (a pad's rolled
+        shoulder, a seam or crease cut across it). back_poly's rings shrink toward the centroid, so its
+        inner triangles run long and thin, cut chords under any dip they span and print a fan of streaks
+        pointing at the centre. Here: rings every ring_step px through the `band` px inside the outline,
+        then a square grid `grid` px apart, with rows fine_step apart across each (Yc, half) band in
+        `fine`, joined by a constrained Delaunay triangulation."""
+        from mathutils.geometry import delaunay_2d_cdt
+        surf = surf or self.backY
+        P = dedupe(densify(pts_px, edge_step))
+        pts = list(P)
+        d = ring_step
+        while d <= band + 1e-6:
+            pts += offset_poly(P, d)
+            d += ring_step
+        core = offset_poly(P, band + 0.6 * grid)
+        xs = [p[0] for p in core]; ys = [p[1] for p in core]
+        Y = min(ys)
+        while Y <= max(ys):
+            X = min(xs)
+            while X <= max(xs):
+                if inside((X, Y), core): pts.append((X, Y))
+                X += grid
+            Y += fine_step if any(abs(Y - c) < w for c, w in fine) else grid
+        V, _, F, orig, _, _ = delaunay_2d_cdt([Vector(p) for p in pts], [], [list(range(len(P)))], 1, 1e-4, True)
+        at = {}
+        for j, ids in enumerate(orig):
+            for i in ids: at[i] = j
+        bm = bmesh.new()
+        def put(v, dy):
+            x, z = self.W(v.x, v.y)
+            return bm.verts.new((x, surf(v.x, v.y) + dy, z))
+        top = [put(v, h) for v in V]
+        for f in F:
+            try: bm.faces.new([top[i] for i in f]).smooth = True
+            except ValueError: pass
+        rim = [top[at[i]] for i in range(len(P))]
+        foot = [put(V[at[i]], -sink) for i in range(len(P))]
+        for i in range(len(P)):
+            j = (i + 1) % len(P)
+            try: bm.faces.new([rim[i], rim[j], foot[j], foot[i]]).smooth = True
+            except ValueError: pass
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        if sum(f.normal.y * f.calc_area() for f in bm.faces) < 0:   # the skin faces out of the back (+y)
+            bmesh.ops.reverse_faces(bm, faces=bm.faces)
+        self.add(mat, bm)
 
     def back_line(self, p0, p1, wpx, mat="inset", **kw):
         (X0, Y0), (X1, Y1) = p0, p1
@@ -539,6 +633,8 @@ class Remote:
             icon=None, isz=None, imat=None, font="bold", lrot=None, y0=None, outline=None, pts=None):
         h = w if h is None else h
         y0 = self.front if y0 is None else y0
+        if mat == "blackkey":
+            mat = getattr(self, "keymat", mat)
         base = pts if pts is not None else shape(kind, w, h)
         if outline:  # white rim under a darker key, like the Big Button remotes
             omat, opx = outline
@@ -657,6 +753,8 @@ class Remote:
         elif kind == "menu3":
             for dy in (-0.2, 0, 0.2): f(rrect(u * 0.5, u * 0.09, 1), X - u * 0.08, Y + dy * u)
             self.flat(tri(u * 0.28, u * 0.2, 1), X + u * 0.3, Y, 90, y0, mat)
+        elif kind == "lines3":
+            for dy in (-0.2, 0, 0.2): f(rrect(u * 0.56, u * 0.09, 1), X, Y + dy * u)
         elif kind == "opts":
             self.flat(tri(u * 0.26, u * 0.22, 1), X - u * 0.32, Y, 0, y0, mat)
             f(ellipse(u * 0.22, u * 0.22, 16))
@@ -776,70 +874,209 @@ def inside(pt, poly):
         if (y0 > y) != (y1 > y) and x < x0 + (y - y0) * (x1 - x0) / (y1 - y0): c = not c
     return c
 
-def lattice(r, poly, spacing, wpx, mat, surf, margin=6):
-    """Diagonal quilting lines clipped to a polygon."""
-    xs = [p[0] for p in poly]; ys = [p[1] for p in poly]
-    shrunk = offset_poly(poly, margin) if True else poly
-    span = (max(xs) - min(xs)) + (max(ys) - min(ys))
-    for sgn in (1, -1):
-        k = -span
-        while k < span:
-            run = []
-            t = -span
-            while t <= span:
-                X = (min(xs) + max(xs)) / 2 + t
-                Y = (min(ys) + max(ys)) / 2 + sgn * t + k
-                if inside((X, Y), shrunk): run.append((X, Y))
-                elif run:
-                    if len(run) > 1: r.back_line(run[0], run[-1], wpx, mat, surf=surf)
-                    run = []
-                t += 4
-            if len(run) > 1: r.back_line(run[0], run[-1], wpx, mat, surf=surf)
-            k += spacing * math.sqrt(2)
+
+class PadField:
+    """A raised pad on the back, outline in crop px: H(Y) high on its plateau, with a rolled shoulder
+    `edge` px wide (a pad no wider than 2 x edge has a round section). Precomputed on a grid so the body, its patches and its grooves can sample it fast."""
+    def __init__(self, poly, H, edge, step=2.0):
+        import numpy as np
+        P = np.array(poly, dtype=float)
+        x0, y0 = P[:, 0].min() - edge - 4, P[:, 1].min() - edge - 4
+        x1, y1 = P[:, 0].max() + edge + 4, P[:, 1].max() + edge + 4
+        gx = np.arange(x0, x1 + step, step); gy = np.arange(y0, y1 + step, step)
+        GX, GY = np.meshgrid(gx, gy)
+        pts = np.stack([GX.ravel(), GY.ravel()], 1)
+        d2 = np.full(len(pts), np.inf); ins = np.zeros(len(pts), bool)
+        for a, b in zip(P, np.roll(P, -1, 0)):
+            ab = b - a; l2 = float(ab @ ab) or 1e-12
+            t = np.clip(((pts - a) @ ab) / l2, 0.0, 1.0)
+            d2 = np.minimum(d2, ((pts - (a + t[:, None] * ab)) ** 2).sum(1))
+            if a[1] != b[1]:
+                cross = (a[1] > pts[:, 1]) != (b[1] > pts[:, 1])
+                xint = a[0] + (pts[:, 1] - a[1]) * (b[0] - a[0]) / (b[1] - a[1])
+                ins ^= cross & (pts[:, 0] < xint)
+        d = np.sqrt(d2) * np.where(ins, 1.0, -1.0)
+        # a rolled rubber shoulder: level with the shell at the outline and with the plateau `edge` in
+        t = np.clip(d / edge, 0.0, 1.0)
+        shoulder = t * t * (3 - 2 * t)
+        Hrow = np.array([H(y) for y in gy])
+        g = (shoulder.reshape(GX.shape) * Hrow[:, None])
+        self.g = g.tolist(); self.x0, self.y0, self.step = x0, y0, step
+        self.nx, self.ny = len(gx), len(gy)
+        self.H = float(g.max())
+        self.poly = [tuple(p) for p in poly]
+
+    def __call__(self, X, Y):
+        fx = (X - self.x0) / self.step; fy = (Y - self.y0) / self.step
+        if fx < 0 or fy < 0 or fx >= self.nx - 1 or fy >= self.ny - 1:
+            return 0.0
+        i, j = int(fx), int(fy); u, v = fx - i, fy - j
+        g0, g1 = self.g[j], self.g[j + 1]
+        return (g0[i] * (1 - u) + g0[i + 1] * u) * (1 - v) + (g1[i] * (1 - u) + g1[i + 1] * u) * v
+
+
+def mono_cubic(pts):
+    """Monotone (Fritsch-Carlson) cubic through (x, y) points: C1, flat only at peaks and valleys,
+    so a dense set of control rows gives a smooth curve, not the scallops a per-segment ease makes."""
+    xs = [a for a, _ in pts]; ys = [b for _, b in pts]
+    h = [x1 - x0 for x0, x1 in zip(xs, xs[1:])]
+    d = [(y1 - y0) / hh for y0, y1, hh in zip(ys, ys[1:], h)]
+    m = [d[0]] + [0.0] * (len(pts) - 2) + [d[-1]]
+    for i in range(1, len(pts) - 1):
+        if d[i - 1] * d[i] > 0:
+            w1, w2 = 2 * h[i] + h[i - 1], h[i] + 2 * h[i - 1]
+            m[i] = (w1 + w2) / (w1 / d[i - 1] + w2 / d[i])
+    def f(x):
+        if x <= xs[0]: return ys[0]
+        if x >= xs[-1]: return ys[-1]
+        for i in range(len(h)):
+            if x <= xs[i + 1]:
+                t = (x - xs[i]) / h[i]
+                return ((2 * t ** 3 - 3 * t ** 2 + 1) * ys[i] + (t ** 3 - 2 * t ** 2 + t) * h[i] * m[i]
+                        + (-2 * t ** 3 + 3 * t ** 2) * ys[i + 1] + (t ** 3 - t ** 2) * h[i] * m[i + 1])
+    return f
+
+
+def lobe_poly(ctrl, r_top, r_bot, cx=227, n=160):
+    """Symmetric pad outline: half width through (Y, hw) control rows on a monotone cubic, both ends
+    rounded off by elliptical caps r_top / r_bot px long."""
+    y_top, y_bot = ctrl[0][0], ctrl[-1][0]
+    spline = mono_cubic(ctrl)
+    def hw(Y):
+        w = spline(Y)
+        for dist, rc in ((Y - y_top, r_top), (y_bot - Y, r_bot)):
+            if dist < rc:
+                w *= math.sqrt(max(0.0, 1 - ((rc - dist) / rc) ** 2))
+        return w
+    ys = [y_top + (y_bot - y_top) * (1 - math.cos(math.pi * k / n)) / 2 for k in range(n + 1)]
+    right = [(cx + hw(Y), Y) for Y in ys]
+    left = [(cx - hw(Y), Y) for Y in reversed(ys[1:-1])]
+    return dedupe(right + left)
+
+
+def vesica(c, ang, Lp, wp, n=8):
+    """A pointed lens (one petal) from c, Lp long along angle `ang` (degrees), wp wide at its middle."""
+    a, sg = Lp / 2, wp / 2
+    Rr = (a * a + sg * sg) / (2 * sg)
+    d, th = Rr - sg, math.asin(a / Rr)
+    ux, uy = math.cos(math.radians(ang)), math.sin(math.radians(ang))
+    vx, vy = -uy, ux
+    mx, my = c[0] + ux * a, c[1] + uy * a
+    pts = []
+    for side, ts in ((1, [-th + 2 * th * k / n for k in range(n + 1)]), (-1, [th - 2 * th * k / n for k in range(1, n)])):
+        for t in ts:
+            u, v = Rr * math.sin(t), side * (Rr * math.cos(t) - d)
+            pts.append((mx + u * ux + v * vx, my + u * uy + v * vy))
+    return pts
+
+
+def flowers(r, poly, pitch, Lp, wp, surf, margin, origin=(227, 0), skip=None, groove=3.4):
+    """Discrete four-petal flowers (petals on the diagonals) on a square grid `pitch` px apart, with
+    plain rubber between them, as moulded on the SR-002's grip pads. Each petal is a shallow dark
+    recess with a groove round it; petals that would cross the pad's shoulder are left out."""
+    shrunk = offset_poly(poly, margin)
+    xs = [p[0] for p in shrunk]; ys = [p[1] for p in shrunk]
+    ox, oy = origin
+    n = 0
+    for j in range(int((min(ys) - oy) // pitch) - 1, int((max(ys) - oy) // pitch) + 2):
+        for i in range(int((min(xs) - ox) // pitch) - 1, int((max(xs) - ox) // pitch) + 2):
+            C = (ox + i * pitch, oy + j * pitch)
+            keep = {}
+            for ang in (45, 135, 225, 315):
+                ux, uy = math.cos(math.radians(ang)), math.sin(math.radians(ang))
+                pet = vesica((C[0] + ux * 1.6, C[1] + uy * 1.6), ang, Lp, wp)
+                if all(inside(p, shrunk) for p in pet) and not (skip and any(skip(p) for p in pet)):
+                    keep[ang] = pet
+            # a flower cut by the pad's flank keeps its inner pair ("<" or ">"); a lone petal, or an
+            # upper or lower pair, would read as a stray mark or a second door chevron
+            if len(keep) < 2 or (len(keep) == 2 and set(keep) not in ({135, 225}, {45, 315})):
+                continue
+            for pet in keep.values():
+                r.back_poly(pet, "petal", h=0.00025, sink=0.001, surf=surf)
+                r.back_path(pet, groove, "inset", h=0.0005, sink=0.0012, surf=surf, closed=True, step=3)
+                n += 1
+    return n
+
 
 def sr002():
     r = Remote("remote-sr002", 47, 1505, 227, [(47, 185), (1505, 185)], (75, 2.4), (90, 2.2), "graphite")
-    # thickness estimated from photos: thinnest at the IR end, deepest over the two AA cells in the end cap
-    r.body([(47, 0.17), (300, 0.185), (800, 0.215), (1000, 0.235), (1505, 0.235)], E=0.5, window=(140, "irwin"))
-    # back: a "bowling pin" grip pad with diamond quilting (pointed tip at 10 %, upper lobe at 25 %,
-    # waist at 40 %, lower lobe at 55 %) running into the battery door seam at 64 %; door 64-97 %
-    SEAM = 980
-    # a round dome tip, then one smooth Catmull-Rom curve through the lobes and the waist
-    TIP, DOME = 188, 95
-    ctrl = [(TIP + DOME - 40, 70), (TIP + DOME, 86), (411, 111), (630, 83), (849, 130), (SEAM - 8, 126), (SEAM + 60, 126)]
-    def pad_hw(Y):
-        if Y <= TIP + DOME:
-            t = (TIP + DOME - Y) / DOME
-            return 86 * math.sqrt(max(0.0, 1 - t * t))
-        for i in range(1, len(ctrl) - 2):
-            (y0, w0), (y1, w1), (y2, w2), (y3, w3) = ctrl[i - 1:i + 3]
-            if Y <= y2:
-                t = (Y - y1) / (y2 - y1)
-                return 0.5 * (2 * w1 + (-w0 + w2) * t + (2 * w0 - 5 * w1 + 4 * w2 - w3) * t * t + (-w0 + 3 * w1 - 3 * w2 + w3) * t ** 3)
-        return ctrl[-2][1]
-    ys = [TIP + (SEAM - 8 - TIP) * (1 - math.cos(math.pi * k / 120)) / 2 for k in range(121)]
-    pad = [(227 + pad_hw(Y), Y) for Y in ys] + [(227 - pad_hw(Y), Y) for Y in reversed(ys[1:])]
-    r.back_poly(pad, "grip", h=0.0016)
+    # Back, measured off the owner's flat-on back photo (user_photo_6) and side photo (user_photo_7),
+    # as shares of the length (Y = 47 + share x 1458) and of the body width (370 px). One moulded grip
+    # spine in three parts split by narrow creases:
+    #  - the top lobe, a broad domed paddle: tip at 9 %, 53 % wide at 16 %, 66 % at 20 %, 74 % at its
+    #    widest near 27 %; its rounded bottom rolls down into the crease at 31 %
+    #  - a round-section rib across 32.5-34.5 %, about half the width (the waist pinches in), tucked against
+    #  - the lower lobe: bottle shoulders 71 % wide at 38-41 % with large corner radii, narrowing to
+    #    half the width by 50 %, holding it to 86 %, then a full round end at 92 %
+    # The three overlap into one spine; the two creases are cut across it (r.creases) rather than left
+    # as bare shell, so the profile only notches there, as the side photo's does.
+    # (half widths are to the outline; the rolled shoulder puts the visible edge about 8 px inside)
+    top_lobe = lobe_poly([(178, 62), (215, 80), (250, 96), (280, 110), (310, 121), (339, 130), (375, 139),
+                          (412, 144), (440, 145), (465, 142), (490, 136), (528, 124)], 70, 30)
+    bar = round_poly([(227 - 92, 514), (227 + 92, 514), (227 + 92, 556), (227 - 92, 556)], 18, 6)
+    # the rib's height runs on under both neighbours (hidden there by the taller lobes) and climbs toward
+    # the lower lobe, so in profile the rib and the lower lobe's lip are one round bump rising from the
+    # valley at 31 % to the crest at 35 %; shoulders meeting edge to edge would sag into notches instead
+    bar_field = round_poly([(227 - 92, 502), (227 + 92, 502), (227 + 92, 580), (227 - 92, 580)], 18, 6)
+    low_lobe = lobe_poly([(541, 126), (585, 137), (615, 139), (645, 136), (680, 126), (720, 112), (760, 104),
+                          (800, 101), (951, 100), (1150, 100), (1260, 99), (1300, 98), (1390, 98)], 36, 98)
+    ease = lambda t: 0.0 if t <= 0 else 1.0 if t >= 1 else t * t * (3 - 2 * t)
+    SEAM = 887
+    # heights: the top lobe swells from its tip and rolls down at its bottom; the rib is a round
+    # knuckle; the lower lobe starts at full height, is split at the battery door's seam, and melts
+    # down toward its end so the profile tapers like the photo's instead of stepping
+    split = lambda Y: 1 - 0.6 * max(0.0, 1 - ((Y - SEAM) / 11) ** 2) ** 2
+    r.fields = [PadField(top_lobe, lambda Y: 0.004 + 0.029 * ease((Y - 178) / 80) - 0.012 * ease((Y - 440) / 72), 16),
+                PadField(bar_field, lambda Y: 0.018 + 0.015 * ease((Y - 520) / 44), 16),
+                PadField(low_lobe, lambda Y: (0.033 - 0.027 * ease((Y - 1220) / 170)) * split(Y), 16)]
+    # the creases either side of the rib cut deep toward the flanks, where they read from behind, and
+    # barely (above) or not at all (below) on the centre line, which draws the profile
+    r.creases = [(519, 5, 0.65, 0.1), (552, 4, 0.55, 0.0)]
+    r.end_remap = 260
+    r.M, r.cs_step = 640, 0.014
+    r.keymat = "srkey"
+    r.depth_spline = True
+    # shell thickness down the centre line, fitted so body + pad follows the owner's side profile
+    # (as a share of the thickest point, 0.321): a canoe-like top end (0.22 at 0 %, 0.47 at 2 %), the
+    # upper hump at 0.97 near 15 %, a 0.86 valley above the rib, the rib and the lower lobe's rolled
+    # top as one 0.93 knuckle at 34-35 %, a 0.83 valley at 42 %, the plateau from 50 % to 86 %, then a
+    # stern that tapers 0.79 at 94 % and 0.60 at 98 %
+    r.body([(47, 0.07), (76, 0.15), (120, 0.21), (151, 0.235), (196, 0.245), (241, 0.262), (280, 0.276),
+            (315, 0.276), (360, 0.267), (404, 0.257), (449, 0.25), (490, 0.249), (535, 0.262), (580, 0.262),
+            (615, 0.25), (659, 0.236), (705, 0.243), (750, 0.256), (776, 0.265), (830, 0.274), (874, 0.28), (1007, 0.286),
+            (1057, 0.29), (1107, 0.288), (1240, 0.282), (1307, 0.27), (1357, 0.26), (1418, 0.252),
+            (1450, 0.232), (1476, 0.193), (1505, 0.12)], E=0.5, window=(140, "irwin"))
+    for pad in (top_lobe, bar, low_lobe):
+        r.back_skin(offset_poly(pad, 2), "grip", h=0.0012, sink=0.0015,
+                    fine=[(SEAM, 15), (519, 8), (552, 7)])
     lens = [(227 + 0.8 * r.width(Y), Y) for Y in range(78, 134, 4)] + [(227 - 0.8 * r.width(Y), Y) for Y in range(130, 74, -4)]
     r.back_poly(lens, "irwin", h=0.0008)
-    lift = lambda X, Y: r.backY(X, Y) + 0.0016
-    lattice(r, pad, 38, 2.5, "inset", lift)
-    r.back_path([(227 - 186, SEAM), (227 + 186, SEAM)], 4)
-    r.back_text("Spectrum", 240, 1385, 28, "raised")
-    r.back_poly(rot_pts(tri(16, 13, 1), 270, 240 - 28 * 3.3, 1390), "raised")
-    r.back_poly([(x + 227, y + 1460) for x, y in ellipse(16, 16, 20)], "inset")
+    # discrete four-petal flowers on the two lobes (none on the rib); the door's chevron interrupts
+    # them just below the seam, and the seam itself splits the pad
+    # (the grip skin stands 1.2 thou proud, enough to clear the body's facets on the shoulders)
+    lift = lambda X, Y: r.backY(X, Y) + 0.0012
+    vbox = lambda p: 200 <= p[0] <= 254 and 898 <= p[1] <= 950
+    seam = lambda p: abs(p[1] - SEAM) < 4.5
+    r.flower_count = sum(flowers(r, pad, 67, 39, 15, lift, 19, origin=(227, SEAM - 33.5),
+                                 skip=lambda p: vbox(p) or seam(p)) for pad in (top_lobe, low_lobe))
+    r.back_path([(209, 913), (227, 934), (245, 913)], 6, "inset", h=0.0008, sink=0.0012, surf=lift, step=2)
+    r.back_path([(227 - 186, SEAM), (227 + 186, SEAM)], 5)
     for t, x in (("TV", 106), ("INPUT", 226), ("ALL", 346)): r.text(t, x, 113, 9, "legend")
-    for t, x in (("VOL", 106), ("SEARCH", 226), ("CH", 346)): r.text(t, x, 215, 9, "legend")
+    for t, x in (("VOL", 106), ("SEARCH", 226), ("CH | PG", 346)): r.text(t, x, 215, 9, "legend")
     r.key("circle", 106, 160, 72, icon="power", isz=46)
     r.key("circle", 226, 152, 48, icon="input", isz=30)
     r.key("circle", 346, 160, 72, icon="power", isz=46)
     # VOL and CH: one continuous rocker bar each, with two shallow grooves across it
-    for x, icons in ((106, ("plus", "mute", "minus")), (346, ("cup", "last", "cdown"))):
+    # the middle of each rocker is printed MUTE / LAST, not an icon
+    for x, icons in ((106, ("plus", "MUTE", "minus")), (346, ("cup", "LAST", "cdown"))):
         top = r.key("rrect", x, 361, 68, 264)
         for y in (316, 406):
             r.stroke([(x - 30, y), (x + 30, y)], 3, top + 0.0006, "inset", h=0.0008)
         for y, ic in zip((272, 361, 450), icons):
-            r.icon(ic, x, y, 36 if ic != "last" else 40, top, "legend")
+            if ic.isupper():
+                r.text(ic, x, y, 13, "legend", 0, top)
+            else:
+                r.icon(ic, x, y, 36, top, "legend")
     r.key("circle", 226, 262, 72, icon="search", isz=42)
     r.key("circle", 226, 362, 72, label="DVR", cap=14)
     r.key("circle", 226, 460, 72, icon="playpause", isz=40)
@@ -857,7 +1094,7 @@ def sr002():
     r.key("rect", 110, 903, 80, 50, icon="opts", isz=44)
     r.text("OPTIONS", 110, 944, 8, "legend")
     r.key("circle", 226, 903, 94, mat="inset", H=0.012)
-    r.key("circle", 226, 903, 84, mat="sky", icon="menu3", isz=50)
+    r.key("circle", 226, 903, 84, mat="sky", icon="lines3", isz=50)
     r.text("MENU", 226, 964, 8, "legend")
     r.key("rect", 343, 903, 80, 50, label="REC", lmat="red", cap=12)
     subs = {"2": "ABC", "3": "DEF", "4": "GHI", "5": "JKL", "6": "MNO", "7": "PQRS", "8": "TUV", "9": "WXYZ"}
@@ -866,7 +1103,9 @@ def sr002():
         r.key("circle", x, y, 72, label=n, cap=24)
         if n in subs: r.text(subs[n], x, y + 48, 8, "legend")
     r.key("circle", 226, 1300, 72, label="0", cap=24)
-    r.spectrum(218, 1410, 34)
+    r.stroke([(217, 1343), (217, 1350), (235, 1350), (235, 1343)], 2.4, r.front, "legend")   # the space bracket under 0
+    # the wordmark is molded gloss-on-matte, not printed white
+    r.spectrum(218, 1410, 34, mat="raised", arrow="raised")
     return r
 
 
