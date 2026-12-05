@@ -1095,14 +1095,14 @@ def sr002():
     # knuckle; the lower lobe starts at full height, is split at the battery door's seam, and melts
     # down toward its end so the profile tapers like the photo's instead of stepping
     split = lambda Y: 1 - 0.6 * max(0.0, 1 - ((Y - SEAM) / 11) ** 2) ** 2
-    r.fields = [PadField(top_lobe, lambda Y: 0.004 + 0.029 * ease((Y - 178) / 80) - 0.012 * ease((Y - 440) / 72), 16),
-                PadField(bar_field, lambda Y: 0.015 + 0.014 * max(0.0, 1 - ((Y - 540) / 24) ** 2), 30),
-                PadField(low_lobe, lambda Y: 0.033 * (1 - ease((Y - 1315) / 85)) * split(Y), 16)]
+    r.fields = [PadField(top_lobe, lambda Y: 0.004 + 0.022 * ease((Y - 178) / 110) - 0.004 * ease((Y - 440) / 90), 16),
+                PadField(bar_field, lambda Y: 0.020 + 0.004 * max(0.0, 1 - ((Y - 540) / 24) ** 2), 30),
+                PadField(low_lobe, lambda Y: 0.022 * (1 - ease((Y - 1300) / 140)) * split(Y), 16)]
     r.field_k = 0.0035
     # the creases either side of the rib cut deep toward the flanks, where they read from behind, and
     # barely on the centre line above; the one under the rib is a narrow undercut right across, a hairline
     # kink in profile like the photo's at 34.5 %
-    r.creases = [(519, 8, 0.5, 0.1), (552, 3, 0.6, 0.15)]
+    r.creases = [(519, 8, 0.5, 0.04), (552, 3, 0.6, 0.05)]
     r.end_remap = 260
     r.M, r.cs_step = 640, 0.014
     r.keymat = "srkey"
@@ -1112,11 +1112,10 @@ def sr002():
     # upper hump at 0.97 near 15 %, a 0.86 valley above the rib, the rib and the lower lobe's rolled
     # top as one 0.93 knuckle at 34-35 %, a 0.83 valley at 42 %, the plateau from 50 % to 86 %, then a
     # stern that tapers 0.79 at 94 % and 0.60 at 98 %
-    r.body([(47, 0.07), (76, 0.15), (120, 0.21), (151, 0.243), (196, 0.255), (241, 0.262), (280, 0.276),
-            (315, 0.276), (360, 0.267), (404, 0.257), (449, 0.25), (490, 0.249), (535, 0.262), (580, 0.262),
-            (615, 0.25), (659, 0.236), (705, 0.243), (750, 0.256), (776, 0.265), (830, 0.274), (874, 0.28), (1007, 0.286),
-            (1057, 0.29), (1107, 0.288), (1240, 0.282), (1307, 0.277), (1357, 0.268), (1388, 0.27), (1418, 0.255),
-            (1450, 0.232), (1476, 0.193), (1505, 0.12)], E=0.5, window=(140, "irwin"))
+    # (smoothed: the photo-traced ripples read as lumps on the page, so the profile is one rise, a long
+    # gently climbing plateau and a tapered stern)
+    r.body([(47, 0.07), (90, 0.17), (170, 0.235), (300, 0.255), (600, 0.262), (1000, 0.27),
+            (1300, 0.266), (1420, 0.245), (1476, 0.195), (1505, 0.12)], E=0.5, window=(140, "irwin"))
     for pad in (top_lobe, bar, low_lobe):
         r.back_skin(offset_poly(pad, 2), "grip", h=0.0012, sink=0.0015,
                     fine=[(SEAM, 15), (519, 8), (552, 7)])
@@ -1185,9 +1184,9 @@ def silver():
                (95, 2.4), (120, 2.2), "silver")
     # depth from the C4000 listing (8 x 2.2 x 1.4 in) at the deepest point, which is the raised
     # battery spine running from a quarter of the way down to the bottom end (back photos)
-    r.body([(45, 0.24), (300, 0.25), (700, 0.29), (1000, 0.31), (1300, 0.30), (1510, 0.27)],
+    r.body([(45, 0.22), (300, 0.235), (700, 0.255), (1000, 0.265), (1300, 0.26), (1510, 0.235)],
            E=0.55, back="charcoal", split=0.42, window=(115, "irwin"),
-           bumps=[(105, 250, 400, 0.1, 130), (88, 300, 1470, 0.075, 70)])   # domed oval boss flowing into the spine
+           bumps=[(100, 250, 400, 0.045, 160), (88, 300, 1470, 0.04, 120)])   # domed oval boss flowing into the spine
     r.plate(16, "silverface", 0.006)
     # battery door 45 % of the width over 49-91 % of the length; the lower third tapers to a rounded
     # shield point, with the latch at 87 % in a round recess
@@ -1269,7 +1268,7 @@ def clikr5():
     # back: a narrow perforated spine (55 % of the width) down the upper half, then a wider, taller
     # stadium-shaped battery bulge (70 %) from 48 to 97 %, so the side profile steps out
     # flat key face: a thin stepped ledge just inside the edge, then a narrow chamfer down to straight sides (photos)
-    r.body([(40, 0.13), (1505, 0.14)], E=0.75, bumps=[(92, 130, 1000, 0.085, 50), (118, 780, 1440, 0.13, 90)],
+    r.body([(40, 0.13), (1505, 0.14)], E=0.75, bumps=[(96, 130, 1440, 0.075, 90), (110, 900, 1440, 0.095, 500)],
            bevel=([(0.03, 0.0), (0.03, 0.0025), (0.019, 0.0025), (0.0, 0.021)], 0.004))
     top = None
     for row in range(18):
@@ -1361,7 +1360,7 @@ def urc2060():
     # deepest about 1.3 in, the belly swelling toward the middle; a soft oval boss at 14-24 %
     # flows into the battery spine
     r.body([(40, 0.15), (500, 0.2), (900, 0.235), (1200, 0.22), (1510, 0.16)], E=0.7,
-           bumps=[(112, 255, 385, 0.105, 140), (100, 320, 1450, 0.095, 60)])
+           bumps=[(108, 255, 385, 0.055, 180), (100, 320, 1450, 0.05, 110)])
     # battery door 46-92 %, flared wider at the top, latch at the bottom
     # its top flares out to about 80 % of the body width where it climbs into the boss
     arc = [(162 * math.cos(math.radians(a)), -345 - 42 * math.sin(math.radians(a))) for a in range(0, 181, 15)]
@@ -1419,7 +1418,7 @@ def ur3():
                (85, 2.4), (160, 2.2), "graphite")
     # 1-1/8 in deep over 8-3/8 in (Newegg), deepest at the top where the batteries sit under the door
     # below the door the back splits into two soft lobes with a groove down the middle
-    r.body([(40, 0.27), (200, 0.2955), (450, 0.27), (900, 0.205), (1515, 0.165)], E=0.55,
+    r.body([(40, 0.25), (250, 0.27), (600, 0.25), (1000, 0.215), (1515, 0.17)], E=0.55,
            bumps=[(58, 470, 1380, 0.022, 80, -66), (58, 470, 1380, 0.022, 80, 66)])
     # the battery door wraps the top end: its seam crosses the back in a convex curve at 25 %,
     # with the latch in a semicircular notch at the centre
@@ -1498,8 +1497,8 @@ def rc122():
     r = Remote("remote-rc122", 40, 1510, 226, [(40, 196), (530, 196), (600, 176), (1150, 172), (1350, 150), (1510, 128)],
                (85, 2.4), (70, 2), "rcbody")
     # the back swells over the batteries and pinches to a waist at 75-80 % before the bottom cap
-    r.body([(40, 0.17), (400, 0.22), (800, 0.245), (1060, 0.22), (1180, 0.165), (1380, 0.185), (1510, 0.16)], E=0.7,
-           window=(140, "irwin"), bumps=[(86, 640, 980, 0.045, 140, 0, 0.15)])
+    r.body([(40, 0.17), (400, 0.215), (800, 0.235), (1100, 0.22), (1380, 0.19), (1510, 0.16)], E=0.7,
+           window=(140, "irwin"), bumps=[(86, 600, 1020, 0.018, 260, 0, 0.1)])
     # flat back panel whose top edge dips in a concave curve just below the IR cap
     edge = [(226 + (t - 0.5) * 2 * (r.width(160) - 6), 150 + 22 * math.cos((t - 0.5) * math.pi)) for t in (k / 16 for k in range(17))]
     r.back_path(edge, 3)
