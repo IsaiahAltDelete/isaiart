@@ -49,7 +49,8 @@ MATS = {
     "rim": ("Graphite • molded rims", (0.020, 0.020, 0.022), 0.36, 0.0),
     "vent": ("Socket & vent darkness", (0.0, 0.0, 0.0), 0.65, 0.0),
     "inset": ("Piano black • inset surrounds", (0.004, 0.004, 0.005), 0.12, 0.0),
-    "badge": ("Spectrum • badge LED", (0.03, 0.16, 0.85), 0.2, 0.0),
+    "badge": ("Spectrum • badge LED", (0.03, 0.16, 0.85), 0.2, 0.0),     # the light guide: lens walls, lit hard
+    "lens": ("Spectrum • frosted lens", (0.015, 0.07, 0.60), 0.45, 0.0), # its frosted face, glowing softer
     "lettering": ("Spectrum • badge lettering", (0.85, 0.92, 1.0), 0.4, 0.0),
     "lan": ("LAN • cyan jack", (0.010, 0.33, 0.55), 0.35, 0.0),
     "wan": ("Internet • yellow jack", (0.80, 0.47, 0.01), 0.35, 0.0),
@@ -303,7 +304,7 @@ def scoop_outline(n=96):
 
 
 SCOOP = scoop_outline()
-PY = 0.0080                                 # port column centre
+PY = 0.0065                                 # port column centre: clear of the lip's roll-up (LIP_Y)
 PANEL_X = -(surf_x(PY, 0.09) - 0.0090)      # the port panel, about 9 mm under the skin
 LIP_Y = 0.0135                              # between the panel and the straight edge the floor rolls up to the lip
 PANEL_Y = -0.0050                           # beyond the port numbers the wall starts turning in
@@ -312,30 +313,78 @@ TAN0, TAN1 = math.tan(math.radians(20)), math.tan(math.radians(60))
 LEAN = math.tan(math.radians(7))            # the turning wall also leans back toward its top
 
 
+MIN_D = 0.0060                              # the turning wall never rises closer than this under the skin, so
+                                            # the mouth is a real edge all round and its lip can roll evenly
+CUP_R = 0.0085                              # the floor rolls up into the bottom of the D on this radius
+CUP_LIP = 0.0066                            # ...to this far under the skin at the bottom edge: a real wall under the
+CUP_E0 = 0.0025                             # lip's round, met at a firm angle (the arc starts 2.5 mm in, not vertical)
+
+
+def bottom_z(y):
+    """the lowest point of the opening's outline above width position y."""
+    best = None
+    for i in range(len(SCOOP)):
+        (y1, z1), (y2, z2) = SCOOP[i - 1], SCOOP[i]
+        if (y1 - y) * (y2 - y) <= 0 and y1 != y2:
+            zz = z1 + (y - y1) / (y2 - y1) * (z2 - z1)
+            best = zz if best is None else min(best, zz)
+    return Z0 if best is None else best
+
+
+def smin(a, b, k):
+    return (a + b - math.sqrt((a - b) ** 2 + k * k)) / 2
+
+
 def turn_drop(sv):
-    sv = clamp(sv, 0.0, TURN_L)
-    return TAN0 * sv + (TAN1 - TAN0) * sv * sv / (2 * TURN_L)
+    """how far the wall has come up from the panel, sv beyond the port numbers: 20 degrees easing to 60,
+    then carrying on at 60 (no flat step where the turn ends)."""
+    sv = max(sv, 0.0)
+    if sv <= TURN_L:
+        return TAN0 * sv + (TAN1 - TAN0) * sv * sv / (2 * TURN_L)
+    return TAN0 * TURN_L + (TAN1 - TAN0) * TURN_L / 2 + TAN1 * (sv - TURN_L)
+
+
+def smoothstep(t):
+    t = clamp(t)
+    return t * t * (3 - 2 * t)
+
+
+def smax(a, b, k):
+    return (a + b + math.sqrt((a - b) ** 2 + k * k)) / 2
 
 
 def wall_x(y, z=None):
     """x of the scoop's inner surface (negative: the back) at width position y and height z."""
+    z = 0.09 if z is None else z
+    skin = surf_x(y, z)
     if y > LIP_Y:                                          # roll up to 3 mm under the skin at the straight edge
         t = clamp((y - LIP_Y) / (REAR_Y - LIP_Y))
-        depth = abs(PANEL_X) + (surf_x(REAR_Y, 0.1) - 0.003 - abs(PANEL_X)) * math.sin(t * math.pi / 2)
-        return -depth
-    sv = PANEL_Y - y
-    lean = LEAN * ((z if z is not None else 0.09) - 0.09) * clamp(sv / (TURN_L / 2))
-    return -(abs(PANEL_X) - turn_drop(sv) - clamp(lean, -0.004, 0.006))
+        d = abs(PANEL_X) + (surf_x(REAR_Y, 0.1) - 0.0048 - abs(PANEL_X)) * math.sin(t * math.pi / 2)
+    else:
+        sv = PANEL_Y - y
+        lean = LEAN * (z - 0.09) * smoothstep(sv / (TURN_L / 2))
+        d = abs(PANEL_X) - turn_drop(sv) - lean
+        mind = MIN_D + 0.0035 * smoothstep((z - 0.045) / 0.06)   # deeper up the curved side, so the rim reads at 3/4
+        d = skin - smax(skin - d, mind, 0.0008)           # tight blend: the port panel itself stays put
+    # the bottom of the D is a cup, not a shelf: within CUP_R of the outline's bottom the floor rolls up
+    e = z - bottom_z(y)
+    if e < CUP_R:
+        arc = lambda u: math.sqrt(max(CUP_R * CUP_R - (CUP_R - min(u, CUP_R)) ** 2, 0.0))
+        under = CUP_LIP + (arc(max(e, 0.0) + CUP_E0) - arc(CUP_E0)) * 1.15
+        d = skin - smin(skin - d, under, 0.0012)
+    return -d
 
 
 def scoop_cutter():
     """the opening's prism, intersected with everything behind the floor surface wall_x(y, z)."""
     ys = [p[0] for p in SCOOP]; zs_ = [p[1] for p in SCOOP]
     y0, y1, z0, z1 = min(ys) - 0.002, max(ys) + 0.002, min(zs_) - 0.002, max(zs_) + 0.002
-    ny, nz = 100, 44
+    ny, nz = 160, 110
+    # rows bunch up toward the bottom, where the cup turns on an 8.5 mm radius (about 0.4 mm rows there)
+    zrow = [z0 + (z1 - z0) * (0.25 * (j / nz) + 0.75 * (j / nz) ** 1.8) for j in range(nz + 1)]
     bm = bmesh.new()
-    grid = [[bm.verts.new((wall_x(y0 + (y1 - y0) * i / ny, z0 + (z1 - z0) * j / nz), y0 + (y1 - y0) * i / ny,
-                           z0 + (z1 - z0) * j / nz)) for j in range(nz + 1)] for i in range(ny + 1)]
+    grid = [[bm.verts.new((wall_x(y0 + (y1 - y0) * i / ny, zrow[j]), y0 + (y1 - y0) * i / ny, zrow[j]))
+             for j in range(nz + 1)] for i in range(ny + 1)]
     outer = [[bm.verts.new((-0.09, v.co.y, v.co.z)) for v in col] for col in grid]
     for g in (grid, outer):
         for i in range(ny):
@@ -345,12 +394,47 @@ def scoop_cutter():
     for (i, j), (k, l) in zip(rim, rim[1:] + rim[:1]):
         bm.faces.new([grid[i][j], grid[k][l], outer[k][l], outer[i][j]])
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    return side_prism(SCOOP, -0.004, -0.09), bm
+    return mouth_prism(), bm
+
+
+MOUTH_R = 0.0026                            # the lip rolls over on this radius (the photos: about 2.5 mm)
+
+
+def grow(pts, d):
+    """offset a closed (y, z) outline outward by d along each point's bisector."""
+    area = sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(pts, pts[1:] + pts[:1]))
+    sgn = 1.0 if area > 0 else -1.0                      # counter-clockwise: the left normal points in
+    out = []
+    N = len(pts)
+    for i in range(N):
+        a, p, b = Vector(pts[i - 1]), Vector(pts[i]), Vector(pts[(i + 1) % N])
+        n1 = Vector((-(p - a).y, (p - a).x)).normalized(); n2 = Vector((-(b - p).y, (b - p).x)).normalized()
+        m = (n1 + n2).normalized()
+        s = max(m.dot(n1), 0.4)
+        q = p - m * sgn * (d / s)
+        out.append((q.x, q.y))
+    return out
+
+
+def mouth_prism(n=9):
+    """the opening's cutter with the lip's round built in, like a router bit: straight walls up to MOUTH_R under
+    the skin, then a quarter round flaring out by MOUTH_R as it reaches the skin, then straight on out. Cutting the
+    round instead of bevelling the boolean's seam afterwards keeps the lip clean where the walls meet the skin at a
+    shallow angle (the bottom of the cup)."""
+    rings = [[(-0.004, y, z) for y, z in SCOOP]]
+    for k in range(n + 1):
+        th = (math.pi / 2) * k / n
+        o, dep = MOUTH_R * (1 - math.cos(th)), MOUTH_R * (1 - math.sin(th))
+        rings.append([(-(surf_x(y, z) - dep), y, z) for y, z in grow(SCOOP, o)])
+    far = grow(SCOOP, MOUTH_R + 0.0006)
+    rings.append([(-(surf_x(y, z) + 0.0008), y, z) for y, z in far])
+    rings.append([(-0.09, y, z) for y, z in far])
+    return loft(rings, True, True, smooth=True)
 
 
 SCOOP_PRISM, SCOOP_FLOOR = scoop_cutter()
 
-JW, JH, NOTCH = 0.0118, 0.0100, 0.0044      # RJ45 opening (along Y, along Z), latch slot width
+JW, JH, NOTCH = 0.0112, 0.0096, 0.0042      # RJ45 opening (along Y, along Z), latch slot width
 JACKS = [(0.1155, "lan", "3"), (0.0985, "lan", "2"), (0.0815, "lan", "1"), (0.0590, "wan", None)]
 PWR_Z, BTN_Z, PIN_Z, LOCK_Z = 0.0370, 0.1335, 0.1480, 0.1565
 
@@ -379,7 +463,7 @@ def flat(pts, x, mat, t=0.00012):
     add(mat, side_prism(pts, x - t, x))
 
 
-PROUD = 0.0012
+PROUD = 0.0008
 for zc, mat, _ in JACKS:
     hole = [(PY + y, zc + z) for y, z in opening()]
     cutters.append((side_prism(hole, PANEL_X + 0.007, -0.09), mat))
@@ -425,7 +509,7 @@ for a0 in (math.radians(20), math.radians(200)):
 
 pin = [(PY + y, PIN_Z + z) for y, z in circle(0.0007, 12)]
 cutters.append((side_prism(pin, PANEL_X + 0.003, -0.09), "vent"))
-panel_face([(PY + y, PIN_Z + z) for y, z in circle(0.0016, 16)], pin, PANEL_X - 0.0003, "rim")
+panel_face([(PY + y, PIN_Z + z) for y, z in circle(0.0016, 16)], pin, PANEL_X - 0.00005, "rim")
 flat([(PY + y, LOCK_Z - 0.0006 + z) for y, z in rr(0.0026, 0.0019, 0.0002, 2)], PANEL_X, "legend")
 arc_strip(PY, LOCK_Z + 0.0003, 0.0006, 0.00095, 0.0, math.pi, PANEL_X, "legend")
 
@@ -512,36 +596,99 @@ for b in (SCOOP_PRISM, SCOOP_FLOOR):
 surf_x = _surf_front
 
 # ── front: the lit Spectrum tab on the parting line, set toward the low end ──
+# A frosted lens (Spectrum's drawing and product render): a trapezoid standing on the parting line, its top
+# corners well rounded, its face following the shell and rolled over at the edge, seated in a shallow
+# pocket so a thin dark gap rings it. "Spectrum" and the arrow are printed on the lens face.
 BY = -0.020
 BWB, BWT, BHT = 0.037, 0.031, 0.0078        # bottom width, top width, height
-tab = []
-for k in range(9):                                       # bottom edge, left to right
-    tab.append((BY - BWB / 2 + BWB * k / 8, ZS + 0.0002))
-for k in range(1, 7):                                    # sloped right end, rounded at the top
-    t = k / 6
-    tab.append((BY + BWB / 2 - (BWB - BWT) / 2 * t, ZS + 0.0002 + BHT * t))
-for k in range(1, 9):                                    # top edge, right to left
-    tab.append((BY + BWT / 2 - BWT * k / 8, ZS + 0.0002 + BHT))
-for k in range(1, 6):                                    # sloped left end
-    t = k / 6
-    tab.append((BY - BWT / 2 - (BWB - BWT) / 2 * t, ZS + 0.0002 + BHT * (1 - t)))
-add("badge", loft([[(surf_x(y, z) - 0.002, y, z) for y, z in tab], [(surf_x(y, z) + 0.0012, y, z) for y, z in tab]],
-                  True, True, smooth=False))
-bm = place(text_mesh("Spectrum", 0.0050, "CENTER"), (0, BY - 0.0012, ZS + 0.0022), (0, 1, 0), (0, 0, 1), (1, 0, 0))
+B0 = ZS + 0.0001                            # the lens stands on the band's ledge at the parting line
+
+
+def lens_x(y, z):
+    """the upper shell's skin, even below the parting line: the lens and its pocket follow one surface"""
+    return surf_x(y, max(z, ZS + 0.0005))
+
+
+def fillet_poly(corners, radii, n=8):
+    """a convex polygon (y, z), counter-clockwise, with each corner rounded by its own radius."""
+    out = []
+    N = len(corners)
+    for i in range(N):
+        p, a, b = Vector(corners[i]), Vector(corners[i - 1]), Vector(corners[(i + 1) % N])
+        r = radii[i]
+        u, w = (a - p).normalized(), (b - p).normalized()
+        half_ = math.acos(max(-1.0, min(1.0, u.dot(w)))) / 2
+        if r <= 0:
+            out.append((p.x, p.y)); continue
+        d = r / math.tan(half_)
+        p0, p1 = p + u * d, p + w * d
+        c = p + (u + w).normalized() * (r / math.sin(half_))
+        a0 = math.atan2(p0.y - c.y, p0.x - c.x); a1 = math.atan2(p1.y - c.y, p1.x - c.x)
+        da = (a1 - a0 + math.pi) % (2 * math.pi) - math.pi
+        for k in range(n + 1):
+            t = a0 + da * k / n
+            out.append((c.x + r * math.cos(t), c.y + r * math.sin(t)))
+    return out
+
+
+def offset_poly(pts, d):
+    """move every point of a closed counter-clockwise outline d inward along its bisector."""
+    out = []
+    N = len(pts)
+    for i in range(N):
+        a, p, b = Vector(pts[i - 1]), Vector(pts[i]), Vector(pts[(i + 1) % N])
+        n1 = Vector((-(p - a).y, (p - a).x)).normalized(); n2 = Vector((-(b - p).y, (b - p).x)).normalized()
+        m = (n1 + n2).normalized()
+        s = max(m.dot(n1), 0.35)
+        q = p + m * (d / s)
+        out.append((q.x, q.y))
+    return out
+
+
+TAB = fillet_poly([(BY - BWB / 2, B0), (BY + BWB / 2, B0), (BY + BWT / 2, B0 + BHT), (BY - BWT / 2, B0 + BHT)],
+                  [0.0009, 0.0009, 0.0019, 0.0019], 10)
+PROUD_T, ROLL = 0.0011, 0.0008               # the lens stands 1.1 mm proud, its edge rolled over 0.8 mm
+rings = [[(lens_x(y, z) - 0.0025, y, z) for y, z in offset_poly(TAB, 0.0004)]]     # the walls taper in going back
+for k in range(7):
+    th = (math.pi / 2) * k / 6
+    o = offset_poly(TAB, ROLL * (1 - math.cos(th)))
+    rings.append([(lens_x(y, z) + PROUD_T - ROLL + ROLL * math.sin(th), y, z) for y, z in o])
+guide = loft(rings, True, False, smooth=True)         # walls and rolled edge: the light guide, lit hardest at the rim
+add("badge", guide)
+cap = bmesh.new(); cap.faces.new([cap.verts.new(p) for p in rings[-1]])
+bmesh.ops.recalc_face_normals(cap, faces=cap.faces)
+for f in cap.faces:
+    f.smooth = False
+    if f.normal.x < 0: f.normal_flip()
+add("lens", cap)                                       # the face inside the rim: frosted, glowing softer
+# the lens face is printed with the word, so the bit of guide wall that shows in the gap is all that reads as LED
+# the pocket it sits in: 0.35 mm of dark gap all round, 1.5 mm deep
+pocket = [(y, max(z, ZS + 0.0002)) for y, z in offset_poly(TAB, -0.00035)]   # kept out of the band below the groove
+cutters.append((loft([[(lens_x(y, z) - 0.0015, y, z) for y, z in pocket], [(0.09, y, z) for y, z in pocket]],
+                     True, True, smooth=False), "inset"))
+FACE = PROUD_T + 0.00006                    # printed just over the lens face
+VIS_C = (ZS + B0 + BHT) / 2                 # middle of the part that shows above the groove
+# the word and its arrow are centred on the lens together, the arrow a letter-space after the "m"
+AW, AGAP = 0.0015, 0.0007
+word = text_mesh("Spectrum", 0.0047, "LEFT")
+wx0, wx1 = min(v.co.x for v in word.verts), max(v.co.x for v in word.verts)
+gx = BY - (wx1 - wx0 + AGAP + AW) / 2 - wx0                # where the text's origin goes
+bm = place(word, (0, gx, VIS_C - 0.0017), (0, 1, 0), (0, 0, 1), (1, 0, 0))
 for v in bm.verts:
-    v.co.x = surf_x(v.co.y, v.co.z) + 0.00135
+    v.co.x = surf_x(v.co.y, v.co.z) + FACE
 add("lettering", bm)
-# the arrow after the word
-ax, az = BY + 0.0135, ZS + 0.0040
-flat_tri = [(ax, az + 0.0013), (ax, az - 0.0013), (ax + 0.0016, az)]
+# the arrow right after the word, as in the logo
+ax, az = gx + wx1 + AGAP, VIS_C - 0.00005
+flat_tri = [(ax, az + 0.00125), (ax, az - 0.00125), (ax + AW, az)]
 bm = bmesh.new()
-lo = [bm.verts.new((surf_x(y, z) + 0.0013, y, z)) for y, z in flat_tri]
-hi = [bm.verts.new((surf_x(y, z) + 0.00145, y, z)) for y, z in flat_tri]
+lo = [bm.verts.new((surf_x(y, z) + FACE - 0.0001, y, z)) for y, z in flat_tri]
+hi = [bm.verts.new((surf_x(y, z) + FACE, y, z)) for y, z in flat_tri]
 bm.faces.new(lo); bm.faces.new(hi[::-1])
 for i in range(3):
     j = (i + 1) % 3
     bm.faces.new([lo[i], lo[j], hi[j], hi[i]])
 bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+for f in bm.faces: f.smooth = False
 add("lettering", bm)
 
 
@@ -558,6 +705,10 @@ def material(key):
     p = m.node_tree.nodes.get("Principled BSDF")
     p.inputs["Base Color"].default_value = (*col, 1); p.inputs["Roughness"].default_value = rough
     p.inputs["Metallic"].default_value = metal
+    if key == "lettering":                 # lit from behind with the lens: reads brighter than the blue round it
+        p.inputs["Emission Color"].default_value = (0.62, 0.78, 1.0, 1); p.inputs["Emission Strength"].default_value = 3.0
+    if key == "lens":                      # frosted: a saturated glow of its own, softer than the guide's edges
+        p.inputs["Emission Color"].default_value = (0.02, 0.12, 1.0, 1); p.inputs["Emission Strength"].default_value = 1.6
     made.append(m)
     return m
 
@@ -576,9 +727,20 @@ for bm, mat in cutters:
     mod.solver = "EXACT"; mod.material_mode = "TRANSFER"
 dg = bpy.context.evaluated_depsgraph_get()
 me = bpy.data.meshes.new_from_object(body_ob.evaluated_get(dg), preserve_all_data_layers=True, depsgraph=dg)
-me.set_sharp_from_angle(angle=math.radians(32))
-whole = bmesh.new(); whole.from_mesh(me)
 names = [m.name for m in me.materials]
+whole = bmesh.new(); whole.from_mesh(me)
+# the lip's round was cut by the mouth_prism (see there): the faces it left within MOUTH_R of the skin are the
+# shell rolling over, so they take the shell's textured graphite, not the glossy inset black, and shade smooth
+bi, si = names.index(MAT["body"].name), names.index(MAT["inset"].name)
+for f in whole.faces:
+    if f.material_index != si:
+        continue
+    c = f.calc_center_median()
+    if c.y > 0.0 and c.x < 0.01 and surf_x(c.y, c.z) - abs(c.x) < MOUTH_R * 0.97:   # the scoop, not the badge pocket
+        f.material_index = bi; f.smooth = True
+whole.to_mesh(me)
+me.set_sharp_from_angle(angle=math.radians(32))
+whole.free(); whole = bmesh.new(); whole.from_mesh(me)
 bpy.data.meshes.remove(me)
 key_of = {MAT[k].name: k for k in MAT}
 for idx, nm in enumerate(names):
