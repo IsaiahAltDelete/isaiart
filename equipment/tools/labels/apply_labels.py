@@ -150,33 +150,23 @@ SPEC = {
             dict(name="wifi6-foot", center=(0, 0, 0), normal=DOWN, up=TOWARD_BACK, w=0.084, nx=60, ny=40),
         ],
     },
+    # both wall units are built by ../build_wall.py (no placeholder geometry); labels at their real sizes
     "wifi6e-wall": {
-        "remove": [
-            # the half-hidden white placeholder on the wall side, and its dark text
-            dict(lo=(-0.042, 0.026, 0.056), hi=(0.042, 0.032, 0.095), objs=["Illustrative setup code tile"]),
-            dict(lo=(-0.042, 0.026, 0.056), hi=(0.042, 0.032, 0.095), objs=["Ethernet"]),
-        ],
         "labels": [
-            # the stacked pair between the raised blank panel and the port bay: credentials on top,
+            # the stacked pair between the raised bracket panel and the port bay: credentials on top,
             # the serial label under it, left edges lined up (seen from the wall side, left is +X)
-            dict(name="wifi6e-wall-cred", center=(-0.018, 0.03, 0.1035), normal=BACK, up=UP, w=0.066, rough=0.6),
-            dict(name="wifi6e-wall-serial", center=(-0.0005, 0.03, 0.0725), normal=BACK, up=UP, w=0.031, rough=0.6),
+            dict(name="wifi6e-wall-cred", center=(0.005, 0.0295, 0.103), normal=BACK, up=UP, w=0.062, rough=0.6),
+            dict(name="wifi6e-wall-serial", center=(0.018, 0.0295, 0.0705), normal=BACK, up=UP, w=0.036, rough=0.6),
         ],
     },
     "wall-modem": {
-        "remove": [
-            # the white placeholder on the wall side: slabs, fake text, mesh QR modules
-            dict(lo=(-0.0392, 0.0279, 0.0715), hi=(0.0392, 0.0300, 0.1060)),
-            # the "D3.1 MDU Modem" text moulded on the top edge beside Reset
-            dict(lo=(-0.022, 0.0, 0.1808), hi=(0.045, 0.03, 0.186), objs=["Coax.001"]),
-        ],
         "labels": [
-            # wall side: the white label left of centre, below the model number, with the grey
-            # regulatory print round it (FCC block above, property notice, UL and WEEE below)
-            dict(name="wall-modem-label", center=(0.0155, 0.03, 0.088), normal=BACK, up=UP, w=0.0783, rough=0.6),
+            # wall side: the white label left of centre (seen from the wall side), with the grey regulatory
+            # print round it (FCC block and EA2251SCS above, property notice, UL and WEEE below)
+            dict(name="wall-modem-label", center=(0.047, 0.0285, 0.090), normal=BACK, up=UP, w=0.062, rough=0.6),
             dict(name="wall-modem-print", around="wall-modem-label", nx=72, ny=64),
-            # top edge: the barcode strip beside Reset, read with the wall side up
-            dict(name="wall-modem-side", center=(0.0013, 0.0135, 0.1805), normal=UP, up=TOWARD_BACK, w=0.042,
+            # top edge: the barcode strip between the chevron and Reset, read with the wall side up
+            dict(name="wall-modem-side", center=(-0.006, 0.0062, 0.1799), normal=UP, up=TOWARD_BACK, w=0.050,
                  nx=40, ny=12, lift=0.0002),
         ],
     },
