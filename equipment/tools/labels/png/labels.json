@@ -1,0 +1,230 @@
+{
+ "router-cred": {
+  "w": 56,
+  "h": 41,
+  "radius": 1.6,
+  "shape": "arch"
+ },
+ "wifi7-cred": {
+  "w": 56,
+  "h": 41,
+  "radius": 1.6,
+  "shape": "arch"
+ },
+ "wifi6e-cred": {
+  "w": 50,
+  "h": 40,
+  "radius": 1.6,
+  "shape": "arch"
+ },
+ "router-bottom": {
+  "w": 66,
+  "h": 36,
+  "radius": 1.3,
+  "shape": "rect"
+ },
+ "wifi7-bottom": {
+  "w": 56,
+  "h": 15,
+  "radius": 1.0,
+  "shape": "rect"
+ },
+ "wifi6e-bottom": {
+  "w": 56,
+  "h": 14.5,
+  "radius": 1.0,
+  "shape": "rect"
+ },
+ "extender-bottom": {
+  "w": 54,
+  "h": 15,
+  "radius": 1.0,
+  "shape": "rect"
+ },
+ "router-foot": {
+  "w": 100,
+  "h": 88,
+  "radius": 0,
+  "shape": "clear",
+  "hole": [
+   17.0,
+   24.0,
+   66.0,
+   36.0
+  ]
+ },
+ "wifi7-foot": {
+  "w": 100,
+  "h": 70,
+  "radius": 0,
+  "shape": "clear",
+  "hole": [
+   22.0,
+   25.0,
+   56.0,
+   15.0
+  ]
+ },
+ "wifi6e-foot": {
+  "w": 100,
+  "h": 70,
+  "radius": 0,
+  "shape": "clear",
+  "hole": [
+   22.0,
+   25.0,
+   56.0,
+   14.5
+  ]
+ },
+ "extender-foot": {
+  "w": 100,
+  "h": 70,
+  "radius": 0,
+  "shape": "clear",
+  "hole": [
+   23.0,
+   25.0,
+   54.0,
+   15.0
+  ]
+ },
+ "wifi6e-wall-cred": {
+  "w": 62,
+  "h": 26,
+  "radius": 1.4,
+  "shape": "rect"
+ },
+ "wifi6e-wall-serial": {
+  "w": 36,
+  "h": 33,
+  "radius": 1.4,
+  "shape": "rect"
+ },
+ "wifi6-back": {
+  "w": 68,
+  "h": 30,
+  "radius": 1.4,
+  "shape": "arch"
+ },
+ "wifi6-foot": {
+  "w": 84,
+  "h": 56,
+  "radius": 0,
+  "shape": "clear"
+ },
+ "wifi5-barcodes": {
+  "w": 13,
+  "h": 27,
+  "radius": 0.8,
+  "shape": "rect"
+ },
+ "wifi5-cred": {
+  "w": 40,
+  "h": 25,
+  "radius": 1.2,
+  "shape": "rect"
+ },
+ "extender-plate": {
+  "w": 50,
+  "h": 50,
+  "radius": 0,
+  "shape": "clear"
+ },
+ "pod-face": {
+  "w": 40,
+  "h": 40,
+  "radius": 0,
+  "shape": "disc"
+ },
+ "wall-modem-label": {
+  "w": 62,
+  "h": 23,
+  "radius": 0.9,
+  "shape": "rect"
+ },
+ "wall-modem-print": {
+  "w": 92,
+  "h": 84,
+  "radius": 0,
+  "shape": "clear",
+  "hole": [
+   6.0,
+   31.0,
+   62,
+   23
+  ]
+ },
+ "wall-modem-side": {
+  "w": 44,
+  "h": 13,
+  "radius": 0.8,
+  "shape": "rect"
+ },
+ "modem-label": {
+  "w": 62,
+  "h": 23,
+  "radius": 0.9,
+  "shape": "rect"
+ },
+ "hitron-label": {
+  "w": 62,
+  "h": 23,
+  "radius": 0.9,
+  "shape": "rect"
+ },
+ "hitron-back": {
+  "w": 30,
+  "h": 20,
+  "radius": 0.8,
+  "shape": "rect"
+ },
+ "fiber-label": {
+  "w": 62,
+  "h": 23,
+  "radius": 0.9,
+  "shape": "rect"
+ },
+ "modem-print": {
+  "w": 150,
+  "h": 44,
+  "radius": 0,
+  "shape": "clear",
+  "hole": [
+   44.0,
+   10.5,
+   62,
+   23
+  ]
+ },
+ "modem-rear": {
+  "w": 26.0,
+  "h": 160.0,
+  "radius": 0,
+  "shape": "clear"
+ },
+ "hitron-print": {
+  "w": 150,
+  "h": 44,
+  "radius": 0,
+  "shape": "clear",
+  "hole": [
+   44.0,
+   10.5,
+   62,
+   23
+  ]
+ },
+ "fiber-print": {
+  "w": 92,
+  "h": 84,
+  "radius": 0,
+  "shape": "clear",
+  "hole": [
+   6.0,
+   31.0,
+   62,
+   23
+  ]
+ }
+}
