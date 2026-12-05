@@ -356,8 +356,13 @@ class Remote:
             H = H * (1 + crown * (1 - u * u))
             # overlapping bumps (a boss flowing into a spine) take the higher of the two, not the sum
             h = max(h, H * ss((hw + sw / 2 - abs(X - self.cx - xo)) / sw) * ss((Y - y0 + sw / 2) / sw) * ss((y1 - Y + sw / 2) / sw))
+        k = getattr(self, "field_k", 0.0)
         for fld in getattr(self, "fields", ()):
-            h = max(h, fld(X, Y))
+            v = fld(X, Y)
+            # field_k: a smooth max, so overlapping pads meet in a fillet rather than a sharp crease;
+            # the fillet never lifts bare shell (it is capped by the lower of the two heights)
+            d = abs(h - v)
+            h = max(h, v) + (min(k * (1 - d / k) ** 2 / 4, h, v) if k and d < k else 0.0)
         # creases: narrow grooves across the pads, (row, half width px, share of the height cut away at
         # the sides, share cut on the centre line): deep from behind, only a slight notch in profile
         for Yc, hw_, cut, mid in getattr(self, "creases", ()):
@@ -1014,12 +1019,13 @@ def sr002():
     top_lobe = lobe_poly([(178, 62), (215, 80), (250, 96), (280, 110), (310, 121), (339, 130), (375, 139),
                           (412, 144), (440, 145), (465, 142), (490, 136), (528, 124)], 70, 30)
     bar = round_poly([(227 - 92, 514), (227 + 92, 514), (227 + 92, 556), (227 - 92, 556)], 18, 6)
-    # the rib's height runs on under both neighbours (hidden there by the taller lobes) and climbs toward
-    # the lower lobe, so in profile the rib and the lower lobe's lip are one round bump rising from the
-    # valley at 31 % to the crest at 35 %; shoulders meeting edge to edge would sag into notches instead
-    bar_field = round_poly([(227 - 92, 502), (227 + 92, 502), (227 + 92, 580), (227 - 92, 580)], 18, 6)
+    # the rib's height runs on under both neighbours (hidden there by the taller lobes), with a round
+    # crown peaking mid-rib and fully rounded ends, so from behind it is a rolled bar and in profile the
+    # rib and the lower lobe's lip rise as one bump from the valley at 31 % to the crest at 35 %, with
+    # only the photo's hairline kink at the crease; shoulders meeting edge to edge would sag into notches
+    bar_field = round_poly([(227 - 92, 502), (227 + 92, 502), (227 + 92, 580), (227 - 92, 580)], 30, 8)
     low_lobe = lobe_poly([(541, 126), (585, 137), (615, 139), (645, 136), (680, 126), (720, 112), (760, 104),
-                          (800, 101), (951, 100), (1150, 100), (1260, 99), (1300, 98), (1390, 98)], 36, 98)
+                          (800, 101), (951, 100), (1150, 100), (1260, 99), (1300, 98), (1390, 98)], 60, 98)
     ease = lambda t: 0.0 if t <= 0 else 1.0 if t >= 1 else t * t * (3 - 2 * t)
     SEAM = 887
     # heights: the top lobe swells from its tip and rolls down at its bottom; the rib is a round
@@ -1027,11 +1033,13 @@ def sr002():
     # down toward its end so the profile tapers like the photo's instead of stepping
     split = lambda Y: 1 - 0.6 * max(0.0, 1 - ((Y - SEAM) / 11) ** 2) ** 2
     r.fields = [PadField(top_lobe, lambda Y: 0.004 + 0.029 * ease((Y - 178) / 80) - 0.012 * ease((Y - 440) / 72), 16),
-                PadField(bar_field, lambda Y: 0.018 + 0.015 * ease((Y - 520) / 44), 16),
-                PadField(low_lobe, lambda Y: (0.033 - 0.027 * ease((Y - 1220) / 170)) * split(Y), 16)]
+                PadField(bar_field, lambda Y: 0.015 + 0.014 * max(0.0, 1 - ((Y - 540) / 24) ** 2), 30),
+                PadField(low_lobe, lambda Y: 0.033 * (1 - ease((Y - 1315) / 85)) * split(Y), 16)]
+    r.field_k = 0.0035
     # the creases either side of the rib cut deep toward the flanks, where they read from behind, and
-    # barely (above) or not at all (below) on the centre line, which draws the profile
-    r.creases = [(519, 5, 0.65, 0.1), (552, 4, 0.55, 0.0)]
+    # barely on the centre line above; the one under the rib is a narrow undercut right across, a hairline
+    # kink in profile like the photo's at 34.5 %
+    r.creases = [(519, 8, 0.5, 0.1), (552, 3, 0.6, 0.15)]
     r.end_remap = 260
     r.M, r.cs_step = 640, 0.014
     r.keymat = "srkey"
@@ -1041,10 +1049,10 @@ def sr002():
     # upper hump at 0.97 near 15 %, a 0.86 valley above the rib, the rib and the lower lobe's rolled
     # top as one 0.93 knuckle at 34-35 %, a 0.83 valley at 42 %, the plateau from 50 % to 86 %, then a
     # stern that tapers 0.79 at 94 % and 0.60 at 98 %
-    r.body([(47, 0.07), (76, 0.15), (120, 0.21), (151, 0.235), (196, 0.245), (241, 0.262), (280, 0.276),
+    r.body([(47, 0.07), (76, 0.15), (120, 0.21), (151, 0.243), (196, 0.255), (241, 0.262), (280, 0.276),
             (315, 0.276), (360, 0.267), (404, 0.257), (449, 0.25), (490, 0.249), (535, 0.262), (580, 0.262),
             (615, 0.25), (659, 0.236), (705, 0.243), (750, 0.256), (776, 0.265), (830, 0.274), (874, 0.28), (1007, 0.286),
-            (1057, 0.29), (1107, 0.288), (1240, 0.282), (1307, 0.27), (1357, 0.26), (1418, 0.252),
+            (1057, 0.29), (1107, 0.288), (1240, 0.282), (1307, 0.277), (1357, 0.268), (1388, 0.27), (1418, 0.255),
             (1450, 0.232), (1476, 0.193), (1505, 0.12)], E=0.5, window=(140, "irwin"))
     for pad in (top_lobe, bar, low_lobe):
         r.back_skin(offset_poly(pad, 2), "grip", h=0.0012, sink=0.0015,
