@@ -30,7 +30,7 @@ H = 0.227          # overall height, feet included
 ZP = 0.0455        # top of the base (about a fifth of the height)
 ZB = 0.048         # bottom of the tower (the groove is between)
 W0, D0 = 0.083, 0.075   # tower width / depth at its waist
-W1, D1 = 0.101, 0.089   # at the top
+W1, D1 = 0.0925, 0.0835  # at the top (about 1.11x the waist)
 NSE = 5.0          # squircle exponent of the section
 RT = 0.0045        # top round-over
 NR = 128           # points round a section
@@ -40,7 +40,7 @@ MATS = {
     "base": ("Graphite • molded base", (0.010, 0.010, 0.010), 0.5, 0.0),
     "vent": ("Socket & vent darkness", (0.0, 0.0, 0.0), 1.0, 0.0),
     "groove": ("Piano black • inset surrounds", (0.001, 0.001, 0.001), 0.6, 0.0),
-    "logo": ("Spectrum • black embossed logo", (0.045, 0.045, 0.047), 0.28, 0.0),
+    "logo": ("Spectrum • black embossed logo", (0.034, 0.034, 0.036), 0.28, 0.0),
     "light": ("Blue • status light", (0.0, 0.03, 1.0), 0.25, 0.0),
     "lan": ("LAN • blue jack", (0.01, 0.12, 0.5), 0.35, 0.0),
     "wan": ("Internet • yellow jack", (0.80, 0.47, 0.01), 0.35, 0.0),
@@ -465,13 +465,14 @@ print_lines(PX + 0.0165, 0.0345, 6, 0.010, 0.0012, base_ab, seed=5)
 for key, bms in parts.items():
     obj(MATS[key][0], merge(bms), [key])
 
-# the printed stickers from tools/labels, draped on the back
+# the printed stickers from tools/labels, draped on the back; kept to the flat of the back face
+# so they never ride the shoulders, where they would catch the light as a white edge in side view
 try:
     if LABELS not in sys.path: sys.path.insert(0, LABELS)
     if "decal" in sys.modules: del sys.modules["decal"]
     import decal as D, json
     man = json.load(open(os.path.join(LABELS, "png", "labels.json"), encoding="utf-8"))
-    for name, cx, cz, w in (("wifi5-cred", -0.0085, 0.1755, 0.040), ("wifi5-barcodes", 0.0235, 0.1715, 0.0150)):
+    for name, cx, cz, w in (("wifi5-cred", -0.0082, 0.1745, 0.036), ("wifi5-barcodes", 0.0196, 0.1715, 0.0135)):
         m = man[name]
         P, n = face_point(1, cx, cz)
         D.decal(col, name, os.path.join(LABELS, "png", name + ".png"), tuple(P), tuple(n), (0, 0, 1), w, w * m["h"] / m["w"],
