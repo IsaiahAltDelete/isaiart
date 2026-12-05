@@ -135,6 +135,11 @@ p { margin: 0; }
 .nav button:hover { background: var(--ink); color: var(--paper); }
 .nav button:focus-visible, .x:focus-visible, .src a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .nav .hint { margin-left: auto; align-self: center; color: var(--ink-3); }
+.ctl summary { cursor: pointer; list-style: none; }
+.ctl summary::-webkit-details-marker { display: none; }
+.ctl summary::before { content: "+"; width: 1ch; }
+.ctl[open] summary::before { content: "-"; }
+.ctl summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .note { margin-top: 22px; font-size: 12px; color: var(--ink-3); }
 .x {
   position: fixed; z-index: 6; top: 16px; right: 16px;
@@ -712,16 +717,15 @@ function renderPanel(i) {
     `</div>` +
     L("sec", "// source") +
     L("src", d.src.map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join("<br>")) +
-    L("nav", `<button type="button" data-go="-1">&lt; prev</button><button type="button" data-go="1">next &gt;</button><span class="hint">drag · scroll · ←/→ · esc</span>`) +
-    L("sec", "// controls") +
-    `<div class="keys ln" style="--i:${n++}">` +
+    L("nav", `<button type="button" data-go="-1">&lt; prev</button><button type="button" data-go="1">next &gt;</button>` +
+      `<button type="button" data-play>${paused ? "&#9654; play" : "&#10074;&#10074; pause"}</button><span class="hint">drag · scroll · ←/→ · esc</span>`) +
+    /* the controls fold away until asked for */
+    `<details class="ctl ln" style="--i:${n++}"><summary class="sec">// controls</summary><div class="keys">` +
       `<span>drag</span><span>rotate it any way, underneath included</span>` +
       `<span>scroll · pinch</span><span>zoom in on the spot under the pointer</span>` +
       `<span>double-click</span><span>reset the view</span>` +
       `<span>space</span><span>pause or play the turntable</span>` +
-      `<button type="button" data-play>${paused ? "&#9654; play" : "&#10074;&#10074; pause"}</button>` +
-    `</div>` +
-    L("note", "After you touch it, it holds still for a few seconds so you can look closely, then starts turning again.") +
+    `</div></details>` +
     L("note", "Specs from Spectrum's public support pages. Not affiliated with Spectrum.");
   panel.scrollTop = 0;
   panel.classList.remove("open"); void panel.offsetWidth; panel.classList.add("open");
