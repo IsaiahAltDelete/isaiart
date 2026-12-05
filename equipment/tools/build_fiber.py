@@ -24,15 +24,14 @@ W, D = 0.190, 0.138        # width (front edge) and depth; top view is 290 x 210
 FEET = 0.005               # rubber rails
 ZB, ZT = FEET, 0.042       # body bottom and top
 A = W / 2
-RF = 0.0250                # the hood: the roll of the top over the front, down to about 40% of the height
+RF = 0.0190                # the bullnose: the roll of the top over the front, down to about half the height
 RS = 0.006                 # rounding of the other top edges
 RBOT = 0.0018              # rounding along the floor
 RPF, RPB = 0.0030, 0.011   # plan corner radii: tight at the front (the end walls' edges), softer at the back
-REC_F, REC_B = 0.0095, 0.007   # how far the grille sits back under the hood, and depth of the back recess
+REC_F, REC_B = 0.0045, 0.007   # how far the slot band sits back between the end walls, and depth of the back recess
 T_END = 0.0034             # thickness of the end walls that frame the grille
-Z_LIP = ZT - RF + 0.0030   # the hood's lip, a little over its most forward point
-Z_HOOD = ZB + 0.61 * (ZT - ZB)   # the top of the grille, up under the hood
-Z_GR0 = ZB + 0.0028        # the grille's foot (the base plate shows under it)
+Z_LIP = ZT - RF + 0.0018   # the bullnose's lower edge, a little over its most forward point
+Z_GR0 = ZB + 0.0022        # the slot band's foot (the base plate shows under it)
 
 MATS = {
     "light": ("Blue • status light", (0.0, 0.05, 0.8), 0.23, 0.0),
@@ -136,12 +135,13 @@ BODY = loft([plan_ring(z) for z in zs], True, True)
 MOUTH_B = mouth(W - 0.010, ZB + 0.0010, ZT - 0.0055, 0.011, 0.0015)
 cutters = [(MOUTH_B, D / 2 - REC_B, D / 2 + 0.03)]
 
-# the grille: a recess under the hood between the end walls (cut below), with fine vertical slots in its back
+# the front under the bullnose: a band of fine vertical slots, set back a hair between the end walls (cut below).
+# The unit is a solid slab (owner's photo, wall-mounted): the band is shallow, not a mouth.
 YG = -D / 2 + REC_F
-x = -A + T_END + 0.0040
-while x < A - T_END - 0.0035:
-    box(x - 0.00045, x + 0.00045, YG - 0.0004, YG + 0.0010, Z_GR0 + 0.0022, Z_HOOD - 0.0030, "vent")
-    x += 0.0021
+x = -A + T_END + 0.0030
+while x < A - T_END - 0.0025:
+    box(x - 0.00040, x + 0.00040, YG - 0.0003, YG + 0.0012, Z_GR0 + 0.0016, Z_LIP - 0.0016, "vent")
+    x += 0.0019
 
 # glossy base plate under the shell, a hair proud of the walls
 def base_ring(z, grow):
@@ -166,7 +166,7 @@ while y < TY1 - 0.004:
     t = (y - TY0) / (TY1 - TY0)
     x = -TX + 0.004                  # fixed columns, as in the guide drawing
     while x < TX - 0.004:
-        edge = 0.05 + 0.06 * math.sin(x * 40 + 1.3)
+        edge = 0.20 + 0.09 * math.sin(x * 40 + 1.3) + 0.05 * math.sin(x * 113 + 0.4)   # a ragged skyline
         p = 0.0 if t < edge else min(0.74, 0.16 + (t - edge) * 1.5)
         if random.random() < p:
             L = random.choice((0.0014, 0.0022, 0.0030, 0.0042, 0.0055, 0.0068))
@@ -231,6 +231,20 @@ def side_logo(yc, zc, size):
     bm = loft([[(u, v, -0.00012 / size) for u, v in tri], [(u, v, 0.00012 / size) for u, v in tri]], True, True, False)
     me2 = bpy.data.meshes.new("tri"); bm.to_mesh(me2); bm.free()
     place(me2, M, "logo")
+# a round button on the left end near the front (wall-mount render): a ring standing out of the wall, the
+# button sunk in it
+def end_button(yc, zc):
+    def ring(r, x):
+        return [(x, yc + r * math.cos(2 * math.pi * k / 40), zc + r * math.sin(2 * math.pi * k / 40)) for k in range(40)]
+    add("panel", loft([ring(0.0060, -A + 0.0004), ring(0.0060, -A - 0.0006), ring(0.0054, -A - 0.0008)], False, True, True))
+    add("vent", loft([ring(0.0047, -A - 0.0009), ring(0.0047, -A + 0.0003)], True, False, False))
+    add("panel", loft([ring(0.0042, -A - 0.0003), ring(0.0042, -A + 0.0003)], True, False, True))
+    # its mark: a small open ring
+    arc = [(-A - 0.00035, yc + 0.0016 * math.cos(math.radians(a)), zc + 0.0016 * math.sin(math.radians(a))) for a in range(50, 330, 20)]
+    for p0, p1 in zip(arc, arc[1:]):
+        add("legend", loft([[(p0[0], p0[1] + dy, p0[2] + dz) for dy, dz in ((0.0002, 0.0002), (-0.0002, 0.0002), (-0.0002, -0.0002), (0.0002, -0.0002))],
+                            [(p1[0] - 0.00005, p1[1] + dy, p1[2] + dz) for dy, dz in ((0.0002, 0.0002), (-0.0002, 0.0002), (-0.0002, -0.0002), (0.0002, -0.0002))]], True, True, False))
+end_button(-D / 2 + 0.024, ZB + 0.5 * (ZT - ZB))
 side_logo(-D / 2 + 0.052, ZB + 0.45 * (ZT - ZB), 0.0118)
 
 # ── back: port panel over a slot band, fiber entry cap and reset button low down ──
@@ -340,13 +354,12 @@ for outline, y0, y1 in cutters:
     bpy.data.objects.remove(cob); bpy.data.meshes.remove(cme)
 # the grille recess: a section in (y, z) run between the end walls, its top corner rounded into the hood
 def recess_outline(n=8):
-    # the underside of the hood sweeps up from the lip to the grille's top on a soft corner
-    r = 0.0040
+    # the band's top meets the bullnose's edge on a small round
+    r = 0.0012
     pts = [(-D / 2 - 0.02, Z_GR0), (YG, Z_GR0)]
     for k in range(n + 1):
         a = math.radians(90 * k / n)
-        pts.append((YG - r + r * math.cos(a), Z_HOOD - r + r * math.sin(a)))
-    pts.append((-D / 2 + 0.0035, Z_LIP + 0.0006))
+        pts.append((YG - r + r * math.cos(a), Z_LIP - r + r * math.sin(a)))
     pts.append((-D / 2 - 0.02, Z_LIP))
     return pts
 sec = recess_outline()
@@ -368,7 +381,7 @@ tree = BVHTree.FromBMesh(bm)
 XL, HW = A - T_END / 2, 0.0008
 rows_ = []
 for k in range(0, 31):
-    ph = math.radians(8 + 84 * k / 30)                     # 8 deg (low on the hood) to 92 (just onto the top)
+    ph = math.radians(6 + 86 * k / 30)                     # from the bullnose's lower edge to just onto the top
     d = Vector((0, -math.cos(ph), math.sin(ph)))          # outward normal of the hood at this angle
     o = Vector((0, -D / 2 + RF, ZT - RF)) + d * (RF + 0.01)
     row_ = []
