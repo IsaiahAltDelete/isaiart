@@ -313,7 +313,7 @@ TAN0, TAN1 = math.tan(math.radians(20)), math.tan(math.radians(60))
 LEAN = math.tan(math.radians(7))            # the turning wall also leans back toward its top
 
 
-MIN_D = 0.0060                              # the turning wall never rises closer than this under the skin, so
+MIN_D = 0.0078                              # the turning wall never rises closer than this under the skin, so
                                             # the mouth is a real edge all round and its lip can roll evenly
 CUP_R = 0.0085                              # the floor rolls up into the bottom of the D on this radius
 CUP_LIP = 0.0066                            # ...to this far under the skin at the bottom edge: a real wall under the
@@ -364,8 +364,7 @@ def wall_x(y, z=None):
         sv = PANEL_Y - y
         lean = LEAN * (z - 0.09) * smoothstep(sv / (TURN_L / 2))
         d = abs(PANEL_X) - turn_drop(sv) - lean
-        mind = MIN_D + 0.0035 * smoothstep((z - 0.045) / 0.06)   # deeper up the curved side, so the rim reads at 3/4
-        d = skin - smax(skin - d, mind, 0.0008)           # tight blend: the port panel itself stays put
+        d = skin - smax(skin - d, MIN_D, 0.0008)          # one depth all along: a ramp here grew a fin on the far wall           # tight blend: the port panel itself stays put
     # the bottom of the D is a cup, not a shelf: within CUP_R of the outline's bottom the floor rolls up
     e = z - bottom_z(y)
     if e < CUP_R:
@@ -416,6 +415,15 @@ def grow(pts, d):
     return out
 
 
+def lip_x(y, z):
+    """the skin the lip rolls over, with the band's 0.6 mm step at the parting line eased out over 4 mm above it,
+    so the round does not jog where it crosses the groove"""
+    x = surf_x(y, z)
+    if z >= ZS:
+        x += 0.0006 * (1 - smoothstep((z - ZS) / 0.004))
+    return x
+
+
 def mouth_prism(n=9):
     """the opening's cutter with the lip's round built in, like a router bit: straight walls up to MOUTH_R under
     the skin, then a quarter round flaring out by MOUTH_R as it reaches the skin, then straight on out. Cutting the
@@ -425,7 +433,7 @@ def mouth_prism(n=9):
     for k in range(n + 1):
         th = (math.pi / 2) * k / n
         o, dep = MOUTH_R * (1 - math.cos(th)), MOUTH_R * (1 - math.sin(th))
-        rings.append([(-(surf_x(y, z) - dep), y, z) for y, z in grow(SCOOP, o)])
+        rings.append([(-(lip_x(y, z) - dep), y, z) for y, z in grow(SCOOP, o)])
     far = grow(SCOOP, MOUTH_R + 0.0006)
     rings.append([(-(surf_x(y, z) + 0.0008), y, z) for y, z in far])
     rings.append([(-0.09, y, z) for y, z in far])
@@ -593,7 +601,7 @@ for b, _m in cutters[_marks[1]:]:
     bmesh.ops.rotate(b, verts=b.verts, cent=(0, 0, 0), matrix=SCOOP_TURN)
 for b in (SCOOP_PRISM, SCOOP_FLOOR):
     bmesh.ops.rotate(b, verts=b.verts, cent=(0, 0, 0), matrix=SCOOP_TURN)
-surf_x = _surf_front
+_surf_scoop, surf_x = surf_x, _surf_front
 
 # ── front: the lit Spectrum tab on the parting line, set toward the low end ──
 # A frosted lens (Spectrum's drawing and product render): a trapezoid standing on the parting line, its top
@@ -735,8 +743,10 @@ bi, si = names.index(MAT["body"].name), names.index(MAT["inset"].name)
 for f in whole.faces:
     if f.material_index != si:
         continue
-    c = f.calc_center_median()
-    if c.y > 0.0 and c.x < 0.01 and surf_x(c.y, c.z) - abs(c.x) < MOUTH_R * 0.97:   # the scoop, not the badge pocket
+    # back into the scoop's own frame, where the round was cut; every corner has to be on the round, so a sliver
+    # straddling the round's end stays black instead of flecking the wall grey
+    ps = [SCOOP_TURN.transposed() @ v.co for v in f.verts]
+    if all(p.x < 0.0 and _surf_scoop(p.y, p.z) - abs(p.x) < MOUTH_R - 0.0001 for p in ps):   # the scoop, not the badge pocket
         f.material_index = bi; f.smooth = True
 whole.to_mesh(me)
 me.set_sharp_from_angle(angle=math.radians(32))
