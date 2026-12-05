@@ -24,20 +24,19 @@ OUT = ARGV[1] if len(ARGV) > 1 else globals().get("OUT") or os.path.join(
 
 DVR = MODEL == "201"
 W, D, H = (0.358, 0.232, 0.038) if DVR else (0.225, 0.168, 0.040)
-FEET = 0.004
+FEET = 0.005
 ZB, ZT = FEET, FEET + H
 A = W / 2
 RE = 0.0016               # rounding of every edge
 RP = 0.0030               # plan corner radius
 REC = 0.0045              # depth of the back port recess
-P = 0.0155                # perforation pitch (flower to flower)
 
 MATS = {
-    "body": ("Black • matte textured shell", (0.012, 0.012, 0.013), 0.62, 0.0),
+    "body": ("Black • matte textured shell", (0.0085, 0.0085, 0.009), 0.64, 0.0),
     "gloss": ("Piano black • front panel", (0.005, 0.005, 0.006), 0.07, 0.0),
     "vent": ("Perforation darkness", (0.0, 0.0, 0.0), 1.0, 0.0),
-    "logo": ("Spectrum • gloss black logo", (0.003, 0.003, 0.0035), 0.08, 0.0),
-    "print": ("Grey • printed front logo", (0.16, 0.165, 0.17), 0.45, 0.0),
+    "logo": ("Spectrum • gloss black logo", (0.002, 0.002, 0.0022), 0.32, 0.0),
+    "print": ("Grey • printed front logo", (0.05, 0.05, 0.052) if MODEL == "201" else (0.12, 0.12, 0.125), 0.45, 0.0),
     "panel": ("Charcoal • port panel", (0.018, 0.018, 0.02), 0.55, 0.0),
     "yellow": ("Yellow • printed port blocks", (0.80, 0.62, 0.02), 0.5, 0.0),
     "blue": ("Blue • printed audio block", (0.03, 0.28, 0.68), 0.5, 0.0),
@@ -106,74 +105,91 @@ zs = [ZB + RE * (1 - math.cos(math.radians(a))) for a in (0, 30, 60, 90)]
 zs += [ZT - RE + RE * math.sin(math.radians(a)) for a in (0, 30, 60, 90)]
 BODY = loft([ring(z) for z in zs], True, True)
 
-# ── perforation: four lens holes around each flower centre, petals on the diagonals ──
-LL, LW, LC = 0.0084, 0.0033, 0.0052          # lens length, width, centre distance from the flower centre
-def lens(cx, cy, ang, n=7):
-    pts = []
-    for k in range(n + 1):
-        u = -LL / 2 + LL * k / n
-        pts.append((u, LW / 2 * (1 - (2 * u / LL) ** 2)))
-    for k in range(1, n):
-        u = LL / 2 - LL * k / n
-        pts.append((u, -LW / 2 * (1 - (2 * u / LL) ** 2)))
-    c, s = math.cos(ang), math.sin(ang)
-    return [(cx + u * c - v * s, cy + u * s + v * c) for u, v in pts]
-
-def petals(cx, cy, keep=lambda k: True):
-    out = []
-    for k, a in enumerate((45, 135, 225, 315)):
-        if keep(k):
-            ang = math.radians(a)
-            out.append(lens(cx + LC * math.cos(ang), cy + LC * math.sin(ang), ang))
-    return out
+# ── perforation: one lattice of lens holes. A hole sits on every node of an 8.4 mm square grid, turned
+# +45 or -45 degrees in a checkerboard, so four lenses point at every other cell centre: the four-petal flowers
+# interlock and the metal left between them reads as rings (FCC photos, ends and top). ──
+G = 0.0080                                   # node pitch (FCC top photo: 7.9 mm)
+LL, LW = 0.0070, 0.0026                      # lens length and width (about 7 x 2.5 mm): two arcs, pointed ends
+def lens(cx, cy, ang, n=6):
+    r = ((LL / 2) ** 2 + (LW / 2) ** 2) / LW     # radius of the two arcs
+    a = math.asin(LL / 2 / r); k0 = r - LW / 2
+    up = [(r * math.sin(a - 2 * a * k / n), r * math.cos(a - 2 * a * k / n) - k0) for k in range(n + 1)]
+    lo = [(r * math.sin(-a + 2 * a * k / n), -(r * math.cos(-a + 2 * a * k / n) - k0)) for k in range(1, n)]
+    c, s_ = math.cos(ang), math.sin(ang)
+    return [(cx + u * c - v * s_, cy + u * s_ + v * c) for u, v in up + lo]
 
 def hole(face, pts):
     prism(face, pts, -0.0007, 0.00005, "vent", cap0=False)
 
-random.seed(201 if DVR else 101)
-REACH = (LC + LL / 2) * 0.7072 + 0.0006       # a flower's half-extent along x or y
-# top: flowers on a square grid; a ragged blank margin along the front, deeper under the logo
-nx = int((W - 0.012 - 2 * REACH) // P) + 1
-ny = int((D - 0.012 - 2 * REACH) // P) + 1
-x0 = -(nx - 1) * P / 2
-y0 = -(ny - 1) * P / 2
-LOGO_X0 = 0.14 * W                           # the logo's blank patch starts here
-sky = []
-lvl = 1
-for i in range(nx):
-    x = x0 + i * P
-    if x > LOGO_X0:
-        lvl = 3 if random.random() < 0.75 else 4
-    else:
-        lvl = max(1, min(2 + (1 if x < -0.3 * W else 0), lvl + random.choice((-1, 0, 0, 1))))
-    sky.append(lvl)
-for i in range(nx):
-    for j in range(ny):
-        if j < sky[i]:
-            continue
-        x, y = x0 + i * P, y0 + j * P
-        edge = j == sky[i] or (i > 0 and j < sky[i - 1]) or (i + 1 < nx and j < sky[i + 1])
-        keep = (lambda k: random.random() < 0.55) if edge else (lambda k: True)
-        if not edge and random.random() < 0.015:
-            continue
-        for pts in petals(x, y, keep):
-            hole(on_top, pts)
+def lattice(face, u0, u1, v0, v1, keep, ou=0.0, ov=0.0):
+    """Holes on every node inside [u0,u1] x [v0,v1] (node centres) for which keep(i, j, u, v) holds."""
+    i = math.ceil((u0 - ou) / G)
+    while ou + i * G <= u1:
+        j = math.ceil((v0 - ov) / G)
+        while ov + j * G <= v1:
+            u, v = ou + i * G, ov + j * G
+            if keep(i, j, u, v):
+                hole(face, lens(u, v, math.radians(45 if (i + j) % 2 == 0 else 135)))
+            j += 1
+        i += 1
 
-# ends: two rows of flowers in patches toward the back
+random.seed(201 if DVR else 101)
+EDGE = 0.0042                                 # node centres stop this far from the edges (lenses clip close)
+# top: blank only along the edges - a ragged front zone, deep under the logo at the right, and a short
+# missing stretch of the back rows at the back left. Steps are a flower (2 nodes) wide.
+def skyline(depth_left, depth_right, x_split, back_x1, back_rows):
+    front, back = {}, {}
+    lv = 0
+    for col in range(-200, 200):
+        x = col * 2 * G
+        if x < -A or x > A: continue
+        tgt = depth_right if x > x_split else depth_left
+        if x > x_split:
+            lv = tgt + random.choice((0, 0, 1))
+        elif DVR and x > -W / 6:
+            lv = 5 + random.choice((-1, 0, 0))          # the centre third: holes stop about 45 mm back
+        else:
+            lv = max(1, min(2, lv + random.choice((-1, 0, 1))))
+        front[col] = max(lv, 0)
+        back[col] = back_rows if x < back_x1 and random.random() < 0.85 else 0
+    return front, back
+if DVR:
+    FRONT_ROWS, BACK_ROWS = skyline(1, 5, 0.06 * W, -0.22 * W, 1)
+else:
+    FRONT_ROWS, BACK_ROWS = skyline(1, 3, 0.10 * W, -0.10 * W, 2)
+YF0, YB1 = -D / 2 + EDGE, D / 2 - EDGE
+def top_keep(i, j, x, y):
+    col = math.floor(i / 2)
+    rows_front = round((y - YF0) / G)
+    rows_back = round((YB1 - y) / G)
+    if rows_front < FRONT_ROWS.get(col, 1): return False
+    if rows_back < BACK_ROWS.get(col, 0): return False
+    # the edge of a blank zone ends in part-flowers: drop some lenses on the boundary row
+    if rows_front == FRONT_ROWS.get(col, 1) and random.random() < 0.35: return False
+    return True
+lattice(on_top, -A + EDGE, A - EDGE, YF0, YB1, top_keep, ov=YF0)
+
+# ends: the 101's run nearly the whole depth; the 201's only the back 60 %, the lower rows starting a flower
+# further back. The 101's left end keeps a plain pad (a label) at the bottom centre.
+ZE0, ZE1 = ZB + 0.0055, ZT - 0.0050
+PAD = (0.032, 0.015)
 for sx in (-1, 1):
-    face = on_end(sx)
-    nye = int((D - 0.03) // P)
-    for j in range(nye):
-        y = -D / 2 + 0.03 + REACH + j * P
-        if y > D / 2 - REACH - 0.006: break
-        for zc in (ZB + 0.30 * H, ZB + 0.30 * H + P):
-            if zc + REACH > ZT - 0.0035: continue
-            t = (y + D / 2) / D
-            if t < 0.06 + 0.10 * random.random(): continue
-            if random.random() < 0.12: continue
-            keep = (lambda k: random.random() < 0.6) if t < 0.2 else (lambda k: True)
-            for pts in petals(y, zc, keep):        # on_end's u is world y
-                hole(face, pts)
+    def end_keep(i, j, y, z, sx=sx):
+        t = (y + D / 2) / D
+        k = round((ZE1 - z) / G)                     # rows down from the top
+        if DVR:
+            start = 0.41 if k < 2 else 0.67           # FCC side photo: the lower rows start ~60 mm further back
+        elif sx > 0:
+            start = 0.21 + 0.05 * k                   # the 101's right end: solid front, stepping back lower down
+        else:
+            start = 0.07
+        if t < start: return False
+        if t < start + G / D and random.random() < 0.4: return False
+        if not DVR and sx < 0 and abs(y) < PAD[0] / 2 + 0.008 and z < ZB + PAD[1] + 0.005: return False
+        return True
+    lattice(on_end(sx), -D / 2 + EDGE, D / 2 - EDGE, ZE0, ZE1, end_keep, ov=ZE0)
+if not DVR:
+    prism(on_end(-1), [(u, ZB + 0.002 + PAD[1] / 2 + v) for u, v in rr(*PAD, 0.001, 2)], -0.0002, 0.00015, "body")
 
 # ── back recess (cut below) ──
 RZ0, RZ1 = ZB + 0.0030, ZT - 0.0030
@@ -203,28 +219,36 @@ def write(s, size, at, R, mat, font=None, thick=0.00025, align="CENTER"):
     me = text_mesh(s, font or FONT_R, thick / 2 / size, align)
     place(me, Matrix.Translation(at) @ R @ Matrix.Scale(size, 4), mat)
 
-def logo(size, at, R, mat, thick, arrow=True):
-    """'Spectrum' with its arrowhead, centred on `at` as a whole."""
-    me = text_mesh("Spectrum", FONT, thick / 2 / size)
-    xs = [v.co.x for v in me.vertices]; x1 = max(xs); xw = x1 - min(xs)
+def logo(width, anchor, R, mat, thick, origin, at):
+    """'Spectrum' and its arrowhead, scaled to `width`; the logo's bounding-box point `anchor`
+    ((0,0) = left/bottom, (1,1) = right/top) lands on `at` (a world point) through rotation R."""
+    me = text_mesh("Spectrum", FONT, 1.0)
+    xs = [v.co.x for v in me.vertices]; x1 = max(xs); xmin = min(xs)
     m = [v.co.y for v in me.vertices if v.co.x > x1 - 0.55]
     top, bot = max(m), min(m); xh = top - bot
+    ymin = min(v.co.y for v in me.vertices); ymax = max(v.co.y for v in me.vertices)
     h = 0.75 * xh; w = 0.8 * h; gap = 0.16 * xh
-    shift = -(gap + w) / 2 if arrow else 0.0
-    M = Matrix.Translation(at) @ R @ Matrix.Scale(size, 4) @ Matrix.Translation((shift, 0, 0))
+    xmax = x1 + gap + w
+    size = width / (xmax - xmin)
+    e = thick / 2 / size
+    for v in me.vertices: v.co.z *= e      # the text was extruded 1.0 each way; flatten it to the print
+    lx = xmin + anchor[0] * (xmax - xmin); ly = ymin + anchor[1] * (ymax - ymin)
+    M = Matrix.Translation(at) @ R @ Matrix.Scale(size, 4) @ Matrix.Translation((-lx, -ly, 0))
     place(me, M, mat)
-    if arrow:
-        cx = x1 + gap + w / 2; cz = (top + bot) / 2
-        tri = [(cx - w / 2, cz - h / 2), (cx + w / 2, cz), (cx - w / 2, cz + h / 2)]
-        e = thick / 2 / size
-        bm = loft([[(u, v, -e) for u, v in tri], [(u, v, e) for u, v in tri]], True, True, False)
-        me2 = bpy.data.meshes.new("tri"); bm.to_mesh(me2); bm.free()
-        place(me2, M, mat)
+    cx = x1 + gap + w / 2; cz = (top + bot) / 2
+    tri = [(cx - w / 2, cz - h / 2), (cx + w / 2, cz), (cx - w / 2, cz + h / 2)]
+    bm = loft([[(u, v, -e) for u, v in tri], [(u, v, e) for u, v in tri]], True, True, False)
+    me2 = bpy.data.meshes.new("tri"); bm.to_mesh(me2); bm.free()
+    place(me2, M, mat)
 
 # ── top print: gloss logo at the front right, the model name small at the front left ──
-lsize = 0.0165 if DVR else 0.0112
-logo(lsize, (0.30 * W, -D / 2 + (0.022 if DVR else 0.017), ZT + 0.00008), Matrix(), "logo", 0.00016)
-write("Spectrum%s" % MODEL, 0.0034, (-A + 0.014, -D / 2 + 0.010, ZT + 0.00006), Matrix(), "print", align="LEFT")
+# measured off the FCC top photos: 101 about 62 mm wide, 8 mm in from the right and front edges;
+# 201 about 93 mm wide, 23 mm from the right, 17 mm from the front
+if DVR:
+    logo(0.093, (1, 0), Matrix(), "logo", 0.00016, None, (A - 0.023, -D / 2 + 0.017, ZT + 0.00008))
+else:
+    logo(0.062, (1, 0), Matrix(), "logo", 0.00016, None, (A - 0.008, -D / 2 + 0.008, ZT + 0.00008))
+write("Spectrum%s" % MODEL, 0.0034, (-A + 0.012, -D / 2 + 0.0062, ZT + 0.00006), Matrix(), "print", align="LEFT")
 
 # ── front: gloss panel, power button, USB, printed logo, round button ──
 box(-A + RE, A - RE, -D / 2 - 0.0003, -D / 2 + 0.001, ZB + RE, ZT - RE, "gloss")
@@ -236,7 +260,9 @@ prism(on_front, [(XB + u, ZPW + v) for u, v in circle(0.0028)], 0.0005, 0.0009, 
 prism(on_front, [(XB + u, ZLO + v) for u, v in rr(0.0130, 0.0062, 0.0006, 2)], -0.001, 0.0005, "nickel")
 prism(on_front, [(XB + u, ZLO + v) for u, v in rr(0.0118, 0.0050, 0.0004, 2)], 0.0002, 0.00055, "vent")
 box(XB - 0.0050, XB + 0.0050, FY(0.00058), FY(0.0004), ZLO - 0.0004, ZLO + 0.0012, "panel")
-logo(0.0085 if DVR else 0.0080, (-A + (0.072 if DVR else 0.058), FY(0.00008), ZLO), R_FRONT, "print", 0.00014)
+# front print: 101 about 40 mm wide from 33 mm in; 201 about 47 mm wide from 45 mm in (FCC front photos)
+logo(0.047 if DVR else 0.040, (0, 0.5), R_FRONT, "print", 0.00014, None,
+     (-A + (0.045 if DVR else 0.033), FY(0.00008), ZLO))
 XR = A - 0.016
 prism(on_front, [(XR + u, ZLO + v) for u, v in circle(0.0034)], -0.002, 0.0006, "body", smooth=True)
 prism(on_front, [(XR + u, ZLO + v) for u, v in circle(0.0026)], 0.0005, 0.0010, "gloss", smooth=True)
@@ -336,17 +362,55 @@ if F["sticker"]:
             u -= wbar + random.choice((0.00025, 0.0005))
 
 # a row of lens holes along the top of the recess, and a grille past the ports on the DVR
-for k in range(int((2 * RX - 0.02) // (P / 2))):
-    x = -RX + 0.01 + k * P / 2
-    ang = math.radians(45 if k % 2 else 135)
-    hole(on_back, lens(x, RZ1 - 0.0042, ang))
+zrow = RZ1 - 0.0040
+lattice(on_back, -RX + 0.004, RX - 0.004, zrow, zrow, lambda i, j, u, v: True, ov=zrow)
 if DVR:
-    for i in range(int((bx(0.62) - bx(0.955)) // P) + 1):
-        for zc in (ZH(0.36), ZH(0.36) + P * 0.5):
-            x = bx(0.955) + REACH + i * P + (P / 2 if zc > ZH(0.4) else 0)
-            if x > bx(0.62) - REACH: continue
-            for pts in petals(x, zc, lambda k: zc < ZH(0.4) or k < 2):
-                hole(on_back, pts)
+    lattice(on_back, bx(0.955), bx(0.625), ZH(0.24), ZH(0.62), lambda i, j, u, v: True, ov=ZH(0.24))
+
+# underside: lattice round two labels and two plain pads, as on the 101-H's (FCC bottom photo)
+def on_bottom(u, v, o): return (u, v, ZB - o)
+fy = lambda f: D / 2 - f * D                   # depth fraction from the back edge
+LAB = [(-0.015 * W, fy(0.365), 0.39 * W, 0.31 * D),
+       (-0.015 * W, (fy(0.55) + (-D / 2 + 0.008)) / 2, 0.37 * W, fy(0.55) - (-D / 2 + 0.008))]
+PADS = [(0.30 * W, fy(0.65), 0.15 * W, 0.30 * D), (-0.285 * W, fy(0.55), 0.15 * W, 0.50 * D)]
+BOSS = [(0.40 * W, -0.40 * D), (-0.40 * W, 0.40 * D)]
+FOOT = [(sx * (A - 0.020), sy * (D / 2 - 0.018)) for sx in (-1, 1) for sy in (-1, 1)]
+def bottom_keep(i, j, x, y):
+    if y < -D / 2 + 0.045 * D / 0.168: return False                  # solid front band
+    if x < -0.20 * W and y < fy(0.80) + 0.004: return False             # solid under the right-hand pad
+    for cx, cy, w, h in LAB + PADS:
+        if abs(x - cx) < w / 2 + 0.004 and abs(y - cy) < h / 2 + 0.004: return False
+    return all(math.hypot(x - fx, y - fy) > 0.0115 for fx, fy in FOOT)
+lattice(on_bottom, -A + 0.008, A - 0.008, -D / 2 + 0.008, D / 2 - 0.008, bottom_keep)
+for n, (cx, cy, w, h) in enumerate(LAB):
+    prism(on_bottom, [(cx + u, cy + v) for u, v in rr(w, h, 0.001, 2)], -0.0002, 0.00012, "sticker")
+    if n == 0:      # the serial label: three barcodes
+        for k in range(3):
+            yr = cy + h / 2 - h * (0.22 + 0.27 * k)
+            u = cx - w / 2 + 0.008
+            while u < cx + 0.1 * w:
+                wb = random.choice((0.0003, 0.0003, 0.0006, 0.0009))
+                prism(on_bottom, [(u, yr - 0.0025), (u + wb, yr - 0.0025), (u + wb, yr + 0.0025), (u, yr + 0.0025)], 0.0001, 0.00022, "ink")
+                u += wb + random.choice((0.0003, 0.0006))
+    else:           # the rating plate: lines of small print and a round UL mark
+        nl = int((h - 0.010) // 0.0032)
+        for k in range(nl):
+            yr = cy + h / 2 - 0.006 - k * 0.0032
+            u = cx - w / 2 + 0.006
+            end = cx + w / 2 - (0.020 if k > nl - 6 else 0.006) - random.random() * 0.012
+            while u < end:
+                wd = random.uniform(0.0012, 0.0045)
+                prism(on_bottom, [(u, yr - 0.0006), (u + wd, yr - 0.0006), (u + wd, yr + 0.0006), (u, yr + 0.0006)], 0.0001, 0.00022, "ink")
+                u += wd + 0.0009
+        ux, uy = cx + w / 2 - 0.011, cy - h / 2 + 0.010
+        add("ink", loft([[on_bottom(ux + r * math.cos(2 * math.pi * q / 32), uy + r * math.sin(2 * math.pi * q / 32), 0.00022) for q in range(32)]
+                         for r in (0.0055, 0.0045)], False, False, False))
+        write("UL", 0.0042, on_bottom(ux, uy, 0.00016), Matrix.Rotation(math.pi, 4, "Y"), "ink", FONT)
+for bxx, byy in BOSS:
+    prism(on_bottom, [(bxx + u, byy + v) for u, v in circle(0.0035, 20)], -0.0002, 0.0009, "body", smooth=True)
+    prism(on_bottom, [(bxx + u, byy + v) for u, v in circle(0.0013, 12)], 0.0005, 0.00095, "vent")
+for cx, cy, w, h in PADS:
+    prism(on_bottom, [(cx + u, cy + v) for u, v in rr(w, h, 0.001, 2)], -0.0002, 0.0004, "panel")
 
 # ── feet ──
 for sx in (-1, 1):
@@ -368,8 +432,12 @@ bpy.data.objects.remove(cob); bpy.data.meshes.remove(cme)
 body_ob.data.set_sharp_from_angle(angle=math.radians(35))
 bm = bmesh.new(); bm.from_mesh(body_ob.data); bpy.data.objects.remove(body_ob)
 add("body", bm)
-# the recess floor reads as the darker port panel
+# the recess floor and walls read as the darker port panel (no lit body edge round it)
 prism(on_back, [(u, zc + v) for u, v in outline], -0.0002, 0.00003, "panel")
+lin = [(u * (1 - 0.00006 / RX), zc + v * (1 - 0.00006 / ((RZ1 - RZ0) / 2))) for u, v in outline]
+add("vent", loft([[on_back(u, v, o) for u, v in lin] for o in (0.0, REC - 0.0001)], False, False, False))   # walls sit in shadow
+lip_out = [(u * (1 + 0.0009 / RX), zc + v * (1 + 0.0009 / ((RZ1 - RZ0) / 2))) for u, v in outline]
+add("panel", loft([[on_back(u, v, REC + 0.00004) for u, v in lin], [on_back(u, v, REC + 0.00004) for u, v in lip_out]], False, False, False))
 
 objs = []
 tag = "stb%s" % MODEL
