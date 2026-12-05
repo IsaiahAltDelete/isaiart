@@ -141,30 +141,63 @@ def side_prism(pts, x0, x1, closed=True):
     return loft([[(x0, y, z) for y, z in pts], [(x1, y, z) for y, z in pts]], closed, closed, smooth=False)
 
 
-# ── shell: lofted oval tower with a groove at the parting line, cut on a slant at the top ──
+# ── shell: lofted oval tower with a groove at the parting line, its top slanted and rolled over ──
 zs = [0.0004, 0.001, 0.002, 0.003, 0.0045, RB]
 z = RB
 while z < ZS - 0.004:
     z += 0.006; zs.append(min(z, ZS - 0.0012))
 rings = [ring(z) for z in sorted(set(zs))]
 rings += [ring(ZS - 0.0004, inset=0.0005), ring(ZS + 0.0004, inset=0.0005), ring(ZS + 0.0012)]
-z = ZS + 0.0012
-while z < H + 0.012:
-    z += 0.006; rings.append(ring(z))
-BODY = loft(rings, True, True)
-
 PN = Vector((0.0, -DROP / D0, 1.0)).normalized()        # the top plane, high at the back
 PC = Vector((0.0, 0.0, H - DROP / 2))
-res = bmesh.ops.bisect_plane(BODY, geom=BODY.verts[:] + BODY.edges[:] + BODY.faces[:], plane_co=PC, plane_no=PN, clear_outer=True)
-cut_edges = [e for e in res["geom_cut"] if isinstance(e, bmesh.types.BMEdge)]
-bmesh.ops.edgeloop_fill(BODY, edges=cut_edges)
-# roll the edge where the slanted top meets the sides instead of leaving a knife edge
-bmesh.ops.bevel(BODY, geom=[e for e in cut_edges if e.is_valid], offset=0.0026, segments=4, profile=0.5, affect="EDGES")
+
+
+def top_z(y):
+    return H - DROP / 2 + DROP / D0 * y
+
+
+def roll_r(y):
+    """the top edge rolls over in a radius that grows from 3 mm at the low front to 10 mm at the high back."""
+    t = min(max((y / (D0 / 2) + 1) / 2, 0.0), 1.0)
+    return 0.003 + 0.007 * t
+
+
+def rolled_ring(z, n=144):
+    """a ring at height z, clamped to the slanted top and drawn in round the rolled edge."""
+    pts = []
+    for k in range(n):
+        t = 2 * math.pi * k / n
+        a, b = half(z)
+        x, y = se(a, b, t)
+        zp = top_z(y)
+        ze = min(z, zp)
+        a, b = half(ze)
+        x, y = se(a, b, t)
+        r = roll_r(y)
+        d = ze - (zp - r)
+        if d > 0:
+            nx, ny = x / a ** 2, y / b ** 2
+            L = math.hypot(nx, ny)
+            kk = r - math.sqrt(max(r * r - d * d, 0.0))
+            x, y = x - nx / L * kk, y - ny / L * kk
+        pts.append((x, y, ze))
+    return pts
+
+
+z = ZS + 0.0012
+while z < H - DROP - 0.016:
+    z += 0.006; rings.append(ring(z))
+while z < H:
+    z += 0.0005; rings.append(rolled_ring(z))
+rings.append(rolled_ring(H + 0.001))           # every point on the top plane: the cap's outline
+BODY = loft(rings, True, True)
+bmesh.ops.remove_doubles(BODY, verts=BODY.verts, dist=0.00008)
+bmesh.ops.dissolve_degenerate(BODY, edges=BODY.edges, dist=0.00002)
 BODY.normal_update()
 top = max((f for f in BODY.faces if f.normal.dot(PN) > 0.995), key=lambda f: f.calc_area())
 top.smooth = False
-# a rim round the top, then the grille floor 3 mm down
-rim = bmesh.ops.inset_region(BODY, faces=[top], thickness=0.0032, depth=0.0)
+# a narrow flat rim inside the roll, then the grille floor 3 mm down
+rim = bmesh.ops.inset_region(BODY, faces=[top], thickness=0.0018, depth=0.0)
 wall = bmesh.ops.inset_region(BODY, faces=[top], thickness=0.0001, depth=-0.003)
 for f in wall["faces"]: f.smooth = False
 top.material_index = 1                    # becomes the vent material below
@@ -201,27 +234,34 @@ add("feet", loft([[(x * 0.86, y * 0.86, 0.0001) for x, y, _ in ring(0.0004)], [(
 REAR_Y = 0.017                              # the straight rear edge of the opening (30% of the depth in from the back)
 FRONT_A = 0.054                             # how far the opening reaches toward the front corner
 Z0, Z1 = 0.012, 0.182                       # bottom and top of the opening
-RT, RBOT = 0.016, 0.008                     # rounding of the top-rear and bottom-rear corners
+RBOT = 0.008                                # rounding of the bottom-rear corner
+ARCH_H = 0.034                              # the top arch leaves the rear edge this far below the top
 
 
 def scoop_outline(n=96):
-    """D-shaped opening in (y, z): straight rear edge, rounded rear corners, one sweep round the front."""
+    """D-shaped opening in (y, z): a straight rear edge, then one arch over the top (a quarter ellipse out of
+    the rear edge, peaking 40% of the way across, running on into the front sweep), down the front corner and
+    back along the bottom to a rounded bottom-rear corner."""
+    W = FRONT_A
+    yc = REAR_Y - 0.4 * W                                  # where the arch peaks
+    zc, b = (Z0 + Z1) / 2, (Z1 - Z0) / 2
     pts = []
-    yc, a, zc, b = REAR_Y - RT, FRONT_A - RT, (Z0 + Z1) / 2, (Z1 - Z0) / 2
-    for k in range(n):                                     # the front sweep, top to bottom
-        y, z = se(a, b, math.pi / 2 + math.pi * k / (n - 1))
+    for k in range(n):                                     # front sweep: peak, front corner, bottom
+        y, z = se(0.6 * W, b, math.pi / 2 + math.pi * k / (n - 1))
         pts.append((yc + y, zc + z))
-    for k in range(9):                                     # bottom-rear corner
+    for k in range(1, 9):                                  # along the bottom into the bottom-rear corner
         t = -math.pi / 2 + (math.pi / 2) * k / 8
         pts.append((REAR_Y - RBOT + RBOT * math.cos(t), Z0 + RBOT + RBOT * math.sin(t)))
-    for k in range(9):                                     # up the rear edge into the top-rear corner
-        t = (math.pi / 2) * k / 8
-        pts.append((REAR_Y - RT + RT * math.cos(t), Z1 - RT + RT * math.sin(t)))
+    for k in range(0, 17):                                 # up the rear edge and over into the arch
+        t = (math.pi / 2) * k / 16
+        pts.append((yc + 0.4 * W * math.cos(t), Z1 - ARCH_H + ARCH_H * math.sin(t)))
     out = []
-    for p in pts:                                          # drop duplicates where the pieces meet
-        if not out or (abs(p[0] - out[-1][0]) > 1e-6 or abs(p[1] - out[-1][1]) > 1e-6):
+    for p in pts:
+        if not out or math.hypot(p[0] - out[-1][0], p[1] - out[-1][1]) > 1e-6:
             out.append(p)
-    return out[:-1] if abs(out[0][0] - out[-1][0]) < 1e-6 and abs(out[0][1] - out[-1][1]) < 1e-6 else out
+    if math.hypot(out[0][0] - out[-1][0], out[0][1] - out[-1][1]) < 1e-6:
+        out.pop()
+    return out
 
 
 SCOOP = scoop_outline()
@@ -231,7 +271,8 @@ LIP_Y = 0.0125                              # behind the panel the floor rolls u
 PANEL_Y = -0.0068                           # in front of the panel the wall starts turning back
 TURN_L = 0.022                              # ...over this depth, from 20 to 60 degrees
 POCKET_Y = PANEL_Y - TURN_L                 # and beyond it a flat-floored pocket
-TAN0, TAN1 = math.tan(math.radians(20)), math.tan(math.radians(60))
+TAN0, TAN1 = math.tan(math.radians(20)), math.tan(math.radians(68))
+LEAN = math.tan(math.radians(7))           # the turning wall also leans back toward its top
 
 
 def turn_drop(sv):
@@ -240,13 +281,15 @@ def turn_drop(sv):
     return TAN0 * sv + (TAN1 - TAN0) * sv * sv / (2 * TURN_L)
 
 
-def wall_x(y):
-    """x of the scoop's inner surface at depth y (negative: the right side)."""
+def wall_x(y, z=None):
+    """x of the scoop's inner surface at depth y and height z (negative: the right side)."""
     if y > LIP_Y:                                          # roll up to 4 mm under the skin at the rear edge
         t = min((y - LIP_Y) / (REAR_Y - LIP_Y), 1.0)
         depth = abs(PANEL_X) + (surf_x(REAR_Y, 0.1) - 0.004 - abs(PANEL_X)) * math.sin(t * math.pi / 2)
         return -depth
-    return -(abs(PANEL_X) - turn_drop(PANEL_Y - y))
+    sv = PANEL_Y - y
+    lean = LEAN * ((z if z is not None else 0.097) - 0.097) * min(max(sv / (TURN_L / 2), 0.0), 1.0)
+    return -(abs(PANEL_X) - turn_drop(sv) - min(max(lean, -0.004), 0.008))
 
 
 def clip(pts, keep):
@@ -263,29 +306,32 @@ def clip(pts, keep):
     return out
 
 
-def band_cutter(y0, y1):
-    """the part of the opening between depths y0 < y1, floored by a plane through wall_x at both ends."""
-    pts = clip(clip(SCOOP, lambda y: y - y0 + 0.00005), lambda y: y1 + 0.00005 - y)
-    if len(pts) < 3:
-        return None
-    x0, x1 = wall_x(y0), wall_x(y1)
-    fx = lambda y: x0 + (x1 - x0) * (y - y0) / (y1 - y0)
-    return loft([[(fx(y), y, z) for y, z in pts], [(-0.09, y, z) for y, z in pts]], True, True, smooth=False)
+def scoop_cutter():
+    """the opening's prism, intersected with everything outside the floor surface wall_x(y, z)."""
+    ys = [p[0] for p in SCOOP]; zs_ = [p[1] for p in SCOOP]
+    y0, y1, z0, z1 = min(ys) - 0.002, max(ys) + 0.002, min(zs_) - 0.002, max(zs_) + 0.002
+    ny, nz = 90, 40
+    bm = bmesh.new()
+    grid = [[bm.verts.new((wall_x(y0 + (y1 - y0) * i / ny, z0 + (z1 - z0) * j / nz), y0 + (y1 - y0) * i / ny,
+                           z0 + (z1 - z0) * j / nz)) for j in range(nz + 1)] for i in range(ny + 1)]
+    outer = [[bm.verts.new((-0.09, v.co.y, v.co.z)) for v in col] for col in grid]
+    for g in (grid, outer):
+        for i in range(ny):
+            for j in range(nz):
+                bm.faces.new([g[i][j], g[i + 1][j], g[i + 1][j + 1], g[i][j + 1]])
+    rim = [(i, 0) for i in range(ny)] + [(ny, j) for j in range(nz)] + [(i, nz) for i in range(ny, 0, -1)] + [(0, j) for j in range(nz, 0, -1)]
+    for (i, j), (k, l) in zip(rim, rim[1:] + rim[:1]):
+        bm.faces.new([grid[i][j], grid[k][l], outer[k][l], outer[i][j]])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return side_prism(SCOOP, -0.012, -0.09), bm
 
 
-# the floor, in bands: the rear lip roll, the flat port panel, the turning wall, the pocket
-edges = [REAR_Y + 0.003]
-edges += [LIP_Y + (REAR_Y - LIP_Y) * k / 4 for k in range(4, -1, -1)]
-edges += [PANEL_Y - TURN_L * k / 8 for k in range(9)]
-edges += [REAR_Y - FRONT_A - 0.003]
+SCOOP_PRISM, SCOOP_FLOOR = scoop_cutter()
 cutters = []
-for y1, y0 in zip(edges, edges[1:]):
-    c = band_cutter(y0, y1)
-    if c: cutters.append((c, "inset"))
 
 JW, JH, NOTCH = 0.0118, 0.0100, 0.0044      # RJ45 opening (along Y, along Z), latch slot width
 JACKS = [(0.1305, "lan", "3"), (0.1135, "lan", "2"), (0.0965, "lan", "1"), (0.0765, "wan", None)]
-PWR_Z, BTN_Z, PIN_Z, LOCK_Z = 0.0585, 0.1445, 0.1635, 0.1735
+PWR_Z, BTN_Z, PIN_Z, LOCK_Z = 0.0585, 0.1445, 0.1610, 0.1700
 
 
 def opening():
@@ -318,7 +364,10 @@ def flat(pts, x, mat, t=0.00012):
 PROUD = 0.0012
 for zc, mat, _ in JACKS:
     hole = [(PY + y, zc + z) for y, z in opening()]
-    cutters.append((side_prism(hole, PANEL_X + 0.007, -0.09), "vent"))
+    cutters.append((side_prism(hole, PANEL_X + 0.007, -0.09), mat))
+    # inside, the plug's contact slot is dark (the upper 60%), and so is the latch notch below it
+    flat([(PY + y, zc + JH * 0.2 - 0.0004 + z) for y, z in rr(JW * 0.86, JH * 0.6, 0.0003, 2)], PANEL_X + 0.0069, "vent")
+    flat([(PY + y, zc - JH / 2 - 0.0009 + z) for y, z in rr(NOTCH * 0.9, 0.0016, 0.0002, 2)], PANEL_X + 0.0069, "vent")
     outer = [(PY + y, zc + z - 0.0009) for y, z in rr(JW + 0.0016, JH + 0.0034, 0.0006, 3)]
     panel_face(outer, hole, PANEL_X - PROUD, mat)
     add(mat, side_prism(outer, PANEL_X - PROUD, PANEL_X + 0.0003, closed=False))     # the insert's sides
@@ -458,6 +507,26 @@ for c in (cols[0], cols[-1]):
 bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
 for f in bm.faces: f.smooth = False
 add("light", bm)
+# the light spilling down the shell below it, in bands fading to the shell's own colour
+SPILL = 12
+for k in range(SPILL):
+    t = (k + 0.5) / SPILL
+    MATS["spill%d" % k] = ("Spectrum badge glow spill %d" % k,
+                           tuple(0.012 + (c - 0.012) * (1 - t) ** 1.6 for c in (0.03, 0.10, 0.55)), 0.45, 0.0)
+    gw = GW * (1 - 0.30 * t)                               # thin bands taper to soften the ends, a fade not a stair
+    za, zb = GZ0 - 0.00035 * k, GZ0 - 0.00035 * (k + 1)
+    bm = bmesh.new()
+    cols = []
+    for i in range(31):
+        x = -gw / 2 + gw * i / 30
+        cols.append([bm.verts.new((x, -surf_y(x, z) - 0.00012, z)) for z in (zb, za)])
+    for c0, c1 in zip(cols, cols[1:]):
+        bm.faces.new([c0[0], c1[0], c1[1], c0[1]])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    for f in bm.faces:
+        f.smooth = False
+        if f.normal.y > 0: f.normal_flip()
+    add("spill%d" % k, bm)
 
 # ── the blue status line above the base: across the front and round both corners ──
 LZ0, LZ1 = 0.0068, 0.0094
@@ -502,6 +571,12 @@ def material(key):
 
 MAT = {k: material(k) for k in MATS}
 body_ob = to_ob(BODY, "wifi6 body", [MAT["body"], MAT["vent"]])
+scoop_ob = to_ob(SCOOP_PRISM, "scoop", [MAT["inset"]])
+floor_ob = to_ob(SCOOP_FLOOR, "scoop floor", [MAT["inset"]])
+mod = scoop_ob.modifiers.new("floor", "BOOLEAN"); mod.operation = "INTERSECT"; mod.object = floor_ob; mod.solver = "EXACT"
+mod = body_ob.modifiers.new("scoop", "BOOLEAN"); mod.operation = "DIFFERENCE"; mod.object = scoop_ob
+mod.solver = "EXACT"; mod.material_mode = "TRANSFER"
+for ob in (scoop_ob, floor_ob): ob.hide_set(True); ob.hide_render = True
 for bm, mat in cutters:
     cob = to_ob(bm, "cut", [MAT[mat]])
     mod = body_ob.modifiers.new("cut", "BOOLEAN"); mod.operation = "DIFFERENCE"; mod.object = cob
@@ -554,6 +629,16 @@ def clean_names(path):
 
 
 clean_names(OUT)
+if globals().get("KEEP"):
+    # leave the build in the open scene, in its own collection, for a look in the viewport
+    col = bpy.data.collections.get("wifi6 build") or bpy.data.collections.new("wifi6 build")
+    if col.name not in bpy.context.scene.collection.children:
+        bpy.context.scene.collection.children.link(col)
+    for ob in list(col.objects):
+        col.objects.unlink(ob)
+    for ob in objs:
+        bpy.context.scene.collection.objects.unlink(ob); col.objects.link(ob)
+    made[:] = [d for d in made if d not in objs and not (isinstance(d, bpy.types.Material) and d.users)]
 # leave a live session as it was
 for d in made:
     if isinstance(d, bpy.types.Object):
