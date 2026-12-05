@@ -293,7 +293,7 @@ const DEVICES = [
     specs: [["Models", "SAX1V1K (Askey), SAX1V1R (Sercomm), SAX1V1S (Sagemcom)"], ["Standard", "WiFi 6 (802.11ax)"], ["Bands", "2.4 and 5 GHz"], ["Idle power", "9.5 – 10 W"]],
     src: [SRC.energy, SRC.manuals] },
   {
-    id: "wifi5", name: "WiFi 5 Router", group: "routers",
+    id: "wifi5", name: "WiFi 5 Router", group: "routers", faced: true,
     lit: "Spectrum's WiFi 5 Wave 2 router. Several manufacturers made it under a range of model numbers, and WiFi 5 extenders pair with it.",
     specs: [["Models", "RAC2V1K (Askey), RAC2V1A, RAC2V1S, SAC2V1K and others"], ["Standard", "WiFi 5 Wave 2 (802.11ac)"], ["Bands", "2.4 and 5 GHz"], ["Idle power", "8 – 10 W (RAC2V1K: 10 W)"]],
     src: [SRC.energy, SRC.manuals] },
@@ -450,8 +450,9 @@ function prepare(it, gltf) {
     else if (/base trim/i.test(n)) { o.material = o.material.clone(); o.material.emissive = new THREE.Color(0x2d6bff); o.material.emissiveIntensity = 1.1; }
     if (!front && /Reset|embossed logo|lettering|LED|status light/i.test(n)) front = o;
   });
-  /* turn the device so its logo, reset ring or light faces the viewer when it loads */
-  if (front) {
+  /* turn the device so its logo, reset ring or light faces the viewer when it loads
+     (models built facing the viewer, with their logo off centre, opt out with faced) */
+  if (front && !it.d.faced) {
     content.updateMatrixWorld(true);
     const c = new THREE.Box3().setFromObject(front).getCenter(new THREE.Vector3());
     if (Math.abs(c.x) + Math.abs(c.z) > 1e-3) it.face.rotation.y = -Math.atan2(c.x, c.z);
