@@ -209,6 +209,7 @@ p { margin: 0; }
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
 /* ───────────────────────── data ───────────────────────── */
@@ -411,6 +412,8 @@ const items = DEVICES.map((d, i) => {
 
 const loader = new GLTFLoader();
 loader.setMeshoptDecoder(MeshoptDecoder);
+/* the rebuilt models are Draco-compressed straight out of Blender; the decoder only loads if one asks for it */
+loader.setDRACOLoader(new DRACOLoader().setDecoderPath("https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/draco/gltf/"));
 const statusEl = document.getElementById("status");
 let loaded = 0;
 
