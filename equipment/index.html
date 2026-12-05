@@ -305,6 +305,8 @@ const DEVICES = [
     src: [SRC.mduRouter, SRC.mduFcc, SRC.ready, SRC.manuals] },
   {
     id: "wifi6", name: "WiFi 6 Router", group: "routers",
+    /* the lit Spectrum badge is its status light; the blue band at the foot is only painted */
+    lightRoles: { badge: "status", status: "paint" },
     lit: "The Advanced WiFi 6 router, built by three manufacturers to one design. It runs on the 2.4 and 5 GHz bands.",
     specs: [["Models", "SAX1V1K (Askey), SAX1V1R (Sercomm), SAX1V1S (Sagemcom)"], ["Standard", "WiFi 6 (802.11ax)"], ["Bands", "2.4 and 5 GHz"], ["Idle power", "9.5 – 10 W"]],
     src: [SRC.energy, SRC.manuals] },
@@ -472,9 +474,16 @@ function prepare(it, gltf) {
     o.userData.item = items.indexOf(it);
     const n = (o.material && o.material.name) || "";
     /* the same status-light treatment the dashboard viewer uses; a device with a light chart drives them */
-    /* (the WiFi 6 router's lit badge is a logo, not a status light: it keeps its steady glow) */
-    const role = /activity/i.test(n) ? "act" : /link light/i.test(n) ? "link" : /badge/i.test(n) ? "badge"
+    let role = /activity/i.test(n) ? "act" : /link light/i.test(n) ? "link" : /badge|frosted lens/i.test(n) ? "badge"
       : /LED|status light/i.test(n) ? "status" : /base trim/i.test(n) ? "trim" : null;
+    /* a device can say which of its parts really light up (lightRoles), and which are only paint */
+    if (role && it.d.lightRoles && role in it.d.lightRoles) role = it.d.lightRoles[role];
+    if (role === "paint") {
+      /* matte paint: no glow, even one baked into the model's material */
+      o.material = o.material.clone(); o.material.emissive.set(0); o.material.emissiveMap = null; o.material.emissiveIntensity = 0;
+      o.material.color.set(0x0a2f8a); o.material.roughness = Math.max(o.material.roughness, 0.6);
+      role = null;
+    }
     if (role) {
       o.material = o.material.clone();
       if (role !== "act" && role !== "link") { o.material.emissive = new THREE.Color(0x2d6bff); o.material.emissiveIntensity = role === "trim" ? 1.1 : 3; }
