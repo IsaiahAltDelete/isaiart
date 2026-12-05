@@ -1,4 +1,4 @@
-# Builds the six remote-control models for /equipment.
+# Builds the remote-control models for /equipment.
 #
 #   F:/Blender/blender.exe -b --factory-startup -P equipment/tools/build_remotes.py -- <out_dir> [ids...]
 #
@@ -74,6 +74,11 @@ MATS = {
     "petal": ("Graphite • grip pad recess", (0.008, 0.008, 0.009), 0.6, 0.0),
     "raised": ("Graphite • raised back logo", (0.018, 0.018, 0.02), 0.32, 0.0),
     "sticker": ("Black foil • back sticker", (0.006, 0.006, 0.007), 0.22, 0.3),
+    "xumogray": ("Charcoal gray • satin ABS", (0.03, 0.031, 0.034), 0.42, 0.0),
+    "xumokey": ("Rubber • near-black keys", (0.012, 0.012, 0.013), 0.52, 0.0),
+    "lbbody": ("White • gloss ABS", (0.74, 0.74, 0.72), 0.32, 0.0),
+    "lbkey": ("Rubber • dark gray keys", (0.035, 0.036, 0.038), 0.5, 0.0),
+    "xgreen": ("Green • home ring", (0.05, 0.45, 0.12), 0.4, 0.0),
 }
 _matcache = {}
 def material(key):
@@ -785,6 +790,45 @@ class Remote:
         elif kind == "playpause":
             self.flat(play_shape(u * 0.32, u * 0.42), X - u * 0.17, Y, 0, y0, mat)
             f(rrect(u * 0.09, u * 0.4, 1), X + u * 0.12); f(rrect(u * 0.09, u * 0.4, 1), X + u * 0.26)
+        elif kind == "dots3":
+            for dx in (-0.28, 0, 0.28): f(ellipse(u * 0.17, u * 0.17, 16), X + dx * u)
+        elif kind == "mic":
+            f(rrect(u * 0.26, u * 0.46, u * 0.13), X, Y - u * 0.12)
+            self.stroke(self.arcpath(X, Y - u * 0.06, u * 0.24, 0, 180, 16), u * 0.07, y0, mat)
+            self.stroke([(X, Y + u * 0.18), (X, Y + u * 0.36)], u * 0.07, y0, mat)
+            f(rrect(u * 0.28, u * 0.07, 1), X, Y + u * 0.37)
+        elif kind == "home":
+            f(round_poly([(0, -0.38 * u), (0.38 * u, -0.04 * u), (0.27 * u, -0.04 * u), (0.27 * u, 0.32 * u),
+                          (0.08 * u, 0.32 * u), (0.08 * u, 0.1 * u), (-0.08 * u, 0.1 * u), (-0.08 * u, 0.32 * u),
+                          (-0.27 * u, 0.32 * u), (-0.27 * u, -0.04 * u), (-0.38 * u, -0.04 * u)], 1.5))
+        elif kind == "larrow":
+            self.stroke([(X - u * 0.3, Y), (X + u * 0.32, Y)], u * 0.09, y0, mat)
+            self.stroke([(X - u * 0.04, Y - u * 0.26), (X - u * 0.3, Y), (X - u * 0.04, Y + u * 0.26)], u * 0.09, y0, mat)
+        elif kind == "gear":
+            self.stroke(self.arcpath(X, Y, u * 0.2, 0, 360, 28)[:-1], u * 0.15, y0, mat, closed=True)
+            for k in range(8):
+                a = 45 * k
+                c, s_ = math.cos(math.radians(a)), math.sin(math.radians(a))
+                self.flat(rrect(u * 0.15, u * 0.15, 1), X + c * u * 0.32, Y + s_ * u * 0.32, a, y0, mat)
+        elif kind in ("spk", "volup", "voldn", "mutex", "spkwave"):
+            o = 0 if kind == "spk" else -0.12 * u
+            f(rrect(u * 0.14, u * 0.24, 1), X - u * 0.2 + o)
+            f(round_poly([(-0.13 * u, -0.08 * u), (0.12 * u, -0.28 * u), (0.12 * u, 0.28 * u), (-0.13 * u, 0.08 * u)], 1), X - u * 0.02 + o)
+            if kind == "volup":
+                f(rrect(u * 0.26, u * 0.07, 1), X + u * 0.28); f(rrect(u * 0.07, u * 0.26, 1), X + u * 0.28)
+            elif kind == "voldn":
+                f(rrect(u * 0.26, u * 0.07, 1), X + u * 0.28)
+            elif kind == "mutex":
+                self.stroke([(X + u * 0.16, Y - u * 0.13), (X + u * 0.4, Y + u * 0.13)], u * 0.07, y0, mat)
+                self.stroke([(X + u * 0.16, Y + u * 0.13), (X + u * 0.4, Y - u * 0.13)], u * 0.07, y0, mat)
+            elif kind == "spkwave":
+                for rr in (0.16, 0.3):
+                    self.stroke(self.arcpath(X + o, Y, u * rr, -45, 45, 10), u * 0.06, y0, mat)
+        elif kind == "access":
+            f(ellipse(u * 0.15, u * 0.15, 14), X, Y - u * 0.34)
+            self.stroke([(X - u * 0.34, Y - u * 0.17), (X, Y - u * 0.11), (X + u * 0.34, Y - u * 0.17)], u * 0.08, y0, mat)
+            self.stroke([(X, Y - u * 0.13), (X, Y + u * 0.08)], u * 0.11, y0, mat)
+            self.stroke([(X - u * 0.2, Y + u * 0.4), (X, Y + u * 0.06), (X + u * 0.2, Y + u * 0.4)], u * 0.08, y0, mat)
         else:
             raise ValueError(kind)
 
@@ -1520,7 +1564,118 @@ def rc122():
     return r
 
 
-BUILDERS = [sr002, silver, clikr5, urc2060, ur3, rc122]
+# ── Xumo ──
+# Traced from Xumo's support diagrams ("Get to know your Xumo Stream Box voice remote" and
+# "Get to know your Xumo Large Button remote"), rescaled so each remote's length is 1470 crop px.
+def xumo_back(r, y0, y1):
+    door = door_outline(r, y0, y1, 34, 40)
+    r.back_loop(door, 4)
+    r.back_poly([(r.cx + x, y1 - 34 + y) for x, y in rrect(56, 22, 9)], r.body_mat, h=0.003)
+
+def xumo_nav(r, X, Y, d, ok):
+    r.key("circle", X, Y, d + 8, mat="inset", H=0.006)
+    top = r.key("circle", X, Y, d, H=0.02)
+    r.stroke(r.arcpath(X, Y, ok / 2 + 7, 0, 360, 48)[:-1], 5, top, "inset", h=0.0008, closed=True)
+    r.key("circle", X, Y, ok, H=0.032)
+
+def ringed(r, X, Y, d, ring, **kw):
+    r.key("circle", X, Y, d + 12, mat=ring, H=0.012)
+    return r.key("circle", X, Y, d, **kw)
+
+def xumo_pr1():
+    # XUMORC-PR1: a straight capsule; settings gear top right, the four app keys in an arc
+    r = Remote("remote-xumo-pr1", 40, 1510, 200, [(40, 204), (1510, 204)], (150, 2.3), (150, 2.3), "xumogray")
+    r.keymat = "xumokey"
+    r.body([(40, 0.1), (100, 0.18), (300, 0.21), (800, 0.22), (1200, 0.22), (1420, 0.19), (1510, 0.1)], E=0.6)
+    xumo_back(r, 860, 1380)
+    r.key("pill", 80, 160, 78, 32, label="Input", cap=10)
+    r.key("pill", 200, 160, 32, 9, mat="irwin", H=0.004)
+    r.key("pill", 320, 160, 78, 32, label="Power", cap=10)
+    top = r.key("pill", 79, 308, 78, 181)
+    r.icon("volup", 79, 262, 34, top, "legend"); r.icon("voldn", 79, 355, 34, top, "legend")
+    r.key("circle", 200, 253, 71, icon="mutex", isz=36)
+    r.key("circle", 320, 257, 78, icon="gear", isz=36)
+    ringed(r, 200, 357, 80, "sky", icon="mic", isz=42)
+    r.key("circle", 320, 360, 78, icon="dots3", isz=38)
+    xumo_nav(r, 200, 572, 292, 122)
+    r.key("circle", 79, 750, 78, icon="larrow", isz=38)
+    r.key("circle", 320, 750, 78, icon="plus", isz=38)
+    ringed(r, 200, 802, 98, "silver", icon="home", isz=44)
+    for X, Y in ((82, 856), (318, 856), (151, 932), (253, 932)):
+        r.key("pill", X, Y, 82, 46)
+    subs = {"2": "ABC", "3": "DEF", "4": "GHI", "5": "JKL", "6": "MNO", "7": "PQRS", "8": "TUV", "9": "WXYZ"}
+    for i, n in enumerate("1234567890"):
+        X, Y = ((82, 200, 318)[i % 3], (1033, 1135, 1237)[i // 3]) if n != "0" else (200, 1337)
+        top = r.key("circle", X, Y, 78)
+        sub = subs.get(n, "Space" if n == "0" else None)
+        r.text(n, X, Y - (8 if sub else 0), 22, "legend", 0, top)
+        if sub: r.text(sub, X, Y + 20, 7, "legend", 0, top)
+    r.text("xumo", 200, 1432, 40, "legend", 0, None, "bold")
+    return r
+
+def xumo_pr3():
+    # PR3: the same capsule, wordmark at the top, no settings key, the app keys in a diamond
+    r = Remote("remote-xumo-pr3", 40, 1510, 200, [(40, 187), (1510, 187)], (180, 2.2), (166, 2.2), "xumogray")
+    r.keymat = "xumokey"
+    r.body([(40, 0.1), (100, 0.18), (300, 0.21), (800, 0.22), (1200, 0.22), (1420, 0.19), (1510, 0.1)], E=0.6)
+    xumo_back(r, 880, 1370)
+    r.text("xumo", 201, 120, 40, "legend", 0, None, "bold")
+    r.key("circle", 100, 196, 74, icon="power", isz=36)
+    r.key("circle", 201, 199, 11, mat="irwin", H=0.003)
+    r.key("circle", 302, 196, 74, icon="input", isz=36)
+    r.key("circle", 100, 296, 74, icon="dots3", isz=36)
+    r.key("circle", 201, 296, 74, icon="playpause", isz=38)
+    r.key("circle", 302, 296, 74, icon="mutex", isz=38)
+    xumo_nav(r, 201, 501, 292, 122)
+    r.key("circle", 100, 699, 74, icon="replay", isz=38)
+    ringed(r, 201, 699, 72, "xgreen", icon="home", isz=38)
+    top = r.key("pill", 302, 754, 77, 180)
+    r.icon("spkwave", 302, 702, 34, top, "legend"); r.icon("spk", 302, 806, 30, top, "legend")
+    ringed(r, 100, 805, 72, "red", icon="plus", isz=34)
+    ringed(r, 201, 805, 72, "sky", icon="mic", isz=40)
+    for X, Y in ((201, 903), (99, 953), (302, 953), (201, 1004)):
+        r.key("circle", X, Y, 76)
+    for i, n in enumerate("1234567890"):
+        X, Y = ((101, 201, 302)[i % 3], (1104, 1203, 1305)[i // 3]) if n != "0" else (201, 1406)
+        r.key("circle", X, Y, 76, label=n, cap=22)
+    return r
+
+def xumo_large():
+    # Large Button voice remote: a white slab with a squared top, dark keys, a silver diamond D-pad
+    r = Remote("remote-xumo-large", 40, 1510, 210, [(40, 205), (1510, 205)], (40, 4), (156, 2.2), "lbbody")
+    r.keymat = "lbkey"
+    r.body([(40, 0.14), (90, 0.21), (400, 0.24), (900, 0.25), (1300, 0.24), (1440, 0.2), (1510, 0.12)], E=0.6)
+    xumo_back(r, 880, 1380)
+    r.key("pill", 210, 68, 330, 24, mat="inset", H=0.003)
+    r.key("pill", 80, 132, 102, 61, mat="yellow", icon="dots3", isz=46, imat="ink")
+    r.key("pill", 210, 134, 44, 17, mat="irwin", H=0.004)
+    r.key("pill", 342, 132, 96, 56, icon="power", isz=40, outline=("yellow", 5))
+    for X, a, t, b in ((80, "plus", "VOL", "minus"), (342, "cup", "CH", "cdown")):
+        top = r.key("pill", X, 296, 90, 201)
+        r.icon(a, X, 242, 44, top, "legend"); r.text(t, X, 298, 20, "legend", 0, top); r.icon(b, X, 352, 44, top, "legend")
+    r.key("circle", 210, 229, 81, icon="mutex", isz=46)
+    r.key("circle", 210, 362, 81, label="Info", cap=15)
+    r.key("circle", 80, 465, 81, label="Guide", cap=13)
+    r.key("circle", 342, 465, 81, icon="search", isz=52)
+    r.key("diamond", 210, 612, 212, mat="silverface", H=0.022)
+    r.key("circle", 210, 612, 96, H=0.034)
+    r.key("circle", 80, 753, 81, icon="replay", isz=48)
+    r.key("circle", 342, 753, 81, icon="access", isz=54)
+    r.key("pill", 80, 858, 102, 64, icon="plus", isz=46)
+    r.key("circle", 210, 858, 108, icon="mic", isz=60)
+    r.key("pill", 342, 858, 102, 64, icon="home", isz=46)
+    top = r.key("pill", 210, 1010, 360, 76)
+    for X, ic in ((92, "rew"), (210, "playpause"), (330, "ff")):
+        r.icon(ic, X, 1010, 52, top, "legend")
+    for i, n in enumerate("1234567890"):
+        X, Y = ((80, 210, 342)[i % 3], (1093, 1176, 1259)[i // 3]) if n != "0" else (210, 1342)
+        r.key("pill", X, Y, 102, 64, label=n, cap=30)
+    r.key("circle", 80, 1342, 72, label="Input", cap=11)
+    r.text("xumo", 210, 1424, 42, "ink", 0, None, "bold")
+    return r
+
+
+BUILDERS = [sr002, silver, clikr5, urc2060, ur3, rc122, xumo_pr1, xumo_pr3, xumo_large]
 
 def main():
     os.makedirs(OUT, exist_ok=True)

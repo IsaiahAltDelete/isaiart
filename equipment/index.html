@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Equipment</title>
-<meta name="description" content="Twenty-two spinning 3D models of Spectrum home equipment: modems, WiFi routers, extenders, battery backups, Xumo Stream Boxes and TV remotes. Click one for what it is and its specs.">
+<meta name="description" content="Twenty-five spinning 3D models of Spectrum home equipment: modems, WiFi routers, extenders, battery backups, Xumo Stream Boxes and TV remotes. Click one for what it is and its specs.">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -189,12 +189,12 @@ p { margin: 0; }
 </script>
 </head>
 <body>
-<canvas id="stage" tabindex="-1" aria-label="Twenty-two spinning pieces of Spectrum home equipment. Select one to inspect it."></canvas>
+<canvas id="stage" tabindex="-1" aria-label="Twenty-five spinning pieces of Spectrum home equipment. Select one to inspect it."></canvas>
 <nav class="picker" id="picker" aria-label="Inspect a device"></nav>
 <button class="x" id="close" type="button" aria-label="Close readout">[esc] close</button>
 <button class="play" id="play" type="button" aria-pressed="false">[space] pause</button>
 <aside class="panel" id="panel" aria-live="polite"></aside>
-<div class="status" id="status" aria-hidden="true">loading 0/22</div>
+<div class="status" id="status" aria-hidden="true">loading 0/25</div>
 <form class="search" id="search" role="search" onsubmit="return false">
   <label for="q">&gt; find</label>
   <input type="search" id="q" placeholder="modem, remote, SAX2V1S…" autocomplete="off" spellcheck="false" aria-label="Search equipment">
@@ -234,6 +234,8 @@ const SRC = {
   clikr: ["Program your remote: CLIKR-5 UR5U-8780L / 8790L", "https://www.spectrum.net/support/remote/universal-clikr-5-ur5u-8780l-8790l"],
   ur3: ["Program your remote: UR3-SR3M/UR3-SR3S", "https://www.spectrum.net/support/remote/ur3-sr3mur3-sr3s"],
   rc122: ["Program your remote: Philips RC122", "https://www.spectrum.net/support/remote/philips-rc122"],
+  xumoVoice: ["Get to know your Xumo Stream Box voice remote", "https://support.xumo.com/hc/en-us/articles/35144766197140-Get-to-know-your-Xumo-Stream-Box-voice-remote"],
+  xumoLarge: ["Get to know your Xumo Large Button remote", "https://support.xumo.com/hc/en-us/articles/36510389275412-Get-to-know-your-Xumo-Large-Button-remote"],
   mdu: ["Spectrum D3.1 MDU Modem User Guide", "https://manuals.plus/spectrum/d3-1-mdu-modem-manual"],
   mduFcc: ["FCC ID H8NMAX2V1K (WiFi 6E MDU Router)", "https://fccid.io/H8NMAX2V1K"],
   cablelabs: ["Charter equipment energy table (CableLabs)", "https://energy.cablelabs.com/?p=544"],
@@ -355,6 +357,21 @@ const DEVICES = [
     lit: "A Philips remote made for Time Warner Cable. It comes programmed for the TWC set-top box and runs most TVs, DVD players, VCRs and audio devices with four-digit codes. Its keys are backlit, and the LIGHT key turns that on or off.",
     specs: [["Model", "RC122"], ["Made for", "Time Warner Cable"], ["Devices", "AUX, DVD, VCR, TV, CBL"], ["Batteries", "2 AA"], ["Setup codes", "4 digits"]],
     src: [SRC.rc122] },
+  {
+    id: "remote-xumo-pr1", name: "Xumo Voice Remote (PR1)", group: "remotes",
+    lit: "The voice remote that ships with the Xumo Stream Box. You can tell it from the PR3 by the gear-shaped Settings key at the top right and the four app keys set in an arc under Home. Press and hold the mic key and speak to search or change channels.",
+    specs: [["Model", "XUMORC-PR1"], ["Pairs with", "Xumo Stream Box"], ["Voice", "Press and hold the mic key"], ["Apps", "Four shortcut keys in an arc"], ["Tells it apart", "Gear Settings key, top right"]],
+    src: [SRC.xumoVoice, SRC.xumo] },
+  {
+    id: "remote-xumo-pr3", name: "Xumo Voice Remote (PR3)", group: "remotes",
+    lit: "The later Xumo Stream Box voice remote. It drops the Settings key, moves the Xumo wordmark to the top, adds Play/Pause beside Quick Access, and sets the four app keys in a diamond. Home, Add and the mic key each wear a coloured ring.",
+    specs: [["Model", "PR3"], ["Pairs with", "Xumo Stream Box"], ["Voice", "Press and hold the mic key"], ["Apps", "Four shortcut keys in a diamond"], ["Tells it apart", "No Settings key; wordmark at the top"]],
+    src: [SRC.xumoVoice, SRC.xumo] },
+  {
+    id: "remote-xumo-large", name: "Xumo Large Button Remote", group: "remotes",
+    lit: "An advanced voice remote for the Xumo Stream Box with large, easy-to-see keys, a full channel rocker, Guide and Info, a transport bar and an Accessibility Settings key for captions and voice guidance. Press and release the mic key, then speak within 2.5 seconds.",
+    specs: [["Pairs with", "Xumo Stream Box"], ["Voice", "Press, release, speak within 2.5 s"], ["Extras", "Accessibility key, Guide, Info, CH rocker"], ["Transport", "Rewind, Play/Pause, Fast-forward"]],
+    src: [SRC.xumoLarge, SRC.xumo] },
 ];
 
 
@@ -386,7 +403,8 @@ scene.add(new THREE.HemisphereLight(0xffffff, 0x666666, 0.9));
 /* Relative footprint in the grid, so a plug-in pod does not look as big as a tower router. */
 const MASS = { modem: 1, hitron: 1, "wall-modem": 0.95, fiber: 0.9, router: 1.05, wifi7: 1, wifi6e: 1, "wifi6e-wall": 0.95, wifi6: 1, wifi5: 1,
   extender: 0.92, pod: 0.72, backup: 0.85, "voice-backup": 0.85, "xumo-round": 0.78, "xumo-square": 0.78,
-  "remote-sr002": 1.1, "remote-1060bc": 1.1, "remote-clikr5": 1.1, "remote-urc2060": 1.1, "remote-ur3": 1.1, "remote-rc122": 1.1 };
+  "remote-sr002": 1.1, "remote-1060bc": 1.1, "remote-clikr5": 1.1, "remote-urc2060": 1.1, "remote-ur3": 1.1, "remote-rc122": 1.1,
+  "remote-xumo-pr1": 1.1, "remote-xumo-pr3": 1.1, "remote-xumo-large": 1.1 };
 const TILT = 0.2;
 
 /* Soft contact shadow, one per device. */
