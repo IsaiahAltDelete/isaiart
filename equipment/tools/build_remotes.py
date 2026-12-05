@@ -74,11 +74,12 @@ MATS = {
     "petal": ("Graphite • grip pad recess", (0.008, 0.008, 0.009), 0.6, 0.0),
     "raised": ("Graphite • raised back logo", (0.018, 0.018, 0.02), 0.32, 0.0),
     "sticker": ("Black foil • back sticker", (0.006, 0.006, 0.007), 0.22, 0.3),
-    "xumogray": ("Charcoal gray • satin ABS", (0.03, 0.031, 0.034), 0.42, 0.0),
-    "xumokey": ("Rubber • near-black keys", (0.012, 0.012, 0.013), 0.52, 0.0),
+    "xumogray": ("Charcoal gray • satin ABS", (0.034, 0.035, 0.038), 0.38, 0.0),
+    "xumokey": ("Near-black • gloss keys", (0.009, 0.009, 0.01), 0.28, 0.0),
+    "xumoink": ("Black • printed wordmark", (0.002, 0.002, 0.002), 0.3, 0.0),
     "lbbody": ("White • gloss ABS", (0.74, 0.74, 0.72), 0.32, 0.0),
     "lbkey": ("Rubber • dark gray keys", (0.035, 0.036, 0.038), 0.5, 0.0),
-    "xgreen": ("Green • home ring", (0.05, 0.45, 0.12), 0.4, 0.0),
+    "xgreen": ("Lime • home ring", (0.22, 0.62, 0.04), 0.35, 0.0),
 }
 _matcache = {}
 def material(key):
@@ -133,8 +134,15 @@ def arch(w, h, top=0.0, bot=0.0, r=None):
         out.append((u, v - top * f if v < 0 else v + bot * f))
     return out
 
-def pill(w, h):
-    return rrect(w, h, min(w, h) / 2 - 1e-3, 8)
+def pill(w, h, n=12):
+    r = min(w, h) / 2
+    a, b = (w / 2 - r, 0) if w >= h else (0, h / 2 - r)
+    pts = []
+    for cx, cy, a0 in ((a, b, -90 if w >= h else 0), (-a, -b, 90 if w >= h else 180)):
+        for k in range(n + 1):
+            t = math.radians(a0 + 180 * k / n)
+            pts.append((cx + r * math.cos(t), cy + r * math.sin(t)))
+    return dedupe(pts)
 
 def tri(w, h, r=4):
     return round_poly([(0, -h / 2), (w / 2, h / 2), (-w / 2, h / 2)], r)
@@ -801,6 +809,15 @@ class Remote:
             f(round_poly([(0, -0.38 * u), (0.38 * u, -0.04 * u), (0.27 * u, -0.04 * u), (0.27 * u, 0.32 * u),
                           (0.08 * u, 0.32 * u), (0.08 * u, 0.1 * u), (-0.08 * u, 0.1 * u), (-0.08 * u, 0.32 * u),
                           (-0.27 * u, 0.32 * u), (-0.27 * u, -0.04 * u), (-0.38 * u, -0.04 * u)], 1.5))
+        elif kind == "inputbox":
+            self.stroke([(X - u * 0.08, Y - u * 0.16), (X - u * 0.08, Y - u * 0.3), (X + u * 0.38, Y - u * 0.3),
+                         (X + u * 0.38, Y + u * 0.3), (X - u * 0.08, Y + u * 0.3), (X - u * 0.08, Y + u * 0.16)], u * 0.08, y0, mat)
+            self.stroke([(X - u * 0.4, Y), (X + u * 0.12, Y)], u * 0.08, y0, mat)
+            self.stroke([(X - u * 0.04, Y - u * 0.15), (X + u * 0.13, Y), (X - u * 0.04, Y + u * 0.15)], u * 0.08, y0, mat)
+        elif kind == "uturn":
+            arc = self.arcpath(X + u * 0.1, Y + u * 0.04, u * 0.19, -90, 90, 14)
+            self.stroke([(X - u * 0.22, Y - u * 0.15)] + arc + [(X - u * 0.12, Y + u * 0.23)], u * 0.09, y0, mat)
+            self.flat(tri(u * 0.3, u * 0.24, 1), X - u * 0.3, Y - u * 0.15, 270, y0, mat)
         elif kind == "larrow":
             self.stroke([(X - u * 0.3, Y), (X + u * 0.32, Y)], u * 0.09, y0, mat)
             self.stroke([(X - u * 0.04, Y - u * 0.26), (X - u * 0.3, Y), (X - u * 0.04, Y + u * 0.26)], u * 0.09, y0, mat)
@@ -812,7 +829,7 @@ class Remote:
                 self.flat(rrect(u * 0.15, u * 0.15, 1), X + c * u * 0.32, Y + s_ * u * 0.32, a, y0, mat)
         elif kind in ("spk", "volup", "voldn", "mutex", "spkwave"):
             o = 0 if kind == "spk" else -0.12 * u
-            f(rrect(u * 0.14, u * 0.24, 1), X - u * 0.2 + o)
+            f(rrect(u * 0.18, u * 0.26, 1), X - u * 0.21 + o)
             f(round_poly([(-0.13 * u, -0.08 * u), (0.12 * u, -0.28 * u), (0.12 * u, 0.28 * u), (-0.13 * u, 0.08 * u)], 1), X - u * 0.02 + o)
             if kind == "volup":
                 f(rrect(u * 0.26, u * 0.07, 1), X + u * 0.28); f(rrect(u * 0.07, u * 0.26, 1), X + u * 0.28)
@@ -1588,29 +1605,29 @@ def xumo_pr1():
     r.keymat = "xumokey"
     r.body([(40, 0.1), (100, 0.18), (300, 0.21), (800, 0.22), (1200, 0.22), (1420, 0.19), (1510, 0.1)], E=0.6)
     xumo_back(r, 860, 1380)
-    r.key("pill", 80, 160, 78, 32, label="Input", cap=10)
+    r.key("pill", 80, 160, 84, 36, label="Input", cap=14)
     r.key("pill", 200, 160, 32, 9, mat="irwin", H=0.004)
-    r.key("pill", 320, 160, 78, 32, label="Power", cap=10)
+    r.key("pill", 320, 160, 84, 36, label="Power", cap=14)
     top = r.key("pill", 79, 308, 78, 181)
     r.icon("volup", 79, 262, 34, top, "legend"); r.icon("voldn", 79, 355, 34, top, "legend")
     r.key("circle", 200, 253, 71, icon="mutex", isz=36)
     r.key("circle", 320, 257, 78, icon="gear", isz=36)
-    ringed(r, 200, 357, 80, "sky", icon="mic", isz=42)
+    ringed(r, 200, 357, 80, "sky", icon="mic", isz=42, imat="sky")
     r.key("circle", 320, 360, 78, icon="dots3", isz=38)
     xumo_nav(r, 200, 572, 292, 122)
     r.key("circle", 79, 750, 78, icon="larrow", isz=38)
     r.key("circle", 320, 750, 78, icon="plus", isz=38)
     ringed(r, 200, 802, 98, "silver", icon="home", isz=44)
-    for X, Y in ((82, 856), (318, 856), (151, 932), (253, 932)):
+    for X, Y in ((82, 853), (318, 853), (151, 922), (253, 922)):
         r.key("pill", X, Y, 82, 46)
     subs = {"2": "ABC", "3": "DEF", "4": "GHI", "5": "JKL", "6": "MNO", "7": "PQRS", "8": "TUV", "9": "WXYZ"}
     for i, n in enumerate("1234567890"):
-        X, Y = ((82, 200, 318)[i % 3], (1033, 1135, 1237)[i // 3]) if n != "0" else (200, 1337)
+        X, Y = ((82, 200, 318)[i % 3], (1012, 1110, 1208)[i // 3]) if n != "0" else (200, 1306)
         top = r.key("circle", X, Y, 78)
         sub = subs.get(n, "Space" if n == "0" else None)
         r.text(n, X, Y - (8 if sub else 0), 22, "legend", 0, top)
-        if sub: r.text(sub, X, Y + 20, 7, "legend", 0, top)
-    r.text("xumo", 200, 1432, 40, "legend", 0, None, "bold")
+        if sub: r.text(sub, X, Y + 21, 12, "legend", 0, top)
+    r.text("xumo", 200, 1400, 54, "xumoink", 0, None, "bold")
     return r
 
 def xumo_pr3():
@@ -1619,24 +1636,24 @@ def xumo_pr3():
     r.keymat = "xumokey"
     r.body([(40, 0.1), (100, 0.18), (300, 0.21), (800, 0.22), (1200, 0.22), (1420, 0.19), (1510, 0.1)], E=0.6)
     xumo_back(r, 880, 1370)
-    r.text("xumo", 201, 120, 40, "legend", 0, None, "bold")
+    r.text("xumo", 201, 118, 49, "xumoink", 0, None, "bold")
     r.key("circle", 100, 196, 74, icon="power", isz=36)
     r.key("circle", 201, 199, 11, mat="irwin", H=0.003)
-    r.key("circle", 302, 196, 74, icon="input", isz=36)
+    r.key("circle", 302, 196, 74, icon="inputbox", isz=40)
     r.key("circle", 100, 296, 74, icon="dots3", isz=36)
     r.key("circle", 201, 296, 74, icon="playpause", isz=38)
     r.key("circle", 302, 296, 74, icon="mutex", isz=38)
-    xumo_nav(r, 201, 501, 292, 122)
-    r.key("circle", 100, 699, 74, icon="replay", isz=38)
+    xumo_nav(r, 201, 501, 280, 118)
+    r.key("circle", 100, 699, 74, icon="uturn", isz=40)
     ringed(r, 201, 699, 72, "xgreen", icon="home", isz=38)
     top = r.key("pill", 302, 754, 77, 180)
-    r.icon("spkwave", 302, 702, 34, top, "legend"); r.icon("spk", 302, 806, 30, top, "legend")
+    r.icon("spkwave", 302, 702, 38, top, "legend"); r.icon("spk", 302, 806, 34, top, "legend")
     ringed(r, 100, 805, 72, "red", icon="plus", isz=34)
     ringed(r, 201, 805, 72, "sky", icon="mic", isz=40)
     for X, Y in ((201, 903), (99, 953), (302, 953), (201, 1004)):
         r.key("circle", X, Y, 76)
     for i, n in enumerate("1234567890"):
-        X, Y = ((101, 201, 302)[i % 3], (1104, 1203, 1305)[i // 3]) if n != "0" else (201, 1406)
+        X, Y = ((101, 201, 302)[i % 3], (1092, 1190, 1290)[i // 3]) if n != "0" else (201, 1388)
         r.key("circle", X, Y, 76, label=n, cap=22)
     return r
 
@@ -1647,31 +1664,32 @@ def xumo_large():
     r.body([(40, 0.14), (90, 0.21), (400, 0.24), (900, 0.25), (1300, 0.24), (1440, 0.2), (1510, 0.12)], E=0.6)
     xumo_back(r, 880, 1380)
     r.key("pill", 210, 68, 330, 24, mat="inset", H=0.003)
-    r.key("pill", 80, 132, 102, 61, mat="yellow", icon="dots3", isz=46, imat="ink")
+    r.key("pill", 80, 132, 102, 61, mat="yellow", icon="dots3", isz=62, imat="ink")
     r.key("pill", 210, 134, 44, 17, mat="irwin", H=0.004)
     r.key("pill", 342, 132, 96, 56, icon="power", isz=40, outline=("yellow", 5))
     for X, a, t, b in ((80, "plus", "VOL", "minus"), (342, "cup", "CH", "cdown")):
         top = r.key("pill", X, 296, 90, 201)
         r.icon(a, X, 242, 44, top, "legend"); r.text(t, X, 298, 20, "legend", 0, top); r.icon(b, X, 352, 44, top, "legend")
     r.key("circle", 210, 229, 81, icon="mutex", isz=46)
-    r.key("circle", 210, 362, 81, label="Info", cap=15)
-    r.key("circle", 80, 465, 81, label="Guide", cap=13)
+    r.key("circle", 210, 362, 81, label="Info", cap=20)
+    r.key("circle", 80, 465, 86, label="Guide", cap=19)
     r.key("circle", 342, 465, 81, icon="search", isz=52)
-    r.key("diamond", 210, 612, 212, mat="silverface", H=0.022)
+    r.key(None, 210, 612, 1, mat="silverface", H=0.022,
+          pts=[((x - y) / math.sqrt(2), (x + y) / math.sqrt(2)) for x, y in rrect(250, 250, 66, 8)])
     r.key("circle", 210, 612, 96, H=0.034)
-    r.key("circle", 80, 753, 81, icon="replay", isz=48)
+    r.key("circle", 80, 753, 81, icon="uturn", isz=52)
     r.key("circle", 342, 753, 81, icon="access", isz=54)
     r.key("pill", 80, 858, 102, 64, icon="plus", isz=46)
     r.key("circle", 210, 858, 108, icon="mic", isz=60)
     r.key("pill", 342, 858, 102, 64, icon="home", isz=46)
-    top = r.key("pill", 210, 1010, 360, 76)
+    top = r.key("pill", 210, 982, 360, 76)
     for X, ic in ((92, "rew"), (210, "playpause"), (330, "ff")):
-        r.icon(ic, X, 1010, 52, top, "legend")
+        r.icon(ic, X, 982, 52, top, "legend")
     for i, n in enumerate("1234567890"):
         X, Y = ((80, 210, 342)[i % 3], (1093, 1176, 1259)[i // 3]) if n != "0" else (210, 1342)
         r.key("pill", X, Y, 102, 64, label=n, cap=30)
-    r.key("circle", 80, 1342, 72, label="Input", cap=11)
-    r.text("xumo", 210, 1424, 42, "ink", 0, None, "bold")
+    r.key("circle", 80, 1342, 84, label="Input", cap=18)
+    r.text("xumo", 210, 1424, 56, "xumoink", 0, None, "bold")
     return r
 
 
