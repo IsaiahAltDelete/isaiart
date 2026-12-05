@@ -574,14 +574,16 @@ class Remote:
         """A seam groove drawn round a closed outline."""
         self.back_path(pts_px, wpx, mat, closed=True, **kw)
 
-    def back_text(self, s, X, Y, cap, mat, font="bold", surf=None, h=0.0012):
+    def back_text(self, s, X, Y, cap, mat, font="bold", surf=None, h=0.0012, left=False):
+        """left: X is where the line starts as read from behind (it runs toward smaller crop X), for small print."""
         surf = surf or self.backY
         # one flat plane at the highest point under the whole word, so no glyph sinks into a lobe or curve
         half = len(max(s.splitlines(), key=len)) * cap * 0.33
-        yb = max(surf(X + half * k / 6, Y + dy) for k in range(-6, 7) for dy in (-cap * 0.5, 0, cap * 0.5))
+        cx = X - half if left else X
+        yb = max(surf(cx + half * k / 6, Y + dy) for k in range(-6, 7) for dy in (-cap * 0.5, 0, cap * 0.5))
         cu = bpy.data.curves.new("t", "FONT")
         cu.body = s; cu.font = FONTS[font]
-        cu.align_x = "CENTER"; cu.align_y = "CENTER"
+        cu.align_x = "LEFT" if left else "CENTER"; cu.align_y = "CENTER"
         size = cap * self.s / 0.716
         cu.size = 1.0; cu.resolution_u = 3
         e = 0.004
@@ -1388,8 +1390,11 @@ def ur3():
     on = lambda X, Y: r.backY(X, Y) + 0.0014
     # printed instructions, left-aligned as read from the back (crop X runs the other way there)
     r.back_text("Quick Programming Instructions", 250, 878, 9, "legend", surf=on, h=0.0008)
-    for k, w in enumerate((156, 156, 146, 156, 110, 156, 156, 92)):
-        r.back_line((250 + 78, 912 + k * 32), (250 + 78 - w, 912 + k * 32), 5, "legend", surf=on, h=0.0008)
+    # small print instead of bars: left-aligned as read from the back, so each line's centre is half its width in
+    for k, t in enumerate(("1. Turn on the device to control.", "2. Hold SETUP until the LED", "   turns on, then release.",
+                           "3. Press the device key, then", "   enter its 4-digit code.", "4. Aim at the device and press",
+                           "   POWER. It turns off if", "   the code is right.")):
+        r.back_text(t, 250 + 78, 912 + k * 32, 7, "legend", font="reg", surf=on, h=0.0008, left=True)
     for t, x, y in (("T\nV", 150, 128), ("D\nV\nD", 252, 118), ("C\nB\nL", 354, 128)):
         r.key("oval", x, y, 52, 78, mat="lightkey", label=t, lmat="ink", cap=12 if len(t) == 3 else 10)
     for t, x, y, a in (("GUIDE", 142, 234, -8), ("MENU", 252, 220, 0), ("INFO", 362, 234, 8)):
@@ -1441,8 +1446,11 @@ def rc122():
     r.back_text("RC122", 226, 258, 28, "legend")
     r.back_text("To program the remote:", 226, 300, 14, "legend", font="reg", h=0.0022)
     on = lambda X, Y: r.backY(X, Y) + 0.0004
-    for k, w in enumerate((290, 270, 290, 250, 290, 200, 280)):
-        r.back_line((226 + w / 2, 334 + k * 20), (226 - w / 2, 334 + k * 20), 4, "legend", surf=on, h=0.0004)
+    for k, t in enumerate(("1. Turn on your TV. Press and hold SETUP", "    until the TV key blinks twice.",
+                           "2. Enter the 4-digit code for your TV brand.", "    The TV key blinks twice when it is stored.",
+                           "3. Point the remote at the TV and press", "    POWER. Repeat with the next code if it",
+                           "    does not turn off.")):
+        r.back_text(t, 226 + 145, 334 + k * 20, 9, "legend", font="reg", surf=on, h=0.0006, left=True)
     # battery door 37-68 %, 45 % of the width: flat top, U-shaped bottom, latch at the top
     door = [(226 - 88, 590), (226 + 88, 590)] + [(226 + 88 * math.cos(math.radians(a)), 952 + 88 * math.sin(math.radians(a))) for a in range(0, 181, 15)]
     r.back_poly(door, "rcdoor", h=0.0009, sink=0.002, fine=True)
