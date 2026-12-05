@@ -1,36 +1,38 @@
-# Builds the Spectrum fiber ONU (SONU: SONUV1H Humax / SONUV1S Sagemcom / SONUV1N Hitron) for /equipment.
+# Builds the Spectrum fiber ONU (SONU: SONUV1H Humax / SONUV1S Sagemcom / SONUV1N Hitron) for /equipment,
+# replacing build_onu.py.
 #
-#   F:/Blender/blender.exe -b --factory-startup -P equipment/tools/build_onu.py -- <out.glb>
+#   Run inside Blender (MCP or -b -P equipment/tools/build_fiber.py -- <out.glb>); writes models/fiber.glb.
 #
-# Compress before it goes in equipment/models/fiber.glb:
-#   npx -y @gltf-transform/cli@4.1.1 optimize in.glb out.glb --compress meshopt --texture-compress false --palette false
-#
-# Shape from Spectrum's "ONU Device Images" sheet and the SONU user guide (rear I/O drawing, top LED drawing):
-# a low box whose shell is one continuous band over the top and down both ends, like a "C" laid on its
-# side. The front is a plain wall under a big rolled bullnose with a strip of fine vent slots on its curve
-# (no recessed mouth: the user's photos of a wall-mounted unit show a solid slab); the back holds a rounded port panel (Power, Battery, 1G ATA, 10G Internet, Voice 1-2) over
-# a band of slots, with the fiber entry cap low on the left and the reset button low on the right. The top
-# is perforated with short front-to-back dashes mixed with round dots, thinning out toward the front, and a
-# glossy black base plate sits slightly proud under the matte shell. The status light runs along
-# the right-hand top edge from the front corner, with the Voice and Battery lights behind it; "Spectrum" is
-# moulded into the right end. Two rubber rails carry it.
+# Shape from the product render on the cover of Spectrum's "ONU (SONU) Modem" user guide, the guide's rear I/O
+# and top LED drawings: a low box whose shell is one band over the top and down both ends. At the front the
+# top rolls over in a big hood, and under it a grille of fine vertical slots sits back between the two end
+# walls, which run forward to the hood's face and frame it. The blue status light runs down the front edge of
+# the right-hand wall, following the hood; the Voice and Battery lights are slits on the right-hand top edge.
+# The top is perforated with front-to-back dashes that thicken toward the back, "Spectrum" is moulded into
+# the right end, and a gloss black plate sits under the matte shell on two rubber rails. The back holds a
+# rounded port panel (Power, Battery, 1G ATA, 10G Internet, Voice 1-2) over a band of slots, with the fiber
+# entry cap low on the left and the reset button low on the right.
 # Blender: up is +Z, the front faces -Y (glTF +Z after export, like the other models).
 
 import bpy, bmesh, math, os, random, sys
 from mathutils import Matrix
 
 ARGV = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-OUT = ARGV[0] if ARGV else os.path.join(os.path.dirname(__file__), "fiber.glb")
+OUT = ARGV[0] if ARGV else globals().get("OUT") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "models", "fiber.glb")
 
 W, D = 0.190, 0.138        # width (front edge) and depth; top view is 290 x 210 in the guide drawing
 FEET = 0.005               # rubber rails
 ZB, ZT = FEET, 0.042       # body bottom and top
 A = W / 2
-RF = 0.017                 # the bullnose: the roll of the top over the front
+RF = 0.0250                # the hood: the roll of the top over the front, down to about 40% of the height
 RS = 0.006                 # rounding of the other top edges
 RBOT = 0.0018              # rounding along the floor
-RPF, RPB = 0.0055, 0.011   # plan corner radii: tight at the front, softer at the back
-REC_F, REC_B = 0.0085, 0.007   # depth of the front mouth and of the back recess
+RPF, RPB = 0.0030, 0.011   # plan corner radii: tight at the front (the end walls' edges), softer at the back
+REC_F, REC_B = 0.0095, 0.007   # how far the grille sits back under the hood, and depth of the back recess
+T_END = 0.0034             # thickness of the end walls that frame the grille
+Z_LIP = ZT - RF + 0.0030   # the hood's lip, a little over its most forward point
+Z_HOOD = ZB + 0.61 * (ZT - ZB)   # the top of the grille, up under the hood
+Z_GR0 = ZB + 0.0028        # the grille's foot (the base plate shows under it)
 
 MATS = {
     "light": ("Blue • status light", (0.0, 0.05, 0.8), 0.23, 0.0),
@@ -134,17 +136,12 @@ BODY = loft([plan_ring(z) for z in zs], True, True)
 MOUTH_B = mouth(W - 0.010, ZB + 0.0010, ZT - 0.0055, 0.011, 0.0015)
 cutters = [(MOUTH_B, D / 2 - REC_B, D / 2 + 0.03)]
 
-# vent strip: fine slots across the bullnose curve, from just over the front wall to about half way round
-def lip_pt(x, ph, out):
-    return (x, -D / 2 + RF - (RF + out) * math.cos(ph), ZT - RF + (RF + out) * math.sin(ph))
-x = -A + RPF + 0.012
-while x < A - RPF - 0.012:
-    rows_ = []
-    for a in range(30, 55, 3):
-        ph = math.radians(a)
-        rows_.append([lip_pt(x + dx, ph, o) for dx, o in ((-0.00032, -0.0005), (0.00032, -0.0005), (0.00032, 0.00003), (-0.00032, 0.00003))])
-    add("vent", loft(rows_, True, True, False))
-    x += 0.0018
+# the grille: a recess under the hood between the end walls (cut below), with fine vertical slots in its back
+YG = -D / 2 + REC_F
+x = -A + T_END + 0.0040
+while x < A - T_END - 0.0035:
+    box(x - 0.00045, x + 0.00045, YG - 0.0004, YG + 0.0010, Z_GR0 + 0.0022, Z_HOOD - 0.0030, "vent")
+    x += 0.0021
 
 # glossy base plate under the shell, a hair proud of the walls
 def base_ring(z, grow):
@@ -158,16 +155,7 @@ def base_ring(z, grow):
 add("base", loft([base_ring(ZB - 0.0003, 0.0001), base_ring(ZB + 0.0006, 0.0005), base_ring(ZB + 0.0014, 0.0005), base_ring(ZB + 0.0018, -0.0002)], True, True))
 
 # ── top: a perforated plate inside a fine groove; dashes run front to back and thin out toward the hood ──
-TX, TY0, TY1 = A - RS - 0.004, -D / 2 + RF - 0.001, D / 2 - RS - 0.004
-gring = [(u, (TY0 + TY1) / 2 + v) for u, v in rr(2 * TX, TY1 - TY0, 0.010, 8)]
-gin = [(u * (1 - 0.0008 / TX), (TY0 + TY1) / 2 + (v - (TY0 + TY1) / 2) * (1 - 0.0008 / (TY1 - TY0) * 2)) for u, v in gring]
-bm = bmesh.new()
-o = [bm.verts.new((u, v, ZT + 0.00004)) for u, v in gring]; i_ = [bm.verts.new((u, v, ZT + 0.00004)) for u, v in gin]
-for k in range(len(o)):
-    j = (k + 1) % len(o)
-    bm.faces.new([o[k], o[j], i_[j], i_[k]])
-bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-add("dash", bm)
+TX, TY0, TY1 = A - RS - 0.003, -D / 2 + RF + 0.001, D / 2 - RS - 0.003
 
 random.seed(11)
 ux, uy = 0.0030, 0.0021
@@ -178,8 +166,8 @@ while y < TY1 - 0.004:
     t = (y - TY0) / (TY1 - TY0)
     x = -TX + 0.004                  # fixed columns, as in the guide drawing
     while x < TX - 0.004:
-        edge = 0.14 + 0.08 * math.sin(x * 40 + 1.3)
-        p = 0.0 if t < edge else min(0.62, 0.12 + (t - edge) * 1.2)
+        edge = 0.05 + 0.06 * math.sin(x * 40 + 1.3)
+        p = 0.0 if t < edge else min(0.74, 0.16 + (t - edge) * 1.5)
         if random.random() < p:
             L = random.choice((0.0014, 0.0022, 0.0030, 0.0042, 0.0055, 0.0068))
             if random.random() < 0.35: L = 0.0011       # a round dot among the slots
@@ -195,32 +183,8 @@ while y < TY1 - 0.004:
     taken = [(tx, ty1) for tx, ty1 in taken if ty1 > y - 0.002]
     y += uy; row += 1
 
-# ── lights: the status light pipe follows the hood down the front-right corner; Voice and Battery are
-# short slits behind it on the right-hand top edge ──
-bm = bmesh.new()
-rows_ = []
-for a in range(0, 91, 3):
-    ph = math.radians(a)
-    z = ZT - RF + RF * math.sin(ph)
-    cx, cy, r = corner_c(z, "fr")
-    row_ = []
-    t_ = math.radians(315)
-    nx, ny = math.cos(t_), math.sin(t_)
-    tx, ty = -ny, nx                                  # along the corner, so the pipe keeps one width
-    px0, py0 = cx + r * nx, cy + r * ny
-    for side, out in ((-1, -0.0004), (1, -0.0004), (1, 0.00025), (-1, 0.00025)):
-        # push out along the surface normal (mostly forward low down, mostly up at the top)
-        px_, py_ = px0 + tx * side * 0.0006, py0 + ty * side * 0.0006
-        row_.append(bm.verts.new((px_ + nx * out * math.cos(ph), py_ + ny * out * math.cos(ph), z + out * math.sin(ph))))
-    rows_.append(row_)
-for ra, rb in zip(rows_, rows_[1:]):
-    for i in range(4):
-        j = (i + 1) % 4
-        bm.faces.new([ra[i], ra[j], rb[j], rb[i]])
-bm.faces.new(rows_[0]); bm.faces.new(rows_[-1])
-bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-add("light", bm)
-
+# ── lights: Voice and Battery are short slits on the right-hand top edge; the status light is laid on
+# the right wall's front edge once the body exists (below) ──
 def edge_slit(y0, y1, mat):
     cx, cz = A - RS, ZT - RS
     ring = lambda y: [(cx + (RS + o) * math.cos(math.radians(a)), y, cz + (RS + o) * math.sin(math.radians(a)))
@@ -267,7 +231,7 @@ def side_logo(yc, zc, size):
     bm = loft([[(u, v, -0.00012 / size) for u, v in tri], [(u, v, 0.00012 / size) for u, v in tri]], True, True, False)
     me2 = bpy.data.meshes.new("tri"); bm.to_mesh(me2); bm.free()
     place(me2, M, "logo")
-side_logo(-D / 2 + 0.056, ZB + 0.42 * (ZT - ZB), 0.0105)
+side_logo(-D / 2 + 0.052, ZB + 0.45 * (ZT - ZB), 0.0118)
 
 # ── back: port panel over a slot band, fiber entry cap and reset button low down ──
 yb = D / 2 - REC_B
@@ -374,8 +338,54 @@ for outline, y0, y1 in cutters:
     with bpy.context.temp_override(object=body_ob, active_object=body_ob):
         bpy.ops.object.modifier_apply(modifier=mod.name)
     bpy.data.objects.remove(cob); bpy.data.meshes.remove(cme)
+# the grille recess: a section in (y, z) run between the end walls, its top corner rounded into the hood
+def recess_outline(n=8):
+    # the underside of the hood sweeps up from the lip to the grille's top on a soft corner
+    r = 0.0040
+    pts = [(-D / 2 - 0.02, Z_GR0), (YG, Z_GR0)]
+    for k in range(n + 1):
+        a = math.radians(90 * k / n)
+        pts.append((YG - r + r * math.cos(a), Z_HOOD - r + r * math.sin(a)))
+    pts.append((-D / 2 + 0.0035, Z_LIP + 0.0006))
+    pts.append((-D / 2 - 0.02, Z_LIP))
+    return pts
+sec = recess_outline()
+cbm = loft([[(xx, y, z) for y, z in sec] for xx in (-A + T_END, A - T_END)], True, True, False)
+cme = bpy.data.meshes.new("cut"); cbm.to_mesh(cme); cbm.free()
+cob = bpy.data.objects.new("cut", cme); bpy.context.scene.collection.objects.link(cob)
+mod = body_ob.modifiers.new("cut", "BOOLEAN"); mod.operation = "DIFFERENCE"; mod.object = cob; mod.solver = "EXACT"
+with bpy.context.temp_override(object=body_ob, active_object=body_ob):
+    bpy.ops.object.modifier_apply(modifier=mod.name)
+bpy.data.objects.remove(cob); bpy.data.meshes.remove(cme)
 body_ob.data.set_sharp_from_angle(angle=math.radians(35))
 bm = bmesh.new(); bm.from_mesh(body_ob.data); bpy.data.objects.remove(body_ob)
+
+# the status light: a strip laid on the right wall's front edge, from the top down the hood, found by casting
+# onto the finished shell from in front
+from mathutils import Vector
+from mathutils.bvhtree import BVHTree
+tree = BVHTree.FromBMesh(bm)
+XL, HW = A - T_END / 2, 0.0008
+rows_ = []
+for k in range(0, 31):
+    ph = math.radians(8 + 84 * k / 30)                     # 8 deg (low on the hood) to 92 (just onto the top)
+    d = Vector((0, -math.cos(ph), math.sin(ph)))          # outward normal of the hood at this angle
+    o = Vector((0, -D / 2 + RF, ZT - RF)) + d * (RF + 0.01)
+    row_ = []
+    for u, lift in ((-HW, -0.0003), (HW, -0.0003), (HW, 0.00022), (-HW, 0.00022)):
+        hit = tree.ray_cast(Vector((XL + u, o.y, o.z)), -d, 0.05)
+        p = hit[0] if hit[0] is not None else Vector((XL + u, o.y, o.z)) - d * 0.01
+        row_.append(p + d * lift)
+    rows_.append(row_)
+lb = bmesh.new()
+vr = [[lb.verts.new(p) for p in r] for r in rows_]
+for ra, rb in zip(vr, vr[1:]):
+    for i in range(4):
+        j = (i + 1) % 4
+        lb.faces.new([ra[i], ra[j], rb[j], rb[i]])
+lb.faces.new(vr[0]); lb.faces.new(vr[-1][::-1])
+bmesh.ops.recalc_face_normals(lb, faces=lb.faces)
+add("light", lb)
 add("body", bm)
 
 # ── export ──
