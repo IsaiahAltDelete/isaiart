@@ -166,12 +166,16 @@ def grow(pts, d):
     return out
 
 
-# the front panel is a squircle about 70% of the face: a thin gloss frame round a matte face, the LED bar below it
-FRONT_O = arch(0.0361, 0.0210, 0.1210, 0.0300, 0.0270)     # the gloss frame's outer edge
-FRONT_I = arch(0.0340, 0.0235, 0.1185, 0.0275, 0.0245)     # the matte face inside it
-BACK_O = arch(0.0327, 0.0250, 0.1170, 0.0280, 0.0240)
+# the front panel is a squircle about 70% of the face: a gloss-black frame round a matte face, deeper at the foot,
+# where the LED bar sits in it under the face (as in the guide's front render)
+FRONT_O = arch(0.0361, 0.0125, 0.1210, 0.0300, 0.0230)     # the gloss frame's outer edge
+FRONT_I = arch(0.0314, 0.0240, 0.1165, 0.0255, 0.0200)     # the matte face inside it
+# the back: a gloss-black frame round a matte gray panel carrying braille, the Power legend and the jack
+BACK_O = arch(0.0327, 0.0150, 0.1170, 0.0280, 0.0220)
+BACK_I = arch(0.0290, 0.0185, 0.1135, 0.0245, 0.0190)
 D_GLOSS, D_GROOVE, D_FACE, D_BACK = 0.0012, 0.0022, 0.0005, 0.0015
-LED_Z = 0.0125                                          # the LED bar sits on the shell under the panel
+LED_Z = 0.0182                                          # the LED bar sits in the frame's foot, under the face
+D_PANEL = D_BACK - 0.0006                               # the back's gray panel stands this far below the skin
 JACK_R, JACK_Z, JACK_D = 0.0056, 0.0860, 0.0075          # power jack opening: radius, height, depth under the skin
 LIP_R = 0.0008                                          # the surround's edge rolls over on this radius
 
@@ -270,6 +274,8 @@ def build():
     gloss_m = mat("Piano black • inset surrounds", (0.004, 0.004, 0.005), 0.10)
     dark_m = mat("Socket & vent darkness", (0.0, 0.0, 0.0), 0.65)
     face_m = mat("Graphite • matte face", (0.010, 0.010, 0.011), 0.62)
+    panel_m = mat("Gray • matte back panel", (0.095, 0.10, 0.11), 0.7)
+    ring_m = mat("Red • power jack ring", (0.75, 0.10, 0.09), 0.4)
     trim_m = mat("Spectrum blue • base trim", (0.02, 0.12, 0.75), 0.35)
     tp = next(n for n in trim_m.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
     tp.inputs["Emission Color"].default_value = (0.05, 0.3, 1.0, 1); tp.inputs["Emission Strength"].default_value = 0.25
@@ -278,7 +284,7 @@ def build():
             pass
 
     body = to_ob(shell(), "backup shell", body_m)
-    for m in (gloss_m, dark_m, face_m):
+    for m in (gloss_m, dark_m, face_m, panel_m):
         body.data.materials.append(m)
 
     def cut(bm_a, bm_b, m, op="DIFFERENCE"):
@@ -295,6 +301,7 @@ def build():
     junk += cut(prism(-1, grow(FRONT_I, 0.0004), False), slab(-1, FRONT_I, D_GROOVE, None), dark_m)
     junk += cut(prism(-1, FRONT_I, False), slab(-1, FRONT_I, D_FACE, D_GROOVE + 0.0002), face_m, "UNION")
     junk += cut(prism(1, BACK_O, True), slab(1, BACK_O, D_BACK, None), gloss_m)
+    junk += cut(prism(1, BACK_I, False), slab(1, BACK_I, D_PANEL, D_BACK + 0.0002), panel_m, "UNION")
     # the power jack's opening, inside its red ring: the kept socket, pin and lip sit down in it
     jack = [(JACK_R * math.cos(2 * math.pi * k / 64), JACK_Z + JACK_R * math.sin(2 * math.pi * k / 64)) for k in range(64)]
     junk += cut(prism(1, jack, False), slab(1, jack, JACK_D, None, 24, 24), dark_m)
@@ -320,15 +327,58 @@ def build():
                 w.y += (OLD_B - 0.0016) - (skin(w.x, w.z) - D_FACE) - 0.0009   # standing 1.2 mm proud
             elif name.startswith("Blue • status"):                           # the LED bar: onto the shell below
                 w.z += LED_Z - 0.0205
-                w.y = -(skin(w.x, w.z) - 0.0003) + (w.y + 0.0525)   # 0.8 mm proud of the shell
+                w.y = -(skin(w.x, w.z) - D_GLOSS + 0.0003) + (w.y + 0.0525)   # just proud of the frame's floor
             elif w.y > 0.03 and w.z > 0.003:                                   # jack, cable, legends: the back
                 w.y -= OLD_B - B
                 if name.startswith("Warm white"):                             # the legends sit on the panel floor
-                    w.y = skin(-w.x, w.z) - D_BACK + 0.00008
+                    w.y = skin(-w.x, w.z) - D_PANEL + 0.00008
             elif name.startswith(("Rubber", "Power red", "Nickel")):         # the rest of the cable follows
                 w.y -= OLD_B - B
             v.co = inv @ w
+    braille(panel_m)
+    jack_ring(ring_m)
     return body
+
+
+# "Power" in braille (capital sign, p, o, w, e, r), raised dots on the gray panel above its legend
+BRAILLE = ((6,), (1, 2, 3, 4), (1, 3, 5), (2, 4, 5, 6), (1, 5), (1, 2, 3, 5))
+BR_Z, BR_PITCH, BR_DOT, BR_R = 0.1055, 0.0068, 0.0026, 0.00078
+
+
+def jack_ring(m, r0=JACK_R + 0.0004, r1=JACK_R + 0.0016, n=64):
+    """the red ring printed round the power jack, a hair proud of the gray panel."""
+    bm = bmesh.new()
+    ring = []
+    for r in (r0, r1):
+        for lift in (0.00005, 0.00025):
+            ring.append([bm.verts.new(to3(1, r * math.cos(2 * math.pi * k / n),
+                                          JACK_Z + r * math.sin(2 * math.pi * k / n),
+                                          skin(r * math.cos(2 * math.pi * k / n), JACK_Z + r * math.sin(2 * math.pi * k / n)) - D_PANEL + lift))
+                         for k in range(n)])
+    (ib, it), (ob, ot) = ring[:2], ring[2:]
+    for a, b in ((it, ot), (ob, ib), (ot, ob), (ib, it)):
+        for k in range(n):
+            bm.faces.new((a[k], a[(k + 1) % n], b[(k + 1) % n], b[k]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    to_ob(bm, "backup jack ring", m)
+
+
+def braille(m):
+    bm = bmesh.new()
+    u0 = -BR_PITCH * (len(BRAILLE) - 1) / 2 - BR_DOT / 2
+    for c, dots in enumerate(BRAILLE):
+        for d in dots:
+            col, row = (d - 1) // 3, (d - 1) % 3
+            u = u0 + c * BR_PITCH + col * BR_DOT
+            z = BR_Z - row * BR_DOT
+            w = skin(u, z) - D_PANEL - 0.0003
+            geom = bmesh.ops.create_uvsphere(bm, u_segments=10, v_segments=6, radius=BR_R)
+            vs = geom["verts"]
+            bmesh.ops.scale(bm, vec=(1, 0.75, 1), verts=vs)
+            bmesh.ops.translate(bm, vec=Vector(to3(1, u, z, w)), verts=vs)
+    for f in bm.faces:
+        f.smooth = True
+    to_ob(bm, "backup braille", m)
 
 
 def export(path=OUT):
