@@ -22,8 +22,9 @@ OUT = globals().get("OUT") or os.path.join(HERE, "..", "models", "backup.glb")
 COL = "backup build"
 
 # ── the shell ──
-# the wide face is the front: a squat pebble, about 3/4 as wide as it is tall (checked against a photo of it beside the WiFi 7 router) and two thirds as deep as wide
-A, B, NSE = 0.0520, 0.0400, 3.2        # half width (X, across the front), half depth (Y), plan squareness
+# the wide face is the front: a squat pebble, 0.74 as wide as it is tall, trim included (measured off the front render in Spectrum's WiFi 7 Router with
+# Backup user guide, and a TV photo of it beside the router) and two thirds as deep as wide
+A, B, NSE = 0.0503, 0.0400, 3.2        # half width (X, across the front), half depth (Y), plan squareness
 Z_BOT, Z_FULL0 = 0.0030, 0.020         # the shell starts tucked in on the base and is full size by Z_FULL0
 Z_FULL1, Z_TOP = 0.092, 0.1360         # ...holds it to Z_FULL1, then domes over to Z_TOP
 P_TOP, P_BOT = 2.6, 2.6                # profile squareness of the dome and the foot
@@ -166,9 +167,9 @@ def grow(pts, d):
 
 
 # the front panel is a squircle about 70% of the face: a thin gloss frame round a matte face, the LED bar below it
-FRONT_O = arch(0.0373, 0.0210, 0.1210, 0.0300, 0.0270)     # the gloss frame's outer edge
-FRONT_I = arch(0.0351, 0.0235, 0.1185, 0.0275, 0.0245)     # the matte face inside it
-BACK_O = arch(0.0338, 0.0250, 0.1170, 0.0280, 0.0240)
+FRONT_O = arch(0.0361, 0.0210, 0.1210, 0.0300, 0.0270)     # the gloss frame's outer edge
+FRONT_I = arch(0.0340, 0.0235, 0.1185, 0.0275, 0.0245)     # the matte face inside it
+BACK_O = arch(0.0327, 0.0250, 0.1170, 0.0280, 0.0240)
 D_GLOSS, D_GROOVE, D_FACE, D_BACK = 0.0012, 0.0022, 0.0005, 0.0015
 LED_Z = 0.0125                                          # the LED bar sits on the shell under the panel
 JACK_R, JACK_Z, JACK_D = 0.0056, 0.0860, 0.0075          # power jack opening: radius, height, depth under the skin
