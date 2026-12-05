@@ -1,5 +1,5 @@
 # Builds Spectrum's main cable boxes for /equipment: the Spectrum 101 (HD receiver) and the Spectrum 201
-# (HD DVR), Humax 101-H / 201-H and Technicolor 101-T / 201-T.
+# (HD DVR), Humax 101-H / 201-H, from their FCC external photos.
 #
 #   Run inside Blender (MCP, with MODEL / OUT globals) or -b -P equipment/tools/build_stb.py -- <101|201> <out.glb>
 #
