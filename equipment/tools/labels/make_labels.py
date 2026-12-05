@@ -261,32 +261,35 @@ def wall_router():
     save(L, "wifi6e-wall-serial")
 
 
-# ── WiFi 6: wide black arch label with a white barcode strip and QR (rotated on the tower) ──
+# ── WiFi 6: tall black sticker on the ledge inside the side port scoop ──
 def wifi6_back():
-    """A long dome-topped black panel on the left side of the tower, printed sideways (the guide
-    draws it reading top to bottom down the side). The content sits toward the flat-bottom end."""
-    w, h = 68, 30
-    L = Label(w, h, bg=BLACK, ink=WHITE, radius=1.4, shape="arch", arch=13)
+    """The black sticker on the front ledge of the WiFi 6's side port scoop (owner photos of SAX1V1K
+    units): a white barcode strip across its top reads level; everything under it is printed sideways,
+    reading bottom to top, with the QR toward the top and the model number at the bottom corner."""
+    w, h = 20, 86
+    L = Label(w, h, bg=BLACK, ink=WHITE, radius=1.0)
+    # the white strip: one barcode over serial, MAC and hardware version
+    L.box(1.2, 1.2, w - 2.4, 9.0, 0, fill=WHITE, radius=0.4)
+    L.barcode(2.0, 1.9, w - 4.0, 2.4, "60KW2447039175", color=INK)
+    L.text(2.0, 5.6, "Serial:  60KW2447039175", 1.05, SB, "ls", color=INK, max_w=w - 4.0)
+    L.text(2.0, 7.2, "MAC:  90:D3:CF:4A:6E:12", 1.05, SB, "ls", color=INK, max_w=w - 4.0)
+    L.text(w - 2.0, 8.8, "HW Version: 7.3", 1.0, R, "rs", color=INK)
+    # the sideways part, drawn level on its own strip (reading left to right) and turned a quarter
+    T = Label(74, w, bg=BLACK, ink=WHITE, radius=0)
+    T.text(2.5, 18.9, "SAX1V1K", 1.1, R, "ls")
     x = 14.0
-    # white strip with two vertical barcodes (serial, MAC)
-    L.box(x, 3.4, 8.6, 24.6, 0, fill=WHITE, radius=0.4)
-    for k, data in enumerate(("4K2309A118842", "A0B549F213C8")):
-        strip = Label(22.0, 2.9, bg=WHITE, ink=INK, radius=0)
-        strip.barcode(0, 0, 22.0, 2.9, data)
-        im = strip.im.rotate(90, expand=True)
-        L.im.paste(im.convert(L.im.mode), (round((x + 1.1 + k * 3.5) * 16), round(4.7 * 16)))
-    x += 10.5
-    L.text(x, 6.3, "To Change WiFi name,\ndownload the app:", 1.25, R, "ls", spacing=0.18)
-    L.text(x, 9.3, "spectrum.net/getapp", 1.35, B, "ls")
-    L.box(x, 10.6, 14.6, 14.6, 0, fill=WHITE, radius=0.9)
-    L.qr(x + 0.8, 11.4, 13.0, "wifi6", color=INK)
-    x += 17.0
-    L.text(x, 13.6, "WiFi 6 Router", 2.9, SB, "ls")
-    L.text(x, 16.6, "Default WiFi Network Name:", 1.2, SB, "ls")
-    L.text(x, 18.6, "SpectrumSetup-4D", 1.6, SB, "ls")
-    L.text(x, 21.2, "Password:", 1.2, SB, "ls")
-    L.text(x, 23.2, "MeadowQuietLantern28", 1.6, SB, "ls", max_w=w - x - 2.5)
-    L.text(w - 3.0, 26.4, "SAX1V1K", 1.25, R, "rs")
+    T.text(x, 6.0, "WiFi 6 Router", 3.0, SB, "ls")
+    T.text(x, 8.9, "Default WiFi Network Name:", 1.25, SB, "ls")
+    T.text(x, 11.1, "SpectrumSetup-4D", 1.7, SB, "ls")
+    T.text(x, 13.4, "Password:", 1.25, SB, "ls")
+    T.text(x, 15.6, "meadowlantern428", 1.7, SB, "ls")
+    T.box(44.0, 2.0, 14.0, 14.0, 0, fill=WHITE, radius=0.8)
+    T.qr(44.7, 2.7, 12.6, "wifi6", color=INK)
+    T.text(60.0, 13.2, "To change WiFi name,", 1.05, R, "ls", max_w=13.0)
+    T.text(60.0, 14.7, "download the app:", 1.05, R, "ls", max_w=13.0)
+    T.text(60.0, 16.3, "spectrum.net/getapp", 1.1, B, "ls", max_w=13.0)
+    im = T.im.rotate(90, expand=True)
+    L.im.paste(im.convert(L.im.mode), (0, L.P(11.0)))
     save(L, "wifi6-back")
 
 

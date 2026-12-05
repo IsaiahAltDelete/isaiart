@@ -142,15 +142,11 @@ SPEC = {
         ],
     },
     "wifi6": {
-        "remove": [
-            dict(lo=(-0.0245, -0.013, 0.0015), hi=(0.0245, 0.013, 0.0021), objs=["1.001"]),
-            dict(lo=(-0.0245, -0.013, 0.0015), hi=(0.0245, 0.013, 0.0021), objs=["deep black cavity"]),
-        ],
+        # built by ../build_wifi6.py: the sticker sits on the wall in front of the port column, which curves
+        # back toward the front corner (20 degrees at the panel, 60 at the pocket); aimed at its middle
         "labels": [
-            # the long dome-topped panel on the left side, flat edge toward the back, read top to bottom
-            # its content end stops 2 mm above the body's parting line at z 81 mm, as the guide has it
-            dict(name="wifi6-back", center=(-0.07, 0.006, 0.134), normal=(-1, 0, 0), up=(0, -1, 0), w=0.102,
-                 reach=0.05, tol=0.02, nx=60, ny=24, rough=0.7),
+            dict(name="wifi6-back", center=(-0.03675, -0.0173, 0.098), normal=(-0.777, -0.629, 0), up=(0, 0, 1), w=0.018,
+                 reach=0.015, tol=0.005, nx=24, ny=60, rough=0.6),
             dict(name="wifi6-foot", center=(0, 0, 0), normal=DOWN, up=TOWARD_BACK, w=0.084, nx=60, ny=40),
         ],
     },

@@ -102,10 +102,10 @@
   "shape": "rect"
  },
  "wifi6-back": {
-  "w": 68,
-  "h": 30,
-  "radius": 1.4,
-  "shape": "arch"
+  "w": 20,
+  "h": 86,
+  "radius": 1.0,
+  "shape": "rect"
  },
  "wifi6-foot": {
   "w": 84,
