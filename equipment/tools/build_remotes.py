@@ -77,8 +77,6 @@ MATS = {
     "xumogray": ("Charcoal gray • satin ABS", (0.034, 0.035, 0.038), 0.38, 0.0),
     "xumokey": ("Near-black • gloss keys", (0.009, 0.009, 0.01), 0.28, 0.0),
     "xumoink": ("Black • printed wordmark", (0.002, 0.002, 0.002), 0.3, 0.0),
-    "strap": ("Yellow • woven wrist strap", (0.78, 0.5, 0.02), 0.85, 0.0),
-    "clasp": ("Yellow • strap slider", (0.7, 0.44, 0.02), 0.4, 0.0),
     "lbbody": ("White • gloss ABS", (0.74, 0.74, 0.72), 0.32, 0.0),
     "lbkey": ("Rubber • dark gray keys", (0.035, 0.036, 0.038), 0.5, 0.0),
     "xgreen": ("Lime • home ring", (0.22, 0.62, 0.04), 0.35, 0.0),
@@ -1659,45 +1657,6 @@ def xumo_pr3():
         r.key("circle", X, Y, 76, label=n, cap=22)
     return r
 
-def wrist_strap(r, X, rise=0.44, half=0.13, wid=0.085, th=0.014, N=72):
-    """A flat woven loop leaving the top end at crop column X, with a slider where its two legs meet."""
-    x0, ztop = r.W(X, r.top)
-    z0 = ztop - 0.03                       # the legs start inside the end cap
-    pts = []
-    for k in range(N + 1):
-        t = 2 * math.pi * k / N
-        e = (1 - math.cos(t)) / 2
-        pts.append((x0 + half * math.sin(t) * math.sqrt(e), z0 + rise * e))
-    bm = bmesh.new()
-    rings = []
-    for i, (x, z) in enumerate(pts):
-        a, b = pts[max(i - 1, 0)], pts[min(i + 1, N)]
-        tx, tz = b[0] - a[0], b[1] - a[1]
-        l = math.hypot(tx, tz) or 1.0
-        mx, mz = -tz / l, tx / l
-        rings.append([bm.verts.new((x + mx * th / 2 * su, sw * wid / 2, z + mz * th / 2 * su))
-                      for su, sw in ((1, 1), (-1, 1), (-1, -1), (1, -1))])
-    for ra, rb in zip(rings, rings[1:]):
-        for j in range(4):
-            f = bm.faces.new([ra[j], ra[(j + 1) % 4], rb[(j + 1) % 4], rb[j]]); f.smooth = True
-    for ring in (rings[0], rings[-1]):
-        bm.faces.new(ring)
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    r.add("strap", bm)
-    # the slider bead that cinches the loop, just above the end cap
-    zc = ztop + 0.07
-    bm = bmesh.new()
-    rs = []
-    for z, k in ((zc - 0.028, 0.86), (zc - 0.02, 1.0), (zc + 0.02, 1.0), (zc + 0.028, 0.86)):
-        rs.append([bm.verts.new((x0 + 0.042 * k * math.cos(2 * math.pi * j / 20), 0.062 * k * math.sin(2 * math.pi * j / 20), z))
-                   for j in range(20)])
-    for ra, rb in zip(rs, rs[1:]):
-        for j in range(20):
-            f = bm.faces.new([ra[j], ra[(j + 1) % 20], rb[(j + 1) % 20], rb[j]]); f.smooth = True
-    bm.faces.new(rs[0]); bm.faces.new(rs[-1])
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    r.add("clasp", bm)
-
 def xumo_large():
     # Large Button voice remote: a white slab with a squared top, dark keys, a silver diamond D-pad
     r = Remote("remote-xumo-large", 40, 1510, 210, [(40, 205), (1510, 205)], (40, 4), (156, 2.2), "lbbody")
@@ -1731,7 +1690,6 @@ def xumo_large():
         r.key("pill", X, Y, 102, 64, label=n, cap=30)
     r.key("circle", 80, 1342, 84, label="Input", cap=18)
     r.text("xumo", 210, 1424, 56, "xumoink", 0, None, "bold")
-    wrist_strap(r, 210)
     return r
 
 
