@@ -44,7 +44,7 @@ BACK, FRONT, DOWN = (0, 1, 0), (0, -1, 0), (0, 0, -1)
 UP, TOWARD_BACK = (0, 0, 1), (0, 1, 0)
 
 # remove: islands to delete, as islands_in() arguments. labels: decal() placements.
-def tower(legends, cred, bottom, foot, cred_w=0.0505, bottom_w=0.060, bottom_y=0.0025, cred_kind="cred"):
+def tower(legends, cred, bottom, foot, cred_w=0.0505, bottom_w=0.060, bottom_y=0.0025, cred_kind="cred", bottom_lift=0.00035):
     """The Invincible-style tower body (router, WiFi 7 router, WiFi 7 extender): a rounded panel at
     the top of the rear bay, a blue foot with a recessed sticker on the underside."""
     return {
@@ -59,7 +59,7 @@ def tower(legends, cred, bottom, foot, cred_w=0.0505, bottom_w=0.060, bottom_y=0
         ],
         "labels": [
             dict(name=cred, center=(0, 0.045, 0.1357), normal=BACK, up=UP, w=cred_w, rough=0.75, spec=0.15),
-            dict(name=bottom, center=(0, bottom_y, 0), normal=DOWN, up=TOWARD_BACK, w=bottom_w, lift=0.00035),
+            dict(name=bottom, center=(0, bottom_y, 0), normal=DOWN, up=TOWARD_BACK, w=bottom_w, lift=bottom_lift),
             dict(name=foot, around=bottom, nx=64, ny=56),
         ],
     }
@@ -94,13 +94,14 @@ def _word(text, x0, x1, z0, z1, cap=None, y0=0.035, y1=0.047):
     return (text, (x0 / 1000, y0, z0 / 1000), (x1 / 1000, y1, z1 / 1000), cap and cap / 1000)
 
 
-# The WiFi 5's rear legends, in the Segoe stand-in every other print uses. RESET is the size the
-# RAC2V1K guide has it, about 1.6 times the credentials label's small text; the rest keep their size.
+# The WiFi 5's rear legends, in the Segoe stand-in every other print uses, all on one 2 mm cap
+# height (the size the model's own print had; RESET alone was set smaller, which read as an accident)
 WIFI5_LEGENDS = dict(rows=[
-    _word("RESET", -4.2, 4.1, 156.4, 158.7, cap=1.05), _word("WPS", -2.9, 3.0, 145.4, 147.7),
-    _word("ETHERNET", -6.2, 6.1, 130.4, 132.6), _word("1", 10.8, 12.3, 120.0, 122.0),
-    _word("2", 10.8, 12.3, 106.0, 108.0), _word("3", 10.8, 12.3, 92.0, 94.0), _word("4", 10.8, 12.3, 78.0, 80.0),
-    _word("INTERNET", -5.4, 5.3, 66.0, 68.0), _word("USB", -2.2, 2.2, 46.8, 48.8)])
+    _word("RESET", -4.2, 4.1, 156.4, 158.7, cap=2.0), _word("WPS", -2.9, 3.0, 145.4, 147.7, cap=2.0),
+    _word("ETHERNET", -6.2, 6.1, 130.4, 132.6, cap=2.0), _word("1", 10.8, 12.3, 120.0, 122.0, cap=2.0),
+    _word("2", 10.8, 12.3, 106.0, 108.0, cap=2.0), _word("3", 10.8, 12.3, 92.0, 94.0, cap=2.0),
+    _word("4", 10.8, 12.3, 78.0, 80.0, cap=2.0),
+    _word("INTERNET", -5.4, 5.3, 66.0, 68.0, cap=2.0), _word("USB", -2.2, 2.2, 46.8, 48.8, cap=2.0)])
 # The extender's: one size for every word (its "Ethernet 10G" was set a fifth smaller, in another face),
 # in the face of the port numbers bay_marks sets beside them
 EXTENDER_LEGENDS = dict(rows=[
@@ -108,13 +109,23 @@ EXTENDER_LEGENDS = dict(rows=[
     _word("Ethernet 10G", 11.7, 20.3, 74.6, 76.2, cap=1.23), _word("Ethernet 2.5G", -21.3, -10.7, 53.4, 55.1, cap=1.23),
     _word("Power", 13.2, 18.6, 49.1, 50.9, cap=1.23)])
 
+# The CBE1V1K / SBE1V1K rear bay: the same five words as the extender's, set in the same face and size
+# so the router and its extender match side by side (boxes measured off the model's own print)
+# (each box is the print's extent plus 0.4 mm: faces_in() takes only faces wholly inside it)
+ROUTER_LEGENDS = dict(rows=[
+    _word("Reset", 13.4, 18.4, 95.9, 97.9, cap=1.23), _word("Ethernet 1G", -21.1, -11.0, 95.9, 97.9, cap=1.23),
+    _word("Internet 10G", 10.7, 21.3, 75.0, 77.1, cap=1.23), _word("Ethernet 2.5G", -21.5, -10.5, 53.3, 55.3, cap=1.23),
+    _word("Power", 13.1, 18.8, 49.0, 51.0, cap=1.23)])
+
 # remove: islands to delete, as islands_in() arguments. labels: decal() placements; a label with
 # around=<sticker> is a print laid round that sticker (its "hole" in labels.json lines them up).
 SPEC = {
-    "router": dict(tower("LAN number 1", "router-cred", "router-bottom", "router-foot", bottom_w=0.058),
-                   geometry=TOWER_REAR),
+    # the CBE1V1K foot's recess rim pokes through its bottom sticker at the usual 0.35 mm lift
+    "router": dict(tower("LAN number 1", "router-cred", "router-bottom", "router-foot", bottom_w=0.058,
+                         bottom_lift=0.0007),
+                   geometry=TOWER_REAR, legends=ROUTER_LEGENDS),
     "wifi7": dict(tower("LAN number 1", "wifi7-cred", "wifi7-bottom", "wifi7-foot", bottom_w=0.060),
-                  geometry=TOWER_REAR),
+                  geometry=TOWER_REAR, legends=ROUTER_LEGENDS),
     "extender": dict(tower("EBE1V1K", "extender-plate", "extender-bottom", "extender-foot", bottom_w=0.046),
                      geometry=EXTENDER_REAR, legends=EXTENDER_LEGENDS),   # the plate print is re-placed below, on the lengthened plate
     "wifi6e": {

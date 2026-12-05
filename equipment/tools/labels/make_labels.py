@@ -59,6 +59,20 @@ def code_rows(L, x0, x1, y, rows, bh, em, gap=0.55, lead=None, fname=B, fval=B, 
     return y + len(rows) * lead
 
 
+def wordmark(L, x, y, em, anchor="ls", color=None):
+    """Charter's wordmark as its render sets it: letter-spaced, with a circled (R) at cap height after it.
+    (x, y) is the baseline at the anchor's l/m/r end."""
+    c = tuple(color or L.ink)
+    s, track = "Charter Spectrum", em * 0.06
+    w = L.width(s, em, B) + track * (len(s) - 1)
+    d, gap = em * 0.66, em * 0.2
+    x0 = x - {"l": 0.0, "m": (w + gap + d) / 2, "r": w + gap + d}[anchor[0]]
+    L.text(x0, y, s, em, B, "l" + anchor[1], c, track=track)
+    rx = x0 + w + gap
+    L.d.ellipse([L.P(rx), L.P(y - em * 0.7), L.P(rx + d), L.P(y - em * 0.7 + d)], outline=c, width=max(1, L.P(em * 0.07)))
+    L.text(rx + d / 2, y - em * 0.7 + d / 2, "R", d * 0.62, B, "mm", c)
+
+
 def ul_mark(L, x, y, d, file_no=None, color=None, listed_em=None):
     """c-UL-us LISTED with the file number and I.T.E. beside it. (x, y) is the circle's top-left."""
     L.text(x - d * 0.08, y + d * 0.62, "c", d * 0.42, B, "rs", color)
@@ -171,11 +185,11 @@ def foot_text(name, w, h, model, hole, ink, layout="wifi7", maker="Askey Compute
         x0, x1 = cx - 36.0, cx + 36.0
         L.fcc(x0, y2 - 0.4, 3.4)
         lines(L, x0 + 7.2, y2 + 1.2, ["FOR INDOOR USE ONLY", "FCC ID: " + grantee + model], 1.3, B, lead=1.3)
-        L.text(cx + 1.0, y2 + 2.0, "Charter Spectrum ®", 1.6, B, "ms")
+        wordmark(L, cx + 1.0, y2 + 2.0, 1.6, "ms")
         lines(L, x1, y2 + 1.2, [maker, "Rating: " + rating, "Patent Pending"], 1.25, B, lead=1.3, anchor="rs")
         lines(L, cx, y2 + 7.4, PART15, 1.32, B, lead=1.3, anchor="ms")
     else:  # wifi6e
-        L.text(cx, hy - 14.6, "Charter Spectrum ®", 2.0, B, "ms")
+        wordmark(L, cx, hy - 14.6, 2.0, "ms")
         lines(L, cx, hy - 10.6, PROP, 1.32, B, lead=1.3, anchor="ms")
         ul_mark(L, hx - 15.5, hy + 0.6, 3.8, ul_file)
         L.weee(hx - 13.2, hy + 9.4, 7.0)
@@ -283,7 +297,7 @@ def wifi6_foot():
     L = Label(w, h, bg=(70, 72, 76), ink=(70, 72, 76), radius=0, shape="clear")
     cx = w / 2
     L.text(cx, 8.0, "SAX1V1K", 3.0, B, "ms")
-    L.text(cx, 11.6, "Charter Spectrum ®", 1.6, B, "ms")
+    wordmark(L, cx, 11.6, 1.6, "ms")
     lines(L, cx, 15.6, PROP, 1.3, B, lead=1.3, anchor="ms")
     y = 25.0
     ul_mark(L, cx - 23.0, y, 4.0, "E188325")
@@ -418,7 +432,7 @@ def case_print(name, model, rating, ink=(96, 98, 104), maker=None, ul_file="E313
                          "conditions: (1) this device may not cause harmful", "interference, and (2) this device must accept any",
                          "interference received, including interference that", "may cause undesired operation."], 1.5, B, lead=1.22)
     L.text(6.0, 27.4, model, 3.3, B, "ls")
-    L.text(6.0 + lw, 27.0, "Charter Spectrum ®", 1.5, B, "rs")
+    wordmark(L, 6.0 + lw, 27.0, 1.5, "rs")
     y = 31.0 + lh + 5.0
     lines(L, 6.0, y, ["PROPERTY OF CHARTER COMMUNICATIONS (SPECTRUM)",
                       "Equipment use is subject to Spectrum's service agreement,",
@@ -435,7 +449,7 @@ def case_print(name, model, rating, ink=(96, 98, 104), maker=None, ul_file="E313
     save(L, name, colors=4, hole=hole)
 
 
-def tower_print(name, model, rating, ink, maker=None):
+def tower_print(name, model, rating, ink, maker=None, ul_file="E313020"):
     """The same text for a slim tower's underside: the label runs along the length of the base with
     the FCC block and model number before it and the property notice, rating, UL and WEEE after it."""
     lw, lh = MODEM_LABEL
@@ -445,7 +459,7 @@ def tower_print(name, model, rating, ink, maker=None):
     em, lead = 1.4, 1.26
     x, bw = 3.0, 38.5
     L.text(x, 9.0, model, 3.4, B, "ls")
-    L.text(x, 12.4, "Charter Spectrum ®", 1.4, B, "ls")
+    wordmark(L, x, 12.4, 1.4, "ls")
     fw = L.fcc(x, 14.6, 2.7)
     lines(L, x + fw + 1.0, 16.2, ["TESTED TO COMPLY", "WITH FCC STANDARDS"], 1.2, B, lead=1.25)
     L.text(x, 21.6, "For Indoor Use Only", em, B, "ls")
@@ -453,8 +467,11 @@ def tower_print(name, model, rating, ink, maker=None):
     x = 108.5
     y = lines(L, x, 9.0, wrap(L, PROP_TEXT, em, B, bw), em, B, lead=lead)
     lines(L, x, y + 3.2, ["Rating: " + rating] + ([maker] if maker else []) + ["Patent Pending"], em, B, lead=lead)
-    ul_mark(L, x + 1.6, 33.0, 4.2, None)
-    L.weee(x + 15.5, 32.4, 7.4)
+    d, ux, uy = 3.8, x + 1.6, 29.6
+    ul_mark(L, ux, uy, d, None, listed_em=1.3)
+    for k, t in enumerate(("I.T.E.", ul_file, "AVC")):
+        L.text(ux + d / 2, uy + d + 1.3 * 0.95 + 1.3 * (k + 1), t, 1.2, B, "ms")
+    L.weee(x + 15.5, 30.4, 7.4)
     save(L, name, colors=4, hole=hole)
 
 
@@ -486,13 +503,21 @@ def hitron_back():
 
 
 def wall_modem_side():
-    L = Label(44, 13, bg=WHITE, ink=INK, radius=0.8)
-    L.text(1.6, 3.6, "D3.1 MDU Modem", 2.1, B, "ls")
-    L.barcode(1.6, 6.2, 18.0, 2.4, "NQ1230250061937")
-    L.text(1.6, 11.3, "Serial:", 1.2, SB, "ls"); L.text(19.6, 11.3, "NQ1230250061937", 1.2, SB, "rs")
-    code_rows(L, 23.0, 42.4, 0.9, [("CM MAC:", "9C3DCF6A10B4", "9C3DCF6A10B4"), ("MTA MAC:", "9C3DCF6A10B6", "9C3DCF6A10B6")],
-              2.4, 1.2, lead=5.6, fname=SB, fval=SB)
-    save(L, "wall-modem-side")
+    """The barcode strip on the top edge: only 13 mm tall, so it is drawn at twice the usual pixel
+    density and in bold; at 16 px/mm its 1.2 mm fields were two-pixel strokes that greyed out."""
+    import labelkit
+    px = labelkit.PX
+    labelkit.PX = px * 2
+    try:
+        L = Label(44, 13, bg=WHITE, ink=INK, radius=0.8)
+        L.text(1.6, 3.6, "D3.1 MDU Modem", 2.1, B, "ls")
+        L.barcode(1.6, 6.2, 18.0, 2.4, "NQ1230250061937")
+        L.text(1.6, 11.3, "Serial:", 1.2, B, "ls"); L.text(19.6, 11.3, "NQ1230250061937", 1.2, B, "rs")
+        code_rows(L, 23.0, 42.4, 0.9, [("CM MAC:", "9C3DCF6A10B4", "9C3DCF6A10B4"), ("MTA MAC:", "9C3DCF6A10B6", "9C3DCF6A10B6")],
+                  2.4, 1.2, lead=5.6, fname=B, fval=B)
+        save(L, "wall-modem-side")
+    finally:
+        labelkit.PX = px
 
 
 def main():
@@ -531,9 +556,9 @@ def main():
     modem_label("fiber-label", "Fiber Modem", "Vietnam",
                 [("WAN MAC:", "D8A75E0C41F2"), ("PON MAC:", "D8A75E0C41F0")], "HM2341N0C3209184")
     DARK = (150, 153, 158)
-    tower_print("modem-print", "ES2251", "12V 2.5A", DARK)
+    tower_print("modem-print", "ES2251", "12V 2.5A", DARK, ul_file="E328906")
     modem_rear()
-    tower_print("hitron-print", "EN2251", "12V 2.5A", DARK, maker="Hitron Technologies")
+    tower_print("hitron-print", "EN2251", "12V 2.5A", DARK, maker="Hitron Technologies", ul_file="E302427")
     case_print("fiber-print", "SONUV1H", "12V 2A", DARK, maker="Humax", ul_file="E246417")
     with open(os.path.join(OUT, "labels.json"), "w") as f:
         json.dump(MANIFEST, f, indent=1)
