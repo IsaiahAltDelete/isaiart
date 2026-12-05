@@ -1308,15 +1308,16 @@ def clikr5():
         r.text(t, x, 569, 7, "legend", 0, r.front - 0.01)
     for t, x, y in (("MUTE", 172, 572), ("LAST", 250, 572), ("FAV", 210, 610)):
         r.key("circle", x, y, 32, label=t, cap=6)
-    r.key("rrect", 212, 705, 270, 88, mat="inset", H=0.01)
+    # the On Demand well holds both rows whole, with a margin under the bottom keys before LIST (BHN photo)
+    r.key("rrect", 212, 718, 276, 128, mat="inset", H=0.01)
     P = r.front - 0.01
     r.text("DAY", 112, 680, 7, "legend", 0, P); r.text("DAY", 312, 680, 7, "legend", 0, P)
-    r.key("pill", 112, 700, 50, 22, icon="left", isz=18, y0=P)
-    r.key("pill", 312, 700, 50, 22, icon="right", isz=18, y0=P)
+    r.key("pill", 112, 698, 48, 26, icon="left", isz=18, y0=P)
+    r.key("pill", 312, 698, 48, 26, icon="right", isz=18, y0=P)
     r.key("rrect", 212, 690, 82, 42, mat="lightkey", label="ON\nDemand", lmat="ink", cap=9, y0=P)
     for t, x in (("MOVIES", 112), ("PRIMETIME", 212), ("KIDS", 312)):
-        r.text(t, x, 732, 7, "legend", 0, P)
-        r.key("oval", x, 752, 52, 22, y0=P)
+        r.text(t, x, 728, 7, "legend", 0, P)
+        r.key("oval", x, 752, 48, 28, y0=P)
     r.key("oval", 108, 815, 54, 28, icon="replay", isz=24)
     r.key("pill", 210, 813, 86, 30, mat="green", label="LIST", cap=8)
     r.key("oval", 316, 815, 54, 28, label="LIVE", cap=7)
