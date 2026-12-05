@@ -69,13 +69,37 @@ def link(ob):
 
 
 # ── the body's cross-section ──
+# side profile (owner photos r1, r6): the back is a straight upright; all the shape is in the front, which
+# bows out to its fullest a third of the way up, tucks in a little toward the base and draws in to the top
+REAR = D0 / 2
+ZM = 0.085                 # height of the fullest front
+FM, FB, FT = 0.050, 0.037, 0.029   # front reach at the fullest point, at the base, at the top
+
+
+def front(z):
+    if z <= ZM:
+        return FM - (FM - FB) * ((ZM - z) / ZM) ** 2
+    return FM - (FM - FT) * (min((z - ZM) / (H - ZM), 1.2)) ** 1.7
+
+
+def rear(z):
+    """the back: upright, with a faint 1.5 mm bow at the waist."""
+    return REAR + 0.0015 * math.sin(math.pi * min(max(z / H, 0.0), 1.0)) ** 2
+
+
+def yoff(z):
+    """the cross-section's centre moves toward the back where the front draws in."""
+    return (rear(z) - front(z)) / 2
+
+
 def half(z):
-    """half width and half depth of the shell at height z."""
+    """half width and half depth of the shell at height z (the section is centred on y = yoff(z))."""
+    d = rear(z) + front(z)
     if z <= ZS:
-        w, d = W0, D0
+        w = W0
     else:
         t = min((z - ZS) / (H - ZS), 1.2) ** 1.3
-        w, d = W0 + (WT - W0) * t, D0 + (DT - D0) * t
+        w = W0 + (WT - W0) * t
         w, d = w - 0.0006, d - 0.0006       # the upper shell sits a hair inside the lower one
     if z < RB:
         s = RB - math.sqrt(max(RB * RB - (RB - z) ** 2, 0.0))
@@ -90,20 +114,22 @@ def se(a, b, t):
 
 def ring(z, n=144, inset=0.0):
     a, b = half(z)
-    return [(*se(a - inset, b - inset, 2 * math.pi * k / n), z) for k in range(n)]
+    c = yoff(z)
+    return [(x, y + c, z) for x, y in (se(a - inset, b - inset, 2 * math.pi * k / n) for k in range(n))]
 
 
 def surf_x(y, z):
     """|x| of the shell surface at depth y and height z."""
     a, b = half(z)
-    q = min(abs(y) / b, 1.0)
+    q = min(abs(y - yoff(z)) / b, 1.0)
     return a * (1 - q ** NSE) ** (1 / NSE)
 
 
 def surf_y(x, z):
+    """how far forward (-y) the front surface reaches at x, z."""
     a, b = half(z)
     q = min(abs(x) / a, 1.0)
-    return b * (1 - q ** NSE) ** (1 / NSE)
+    return b * (1 - q ** NSE) ** (1 / NSE) - yoff(z)
 
 
 def loft(rings, cap0, cap1, smooth=True):
@@ -157,9 +183,9 @@ def top_z(y):
 
 
 def roll_r(y):
-    """the top edge rolls over in a radius that grows from 3 mm at the low front to 10 mm at the high back."""
+    """the top edge rolls over in a radius that grows from 7 mm at the low front to 10 mm at the high back."""
     t = min(max((y / (D0 / 2) + 1) / 2, 0.0), 1.0)
-    return 0.003 + 0.007 * t
+    return 0.007 + 0.003 * t
 
 
 def rolled_ring(z, n=144):
@@ -169,18 +195,19 @@ def rolled_ring(z, n=144):
         t = 2 * math.pi * k / n
         a, b = half(z)
         x, y = se(a, b, t)
-        zp = top_z(y)
+        zp = top_z(y + yoff(z))
         ze = min(z, zp)
         a, b = half(ze)
         x, y = se(a, b, t)
-        r = roll_r(y)
+        c = yoff(ze)
+        r = roll_r(y + c)
         d = ze - (zp - r)
         if d > 0:
             nx, ny = x / a ** 2, y / b ** 2
             L = math.hypot(nx, ny)
             kk = r - math.sqrt(max(r * r - d * d, 0.0))
             x, y = x - nx / L * kk, y - ny / L * kk
-        pts.append((x, y, ze))
+        pts.append((x, y + c, ze))
     return pts
 
 
@@ -538,7 +565,7 @@ for zz, out in ((LZ0, -0.0008), (LZ0, 0.00022), (LZ1, 0.00022), (LZ1, -0.0008)):
     row = []
     for x, y, _ in pts:
         a, b = half(zz)
-        nx, ny = x / a ** 2, y / b ** 2
+        nx, ny = x / a ** 2, (y - yoff(zz)) / b ** 2
         L = math.hypot(nx, ny)
         row.append(bm.verts.new((x + nx / L * out, y + ny / L * out, zz)))
     rows.append(row)
