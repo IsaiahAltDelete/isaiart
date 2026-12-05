@@ -47,7 +47,7 @@ MATS = {
     "white": ("White • RCA insulator", (0.80, 0.80, 0.78), 0.4, 0.0),
     "red": ("Red • RCA insulator", (0.62, 0.04, 0.03), 0.4, 0.0),
     "orange": ("Red-orange • power jack", (0.80, 0.16, 0.05), 0.4, 0.0),
-    "sticker": ("White • barcode sticker", (0.82, 0.83, 0.83), 0.6, 0.0),
+    "sticker": ("White • label stock", (0.86, 0.875, 0.89), 0.6, 0.0),
     "feet": ("Rubber • feet", (0.006, 0.006, 0.007), 0.8, 0.0),
 }
 parts = {}
@@ -154,7 +154,7 @@ def skyline(depth_left, depth_right, x_split, back_x1, back_rows):
         back[col] = back_rows if x < back_x1 and random.random() < 0.85 else 0
     return front, back
 if DVR:
-    FRONT_ROWS, BACK_ROWS = skyline(1, 5, 0.06 * W, -0.22 * W, 1)
+    FRONT_ROWS, BACK_ROWS = skyline(1, 7, 0.14 * W, -0.22 * W, 1)   # right third ~70 mm deep, centre ~45 mm
 else:
     FRONT_ROWS, BACK_ROWS = skyline(1, 3, 0.10 * W, -0.10 * W, 2)
 YF0, YB1 = -D / 2 + EDGE, D / 2 - EDGE
@@ -378,8 +378,8 @@ FOOT = [(sx * (A - 0.020), sy * (D / 2 - 0.018)) for sx in (-1, 1) for sy in (-1
 def bottom_keep(i, j, x, y):
     if y < -D / 2 + 0.045 * D / 0.168: return False                  # solid front band
     if x < -0.20 * W and y < fy(0.80) + 0.004: return False             # solid under the right-hand pad
-    for cx, cy, w, h in LAB + PADS:
-        if abs(x - cx) < w / 2 + 0.004 and abs(y - cy) < h / 2 + 0.004: return False
+    for (cx, cy, w, h), m in [(b, 0.004) for b in LAB] + [(b, 0.0075) for b in PADS]:   # pads: clear the lens tips (~3.5 mm) too
+        if abs(x - cx) < w / 2 + m and abs(y - cy) < h / 2 + m: return False
     return all(math.hypot(x - fx, y - fy) > 0.0115 for fx, fy in FOOT)
 lattice(on_bottom, -A + 0.008, A - 0.008, -D / 2 + 0.008, D / 2 - 0.008, bottom_keep)
 for n, (cx, cy, w, h) in enumerate(LAB):
@@ -410,7 +410,7 @@ for bxx, byy in BOSS:
     prism(on_bottom, [(bxx + u, byy + v) for u, v in circle(0.0035, 20)], -0.0002, 0.0009, "body", smooth=True)
     prism(on_bottom, [(bxx + u, byy + v) for u, v in circle(0.0013, 12)], 0.0005, 0.00095, "vent")
 for cx, cy, w, h in PADS:
-    prism(on_bottom, [(cx + u, cy + v) for u, v in rr(w, h, 0.001, 2)], -0.0002, 0.0004, "panel")
+    prism(on_bottom, [(cx + u, cy + v) for u, v in rr(w, h, 0.001, 2)], -0.0002, 0.00015, "panel")
 
 # ── feet ──
 for sx in (-1, 1):
