@@ -807,15 +807,27 @@ function frame(now) {
     it.scl += (it.tScl - it.scl) * k;
     const s = Math.max(0.0001, it.scl * (1 + it.hover * 0.06));
     it.root.position.copy(it.pos);
+    /* hovering a device in the grid makes it hop once and swing round to face you */
+    const hot = i === hovered && focused < 0 && !(down && down.item === i);
+    if (hot && !it.wasHot) it.hopAt = now;
+    it.wasHot = hot;
+    const ht = (now - (it.hopAt || -1e9)) / 420;
+    if (ht < 1 && !reduced) it.root.position.y += Math.sin(Math.PI * ht) * 0.12 * it.fitH * s;
     it.root.scale.setScalar(s);
     it.root.visible = s > 0.002;
     // a slow, steady turntable: about one turn every 16 s in the grid, a little slower when inspected
     const held = paused || now < (it.holdUntil || 0);
     const base = still || held ? 0 : reduced ? 0.2 : i === focused ? 0.3 : 0.4;
     /* a flick coasts to a stop when held, then the turntable eases back up to speed */
-    if (!down || down.item !== i) it.vel += (base - it.vel) * (1 - Math.exp(-dt * (held ? 3 : 1.6)));
-    if (still) it.vel = 0;
-    it.angle += it.vel * dt;
+    if (hot) {
+      /* ease to the nearest front-facing turn and hold there while the pointer stays on it */
+      it.vel = 0;
+      it.angle -= Math.atan2(Math.sin(it.angle), Math.cos(it.angle)) * (1 - Math.exp(-dt * 8));
+    } else {
+      if (!down || down.item !== i) it.vel += (base - it.vel) * (1 - Math.exp(-dt * (held ? 3 : 1.6)));
+      if (still) it.vel = 0;
+      it.angle += it.vel * dt;
+    }
     it.spin.rotation.y = it.angle;
     /* flip: held while open, eased back home (the short way round) once it is back in the grid */
     const dragging = down && down.item === i && down.moved;
