@@ -140,6 +140,14 @@ p { margin: 0; }
 .ctl summary::before { content: "+"; width: 1ch; }
 .ctl[open] summary::before { content: "-"; }
 .ctl summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.states { display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px; }
+.states button {
+  font: inherit; color: var(--ink); background: transparent; border: 1px solid var(--line); padding: 4px 9px; cursor: pointer;
+}
+.states button:hover { border-color: var(--ink); }
+.states button[aria-checked="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.states button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.lightnote { margin-top: 8px; font-size: 12px; color: var(--ink-2); min-height: 1.4em; }
 .note { margin-top: 22px; font-size: 12px; color: var(--ink-3); }
 .x {
   position: fixed; z-index: 6; top: 16px; right: 16px;
@@ -463,9 +471,15 @@ function prepare(it, gltf) {
     if (!o.isMesh) return;
     o.userData.item = items.indexOf(it);
     const n = (o.material && o.material.name) || "";
-    /* the same status-light treatment the dashboard viewer uses */
-    if (/LED|status light/i.test(n)) { o.material = o.material.clone(); o.material.emissive = new THREE.Color(0x2d6bff); o.material.emissiveIntensity = 3; }
-    else if (/base trim/i.test(n)) { o.material = o.material.clone(); o.material.emissive = new THREE.Color(0x2d6bff); o.material.emissiveIntensity = 1.1; }
+    /* the same status-light treatment the dashboard viewer uses; a device with a light chart drives them */
+    /* (the WiFi 6 router's lit badge is a logo, not a status light: it keeps its steady glow) */
+    const role = /activity/i.test(n) ? "act" : /link light/i.test(n) ? "link" : /badge/i.test(n) ? "badge"
+      : /LED|status light/i.test(n) ? "status" : /base trim/i.test(n) ? "trim" : null;
+    if (role) {
+      o.material = o.material.clone();
+      if (role !== "act" && role !== "link") { o.material.emissive = new THREE.Color(0x2d6bff); o.material.emissiveIntensity = role === "trim" ? 1.1 : 3; }
+      if (LIGHTS[it.d.id] && role !== "badge") (it.lights || (it.lights = [])).push({ o, role, base: o.material.color.clone() });
+    }
     if (!front && /Reset|embossed logo|lettering|LED|status light/i.test(n)) front = o;
   });
   /* turn the device so its logo, reset ring or light faces the viewer when it loads
@@ -489,6 +503,128 @@ function prepare(it, gltf) {
   it.ready = true;
 }
 
+
+/* ───────────────────────── status lights ─────────────────────────
+   Each modem and router can show the states on its maker's light chart. A state sets each light by role
+   (status, the glowing base trim, and the fiber unit's link and activity lights) to [colour, pattern] or
+   [colour, "alt", second colour]. Patterns: solid, blink (about 1 Hz), fast (about 4 Hz), pulse (a slow
+   breathe) and off. The base trim follows the status light, dimmer, unless a state says otherwise. */
+const C = { blue: 0x2d6bff, white: 0xf4f6ff, red: 0xff2a1a, amber: 0xffa010, green: 0x30e060, purple: 0x9a3cff };
+const S = (name, status, note, more) => ({ name, status, note, ...more });
+const OFF = [0, "off"], ON = [C.blue, "solid"], BOOT = [C.blue, "fast"], WAIT = [C.blue, "pulse"];
+const FW = [C.red, "alt", C.blue], NONET = [C.red, "pulse"];
+/* the common Spectrum router chart: solid blue online, fast blue starting up, pulsing blue connecting,
+   pulsing red no internet, red and blue taking turns while the firmware updates */
+const ROUTER = [
+  S("Online", ON, "Solid blue: connected to the internet."),
+  S("Starting up", BOOT, "Blinking blue: powering on."),
+  S("Connecting", WAIT, "Pulsing blue: connecting to the network."),
+  S("No internet", NONET, "Pulsing red: no internet connection."),
+  S("Updating", FW, "Red and blue in turn: updating firmware. Do not unplug it."),
+  S("Off", OFF, "No light: no power."),
+];
+const LIGHTS = {
+  /* the Online light of the front column */
+  modem: [
+    S("Online", ON, "Online light solid blue: connected over DOCSIS 3.1."),
+    S("Online 3.0", [C.white, "solid"], "Solid white: connected, but over DOCSIS 3.0."),
+    S("Starting up", BOOT, "Power light blinking blue: starting up."),
+    S("Connecting", [C.blue, "alt", C.white], "Blue and white in turn: connecting to the network."),
+    S("No network", OFF, "Online light off: no network access."),
+  ],
+  "wall-modem": [
+    S("Online", ON, "Status light solid blue: online."),
+    S("Online 3.0", [C.white, "solid"], "Solid white: online over DOCSIS 3.0."),
+    S("Starting up", BOOT, "Blinking blue: starting up."),
+    S("Connecting", WAIT, "Pulsing blue: connecting."),
+    S("Updating", FW, "Red and blue in turn: updating firmware."),
+    S("Off", OFF, "No light: no power."),
+  ],
+  /* the status light on top; the green and amber lights are the 10G port's speed and activity lights */
+  fiber: [
+    S("Online", ON, "Status solid blue: online. Port lights: green 10G link, amber blinking with traffic.", { link: [C.green, "solid"], act: [C.amber, "blink"] }),
+    S("Starting up", BOOT, "Blinking blue: starting up.", { link: OFF, act: OFF }),
+    S("Connecting", WAIT, "Pulsing blue: connecting.", { link: [C.green, "solid"], act: OFF }),
+    S("No internet", NONET, "Pulsing red: the fiber signal is not working.", { link: [C.green, "solid"], act: OFF }),
+    S("No fiber", [C.red, "alt", C.white], "Red and white in turn: no fiber signal.", { link: OFF, act: OFF }),
+    S("Off", OFF, "No light: no power.", { link: OFF, act: OFF }),
+  ],
+  router: [
+    ROUTER[0],
+    S("Backup mode", [C.white, "solid"], "Solid white: on the 5G backup connection."),
+    S("Weak backup", [C.white, "fast"], "Blinking white: poor cellular reception for backup."),
+    ROUTER[1], ROUTER[2],
+    S("Connection issue", NONET, "Pulsing red: a connectivity issue."),
+    ROUTER[4],
+    S("Router trouble", [C.red, "solid"], "Solid red: the router has a problem. Restart it."),
+    ROUTER[5],
+  ],
+  wifi7: [
+    ...ROUTER.slice(0, 3),
+    S("Not managed", NONET, "Pulsing red: online, but Spectrum cannot manage it remotely."),
+    ROUTER[4],
+    S("Router trouble", [C.red, "solid"], "Solid red: the router has a problem. Restart it."),
+    ROUTER[5],
+  ],
+  wifi6e: ROUTER,
+  "wifi6e-wall": [
+    ...ROUTER.slice(0, 5),
+    S("Hardware fault", [C.red, "solid"], "Solid red: hardware fault."),
+    S("Overheating", [C.red, "alt", C.white], "Red and white in turn: overheating."),
+    ROUTER[5],
+  ],
+  wifi6: [
+    ...ROUTER.slice(0, 5),
+    S("Overheating", [C.red, "alt", C.white], "Red and white in turn: overheating."),
+    ROUTER[5],
+  ],
+  /* the Wave 2 guide lists only these three */
+  wifi5: [ROUTER[0], S("Connecting", [C.blue, "blink"], "Blinking blue: connecting."), S("No internet", [C.red, "blink"], "Blinking red: no internet connection.")],
+  extender: [
+    S("Online", ON, "Solid blue: connected to the router."),
+    ROUTER[1], S("Connecting", WAIT, "Pulsing blue: connecting to the router."),
+    S("Locate", [C.blue, "alt", C.white], "Blue and white blinking: locate mode."),
+    S("Not managed", NONET, "Pulsing red: online, but Spectrum cannot manage it remotely."),
+    ROUTER[4],
+    S("Trouble", [C.red, "solid"], "Solid red: the extender has a problem."),
+    ROUTER[5],
+  ],
+  /* from Spectrum's plug-in extender guide, which does not name the MAPV1S */
+  pod: [
+    S("Online", OFF, "No light: connected. The light turns off once it is working."),
+    S("Connecting", [C.green, "pulse"], "Pulsing green: connecting."),
+    S("No internet", [C.white, "pulse"], "Pulsing white: no internet."),
+    S("Hardware issue", [C.red, "solid"], "Solid red: hardware issue."),
+  ],
+};
+function lightLevel(mode, t) {
+  switch (mode) {
+    case "off": return 0;
+    case "blink": return (t % 1) < 0.5 ? 1 : 0;
+    case "fast": return (t % 0.25) < 0.125 ? 1 : 0;
+    case "pulse": return 0.15 + 0.85 * (0.5 - 0.5 * Math.cos(t * Math.PI * 2 / 2.4));
+    default: return 1;
+  }
+}
+const _lc = new THREE.Color(), _off = new THREE.Color(0x15171b);
+function driveLights(it, now) {
+  const chart = LIGHTS[it.d.id];
+  if (!chart || !it.lights) return;
+  const st = chart[it.lightState || 0], t = now / 1000;
+  for (const L of it.lights) {
+    let spec = st[L.role];
+    if (!spec && L.role === "trim") spec = st.status && [st.status[0], st.status[1], st.status[2], 0.37];
+    const m = L.o.material;
+    if (!spec || spec[1] === "off") { m.emissiveIntensity = 0; m.color.copy(L.base).lerp(_off, 0.85); continue; }
+    let col = spec[0], lvl = 1;
+    if (spec[1] === "alt") col = (t % 1) < 0.5 ? spec[0] : spec[2];
+    else lvl = lightLevel(spec[1], t);
+    const peak = (spec[3] || 1) * (L.role === "trim" ? 3 : 3);
+    _lc.set(col);
+    m.emissive.copy(_lc); m.emissiveIntensity = peak * lvl;
+    m.color.copy(_off).lerp(_lc, 0.25 + 0.5 * lvl);
+  }
+}
 
 /* ───────────────────────── wrist strap ─────────────────────────
    A cord loop through the bottom end with a yellow cord lock on its two legs: a Verlet rope simulated in
@@ -717,6 +853,10 @@ function renderPanel(i) {
     `</div>` +
     L("sec", "// source") +
     L("src", d.src.map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join("<br>")) +
+    (LIGHTS[d.id] ? L("sec", "// status light") +
+      `<div class="states ln" style="--i:${n++}" role="radiogroup" aria-label="Status light">` +
+        LIGHTS[d.id].map((st, k) => `<button type="button" role="radio" data-light="${k}" aria-checked="${(items[i].lightState || 0) === k}">${esc(st.name)}</button>`).join("") +
+      `</div>` + L("lightnote", esc(LIGHTS[d.id][items[i].lightState || 0].note || "")) : "") +
     L("nav", `<button type="button" data-go="-1">&lt; prev</button><button type="button" data-go="1">next &gt;</button>` +
       `<button type="button" data-play>${paused ? "&#9654; play" : "&#10074;&#10074; pause"}</button><span class="hint">drag · scroll · ←/→ · esc</span>`) +
     /* the controls fold away until asked for */
@@ -757,6 +897,14 @@ const step = (dir) => { let j = focused; do { j = (j + dir + DEVICES.length) % D
 panel.addEventListener("click", (e) => {
   const b = e.target.closest("[data-go]"); if (b) step(+b.dataset.go);
   if (e.target.closest("[data-play]")) setPaused(!paused);
+  const ls = e.target.closest("[data-light]");
+  if (ls && focused >= 0) {
+    const it = items[focused], k = +ls.dataset.light;
+    it.lightState = k;
+    panel.querySelectorAll("[data-light]").forEach((b) => b.setAttribute("aria-checked", String(+b.dataset.light === k)));
+    const note = panel.querySelector(".lightnote");
+    if (note) note.textContent = LIGHTS[it.d.id][k].note || "";
+  }
 });
 closeBtn.addEventListener("click", () => focus(-1));
 addEventListener("keydown", (e) => {
@@ -998,6 +1146,7 @@ function frame(now) {
     }
     it.tilt.rotation.x = TILT + it.pitch;
     if (it.strap && it.root.visible) updateStrap(it, dt);
+    driveLights(it, now);
   });
   placeTag();
   renderer.render(scene, camera);
