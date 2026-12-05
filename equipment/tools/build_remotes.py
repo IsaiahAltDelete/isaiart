@@ -437,7 +437,9 @@ class Remote:
             # the last ring sits on the centre line, so the back closes without a cap
             self.add(mat, loft(rings, gi == 0, False))
         if window:
-            Ycut, mat = window
+            Ycut, mat = window[:2]
+            r0 = window[2] if len(window) > 2 else 4      # first ring: 0 also covers the key face
+            r1 = window[3] if len(window) > 3 else 2      # last back ring it reaches
             inside = [Y < Ycut for X, Y in base]
             n = len(base)
             start = next(i for i in range(n) if inside[i] and not inside[i - 1])
@@ -447,21 +449,26 @@ class Remote:
                 idx.append(i); i = (i + 1) % n
                 if i == start: break
             # rings from just round the front edge to part way up the back dome
-            sel = flat[4:tags["back2"] + 1]
+            sel = flat[r0:tags["back%d" % r1] + 1]
             zc = self.W(self.cx, Ycut + 120)[1]
             strips = []
-            for ring in sel:
+            for k, ring in enumerate(sel):
                 pts = []
+                lift = 0.0016 * max(0.0, 1 - (r0 + k) / 4)   # rings on or near the face stand off it
                 for i in idx:
                     x, y, z = ring[i]
                     v = Vector((x, z - zc)); v = v.normalized() * 0.0016 if v.length > 1e-9 else v
-                    pts.append((x + v.x, y, z + v.y))
+                    pts.append((x + v.x, y - lift, z + v.y))
                 strips.append(pts)
             bm = bmesh.new()
             vs = [[bm.verts.new(p) for p in row] for row in strips]
             for ra, rb in zip(vs, vs[1:]):
                 for j in range(len(idx) - 1):
                     f = bm.faces.new([ra[j], ra[j + 1], rb[j + 1], rb[j]]); f.smooth = True
+            if r0 == 0:
+                # the flat of the key face above the cut, closing the band between its two sides
+                row = strips[0]
+                bm.faces.new([bm.verts.new(p) for p in row])
             bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
             self.add(mat, bm)
 
@@ -1661,9 +1668,10 @@ def xumo_large():
     # Large Button voice remote: a white slab with a squared top, dark keys, a silver diamond D-pad
     r = Remote("remote-xumo-large", 40, 1510, 210, [(40, 205), (1510, 205)], (40, 4), (156, 2.2), "lbbody")
     r.keymat = "lbkey"
-    r.body([(40, 0.14), (90, 0.21), (400, 0.24), (900, 0.25), (1300, 0.24), (1440, 0.2), (1510, 0.12)], E=0.6)
+    # the smoked IR window: a flat black band across the top of the face that runs over the squared end
+    r.body([(40, 0.14), (90, 0.21), (400, 0.24), (900, 0.25), (1300, 0.24), (1440, 0.2), (1510, 0.12)], E=0.6,
+           window=(82, "irwin", 0, 4))
     xumo_back(r, 880, 1380)
-    r.key("pill", 210, 68, 330, 24, mat="inset", H=0.003)
     r.key("pill", 80, 132, 102, 61, mat="yellow", icon="dots3", isz=62, imat="ink")
     r.key("pill", 210, 134, 44, 17, mat="irwin", H=0.004)
     r.key("pill", 342, 132, 96, 56, icon="power", isz=40, outline=("yellow", 5))

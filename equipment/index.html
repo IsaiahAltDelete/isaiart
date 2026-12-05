@@ -381,7 +381,7 @@ const DEVICES = [
     specs: [["Model", "PR3"], ["Pairs with", "Xumo Stream Box"], ["Voice", "Press and hold the mic key"], ["Apps", "Four shortcut keys in a diamond"], ["Tells it apart", "No Settings key; wordmark at the top"]],
     src: [SRC.xumoVoice, SRC.xumo] },
   {
-    id: "remote-xumo-large", name: "Xumo Large Button Remote", group: "remotes",
+    id: "remote-xumo-large", name: "Xumo Large Button Remote", group: "remotes", strap: true,
     lit: "An advanced voice remote for the Xumo Stream Box with large, easy-to-see keys, a full channel rocker, Guide and Info, a transport bar and an Accessibility Settings key for captions and voice guidance. Press and release the mic key, then speak within 2.5 seconds.",
     specs: [["Pairs with", "Xumo Stream Box"], ["Voice", "Press, release, speak within 2.5 s"], ["Extras", "Accessibility key, Guide, Info, CH rocker"], ["Transport", "Rewind, Play/Pause, Fast-forward"]],
     src: [SRC.xumoLarge, SRC.xumo] },
@@ -478,9 +478,151 @@ function prepare(it, gltf) {
   sh.position.y = -size.y / 2 - 0.005;
   it.tilt.add(sh);
   it.content = content;
+  if (it.d.strap) makeStrap(it, box, center);
   it.fitW = foot;
   it.fitH = size.y * Math.cos(TILT) + foot * Math.sin(TILT);
   it.ready = true;
+}
+
+
+/* ───────────────────────── wrist strap ─────────────────────────
+   A cord loop through the bottom end with a yellow cord lock on its two legs: a Verlet rope simulated in
+   the model's own frame, so it turns with the device on the turntable but swings, drops and settles when
+   the device hops or is flipped over. It lies on the floor and keeps out of the body. */
+const STRAP = { leg: 1.15, seg: 22, r: 0.019, g: 70, lock: 6 };
+function makeStrap(it, box, center) {
+  const N = STRAP.seg * 2 + 1, L = (STRAP.leg * 2) / (N - 1);
+  /* the cord enters the bottom end through two holes either side of the centre line, a little inside it */
+  const holes = [-0.055, 0.055].map((dx) => new THREE.Vector3(center.x + dx, box.min.y + 0.03, center.z));
+  const p = [], q = [];
+  for (let i = 0; i < N; i++) { p.push(new THREE.Vector3()); q.push(new THREE.Vector3()); }
+  const mesh = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p.map((v, i) => v.clone().setX(i))), 120, STRAP.r, 7, false),
+    new THREE.MeshStandardMaterial({ color: 0x141518, roughness: 0.85 }));
+  const lock = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.05, 28),
+    new THREE.MeshStandardMaterial({ color: 0xf1b40a, roughness: 0.45 }));
+  mesh.frustumCulled = lock.frustumCulled = false;
+  it.content.add(mesh, lock);
+  const s = { p, q, N, L, mesh, lock, holes, inner: box.clone().expandByScalar(-0.012), floorY: -(box.max.y - box.min.y) / 2 - 0.005,
+    g: new THREE.Vector3(), fp: new THREE.Vector3(), up: new THREE.Vector3(), lastHop: 0, tmp: new THREE.Vector3(), t2: new THREE.Vector3() };
+  it.strap = s;
+  /* start it as an open loop lying on the floor, out in front and to one side, then let it settle */
+  frameStrap(it);
+  const fwd = new THREE.Vector3(0.6, 0, 1).normalize(), side = new THREE.Vector3(-fwd.z, 0, fwd.x);
+  const base = new THREE.Vector3(center.x, box.min.y + STRAP.r, center.z);
+  for (let i = 0; i < N; i++) {
+    const th = 2 * Math.PI * i / (N - 1);
+    p[i].copy(base).addScaledVector(fwd, 0.06 + 0.5 * (1 - Math.cos(th))).addScaledVector(side, 0.22 * Math.sin(th));
+    q[i].copy(p[i]);
+  }
+  s.settle = true;
+  for (let k = 0; k < 480; k++) stepStrap(it, 1 / 120);
+  s.settle = false;
+  drawStrap(it);
+}
+/* gravity, the floor and the hop, all carried into the model's frame */
+const _m = new THREE.Matrix4(), _q = new THREE.Quaternion();
+function frameStrap(it) {
+  const s = it.strap;
+  it.root.updateMatrixWorld(true);
+  /* root frame -> model frame (root carries no rotation, so this is the turn of tilt, spin and face) */
+  _m.copy(it.root.matrixWorld).invert().multiply(it.content.matrixWorld).invert();
+  _q.setFromRotationMatrix(_m);
+  /* "down" is the display's own: the stage leans TILT toward the viewer and gravity leans with it,
+     or the cord would slide down the tipped floor; flipping the device over does not turn it */
+  s.g.set(0, -Math.cos(TILT), -Math.sin(TILT)).applyQuaternion(_q);
+  /* the floor sits in the tilt frame, under the device */
+  const tq = it.tilt.quaternion;
+  s.up.set(0, 1, 0).applyQuaternion(tq);
+  s.fp.set(0, s.floorY, 0).applyQuaternion(tq).applyMatrix4(_m);
+  s.floorOn = s.up.y > 0.3;
+  s.up.applyQuaternion(_q);
+}
+function stepStrap(it, dt) {
+  const s = it.strap, { p, q, N, L } = s;
+  const damp = 0.985, gs = STRAP.g * dt * dt;
+  for (let i = 1; i < N - 1; i++) {
+    const v = s.tmp.subVectors(p[i], q[i]).multiplyScalar(damp);
+    q[i].copy(p[i]); p[i].add(v).addScaledVector(s.g, gs);
+  }
+  const lockA = STRAP.lock, lockB = N - 1 - STRAP.lock;
+  for (let iter = 0; iter < 14; iter++) {
+    p[0].copy(s.holes[0]); p[N - 1].copy(s.holes[1]);
+    for (let i = 0; i < N - 1; i++) {
+      const d = s.tmp.subVectors(p[i + 1], p[i]), len = d.length() || 1e-6;
+      const w0 = i === 0 ? 0 : 1, w1 = i + 1 === N - 1 ? 0 : 1;
+      d.multiplyScalar((len - L) / len / (w0 + w1));
+      if (w0) p[i].add(d);
+      if (w1) p[i + 1].sub(d);
+    }
+    /* a little bending stiffness: the cord will not fold back on itself, so the loop end stays round */
+    for (let i = 1; i < N - 1; i++) {
+      const d = s.tmp.subVectors(p[i + 1], p[i - 1]), len = d.length() || 1e-6;
+      if (len < 1.9 * L) {
+        d.multiplyScalar((len - 1.9 * L) / len * 0.5);
+        if (i > 1) p[i - 1].add(d);
+        if (i < N - 2) p[i + 1].sub(d);
+      }
+    }
+    /* and it is solid: one stretch of cord does not pass through another */
+    if (iter % 3 === 0) for (let i = 1; i < N - 1; i++) for (let j = i + 3; j < N - 1; j++) {
+      const d = s.tmp.subVectors(p[j], p[i]), len = d.length(), m = 2.1 * STRAP.r;
+      if (len < m && len > 1e-6) { d.multiplyScalar((len - m) / len * 0.5); p[i].add(d); p[j].sub(d); }
+    }
+    /* the cord lock holds the two legs together */
+    const mid = s.t2.addVectors(p[lockA], p[lockB]).multiplyScalar(0.5);
+    const off = s.tmp.subVectors(p[lockA], mid);
+    if (off.length() > 0.03) off.setLength(0.03);
+    p[lockA].copy(mid).add(off); p[lockB].copy(mid).sub(off);
+  }
+  const b = s.inner;
+  for (let i = 1; i < N - 1; i++) {
+    if (s.floorOn) {
+      const h = s.tmp.subVectors(p[i], s.fp).dot(s.up) - STRAP.r;
+      if (h < 0) {
+        p[i].addScaledVector(s.up, -h);
+        /* friction: the cord drags on the floor rather than skating */
+        if (!s.settle) {
+          const v = s.tmp.subVectors(p[i], q[i]);
+          v.addScaledVector(s.up, -v.dot(s.up));
+          q[i].addScaledVector(v, 0.3);
+        }
+      }
+    }
+    /* keep out of the body: push out through the nearest face of its box */
+    const c = p[i];
+    if (c.x > b.min.x && c.x < b.max.x && c.y > b.min.y && c.y < b.max.y && c.z > b.min.z && c.z < b.max.z) {
+      const ds = [c.x - b.min.x, b.max.x - c.x, c.y - b.min.y, b.max.y - c.y, c.z - b.min.z, b.max.z - c.z];
+      const k = ds.indexOf(Math.min(...ds));
+      if (k === 0) c.x = b.min.x; else if (k === 1) c.x = b.max.x; else if (k === 2) c.y = b.min.y;
+      else if (k === 3) c.y = b.max.y; else if (k === 4) c.z = b.min.z; else c.z = b.max.z;
+    }
+  }
+}
+function drawStrap(it) {
+  const s = it.strap;
+  const g = s.mesh.geometry, n = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(s.p), 120, STRAP.r, 7, false);
+  g.attributes.position.array.set(n.attributes.position.array); g.attributes.position.needsUpdate = true;
+  g.attributes.normal.array.set(n.attributes.normal.array); g.attributes.normal.needsUpdate = true;
+  n.dispose();
+  const a = s.p[STRAP.lock], c = s.p[s.N - 1 - STRAP.lock];
+  s.lock.position.addVectors(a, c).multiplyScalar(0.5);
+  /* the cord passes through the lock along its axis */
+  const t = s.tmp.subVectors(s.p[STRAP.lock + 1], s.p[STRAP.lock - 1]).normalize();
+  s.lock.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), t);
+}
+function updateStrap(it, dt) {
+  const s = it.strap;
+  frameStrap(it);
+  /* the hop lifts the device out from under the cord, which lags, then drops and bounces back */
+  const hop = it.root.position.y - it.pos.y, sc = it.root.scale.x;
+  if (sc > 0.01) {
+    const dy = Math.max(-0.2, Math.min(0.2, (hop - s.lastHop) / sc));
+    if (dy) { s.tmp.set(0, -dy, 0).applyQuaternion(_q); for (let i = 1; i < s.N - 1; i++) { s.p[i].add(s.tmp); s.q[i].add(s.tmp); } }
+  }
+  s.lastHop = hop;
+  const n = Math.min(4, Math.max(1, Math.round(dt * 120)));
+  for (let k = 0; k < n; k++) stepStrap(it, dt / n);
+  drawStrap(it);
 }
 
 DEVICES.forEach((d, i) => {
@@ -851,6 +993,7 @@ function frame(now) {
       if (Math.abs(it.pitch) < 1e-4) it.pitch = 0;
     }
     it.tilt.rotation.x = TILT + it.pitch;
+    if (it.strap && it.root.visible) updateStrap(it, dt);
   });
   placeTag();
   renderer.render(scene, camera);
