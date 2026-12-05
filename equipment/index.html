@@ -240,6 +240,7 @@ const SRC = {
   xumoLarge: ["Get to know your Xumo Large Button remote", "https://support.xumo.com/hc/en-us/articles/36510389275412-Get-to-know-your-Xumo-Large-Button-remote"],
   mdu: ["Spectrum D3.1 MDU Modem User Guide", "https://manuals.plus/spectrum/d3-1-mdu-modem-manual"],
   mduFcc: ["FCC ID H8NMAX2V1K (WiFi 6E MDU Router)", "https://fccid.io/H8NMAX2V1K"],
+  mduRouter: ["Spectrum MAX2V1K WiFi 6E MDU Router User Guide", "https://manuals.plus/spectrum/max2v1k-wifi-6e-mdu-router-manual"],
   cablelabs: ["Charter equipment energy table (CableLabs)", "https://energy.cablelabs.com/?p=544"],
   ready: ["Spectrum Ready for MDU and bulk access (Lightwave)", "https://www.lightwaveonline.com/home/article/55236223/spectrums-spectrum-ready-enables-instant-mdu-bulk-single-family-broadband-access"],
 };
@@ -286,9 +287,9 @@ const DEVICES = [
     src: [SRC.energy, SRC.advanced] },
   {
     id: "wifi6e-wall", name: "WiFi 6E Wall Router", group: "routers",
-    lit: "A WiFi 6E router for apartment buildings and other multi-dwelling units. Like the MDU modem, it is built to mount to the wall. Its 10G WAN port takes a cable modem or a Spectrum fiber ONU, and it runs on Power over Ethernet. Spectrum Ready buildings, where service works on move-in day, put a WiFi 6E MDU router in each unit, paired with an ONU and a PoE injector.",
-    specs: [["Model", "MAX2V1K (Askey)"], ["Listed as", "Spectrum WiFi 6E MDU Router"], ["Standard", "WiFi 6E"], ["Ports", "10G WAN, 2 × 2.5G LAN"], ["Built for", "Multi-dwelling units, Spectrum Ready"]],
-    src: [SRC.mduFcc, SRC.ready, SRC.manuals] },
+    lit: "A WiFi 6E router for apartment buildings and other multi-dwelling units. Like the MDU modem, it is built to mount to the wall. Its 2.5G Internet (WAN) port takes a cable modem or a Spectrum fiber ONU, and it runs on Power over Ethernet. Spectrum Ready buildings, where service works on move-in day, put a WiFi 6E MDU router in each unit, paired with an ONU and a PoE injector.",
+    specs: [["Model", "MAX2V1K (Askey)"], ["Listed as", "Spectrum WiFi 6E MDU Router"], ["Standard", "WiFi 6E"], ["Ports", "2.5G PoE WAN, 2 × 2.5G LAN"], ["Built for", "Multi-dwelling units, Spectrum Ready"]],
+    src: [SRC.mduRouter, SRC.mduFcc, SRC.ready, SRC.manuals] },
   {
     id: "wifi6", name: "WiFi 6 Router", group: "routers",
     lit: "The Advanced WiFi 6 router, built by three manufacturers to one design. It runs on the 2.4 and 5 GHz bands.",

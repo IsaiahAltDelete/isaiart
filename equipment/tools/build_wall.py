@@ -192,6 +192,7 @@ def basis(face, rot=0.0):
     """Rotation taking text's XY plane (normal +Z) onto a frame's (u, v) plane, turned by rot degrees."""
     o = Vector(face(0, 0, 0))
     U, V, N = Vector(face(1, 0, 0)) - o, Vector(face(0, 1, 0)) - o, Vector(face(0, 0, 1)) - o
+    if U.cross(V).dot(N) < 0: U = -U          # read the right way round from outside, never mirrored
     c, s = math.cos(math.radians(rot)), math.sin(math.radians(rot))
     U, V = U * c + V * s, V * c - U * s
     return Matrix(((U.x, V.x, N.x), (U.y, V.y, N.y), (U.z, V.z, N.z))).to_4x4()
@@ -264,10 +265,10 @@ def reset_button(face, u, v, r=0.0058):
     prism(face, tri, 0.0004, 0.00053, "legend")
 
 def lock_screw(face, u, v):
-    prism(face, circle(0.0045, 28, (u, v)), -0.003, 0.00005, "vent", smooth=True)
-    prism(face, circle(0.0031, 24, (u, v)), -0.0030, -0.0006, "nickel", smooth=True)
-    prism(face, [(u - 0.0021, v - 0.0003), (u + 0.0021, v - 0.0003), (u + 0.0021, v + 0.0003), (u - 0.0021, v + 0.0003)], -0.0007, -0.00055, "vent")
-    prism(face, [(u - 0.0003, v - 0.0021), (u + 0.0003, v - 0.0021), (u + 0.0003, v + 0.0021), (u - 0.0003, v + 0.0021)], -0.0007, -0.00055, "vent")
+    annulus(face, 0.0032, 0.0045, 0.00005, "vent", (u, v))                       # the dark well round the head
+    prism(face, circle(0.0031, 24, (u, v)), -0.0010, 0.0004, "nickel", smooth=True)
+    prism(face, [(u - 0.0021, v - 0.0003), (u + 0.0021, v - 0.0003), (u + 0.0021, v + 0.0003), (u - 0.0021, v + 0.0003)], 0.0002, 0.00045, "vent")
+    prism(face, [(u - 0.0003, v - 0.0021), (u + 0.0003, v - 0.0021), (u + 0.0003, v + 0.0021), (u - 0.0003, v + 0.0021)], 0.0002, 0.00045, "vent")
 
 # ── vent slots round the housing walls, front to back ──
 def ring_xy(d):
@@ -318,16 +319,16 @@ if not ROUTER:
     O = BOTTOM
     CEIL = lambda u, v, o: O(u, v, o - 0.009)
     rj11(CEIL, -0.0405, -0.002); rj11(CEIL, -0.0255, -0.002)
-    write(CEIL, "Voice", 0.0024, -0.056, -0.002, rot=90)
-    write(CEIL, "1", 0.0022, -0.0405, 0.0085); write(CEIL, "2", 0.0022, -0.0255, 0.0085)
+    write(CEIL, "Voice", 0.0030, -0.056, -0.002, rot=270)
+    write(CEIL, "1", 0.0030, -0.0405, 0.0085, rot=180); write(CEIL, "2", 0.0030, -0.0255, 0.0085, rot=180)
     for x in (-0.0405, -0.0255):
         prism(CEIL, [(x - 0.004, 0.0062), (x, 0.0072), (x + 0.004, 0.0062), (x + 0.004, 0.0066), (x, 0.0076), (x - 0.004, 0.0066)], 0.0, 0.0002, "legend")
     lock_screw(CEIL, -0.003, -0.002)
-    write(CEIL, "Lock", 0.0022, -0.003, -0.0105)
+    write(CEIL, "Lock", 0.0030, -0.003, -0.0105, rot=180)
     coax(CEIL, 0.019, -0.002)
-    write(CEIL, "Coax", 0.0022, 0.019, 0.0085)
+    write(CEIL, "Coax", 0.0030, 0.019, 0.0085, rot=180)
     barrel(CEIL, 0.058, -0.002, ring="red")
-    write(CEIL, "Power", 0.0022, 0.058, 0.0095)
+    write(CEIL, "Power", 0.0030, 0.058, 0.0095, rot=180)
     # on top: Reset beside the label (the label itself is laid on by apply_labels), a small moulded chevron
     reset_button(TOP, 0.035, 0.001)
     write(TOP, "Reset", 0.0022, 0.035, 0.0105)
@@ -336,8 +337,9 @@ if not ROUTER:
     prism(TOP, [(-0.068, -0.010), (-0.058, -0.010), (-0.063, 0.006)], -0.0005, 0.0012, "shell")
     # walls: slots everywhere but round the label and Reset on top and the pocket underneath
     def skip(x, z):
-        if z > ZC + H / 2 - 0.004 and -0.066 < x < 0.047: return True
-        if z < ZC - H / 2 + 0.004 and PK[0] - 0.003 < x < PK[1] + 0.003: return True
+        # the flat top and bottom sit DB-ish inside the outline, so test well inside the corner arcs
+        if z > ZC + H / 2 - 0.015 and -0.066 < x < 0.047: return True
+        if z < ZC - H / 2 + 0.015 and PK[0] - 0.004 < x < PK[1] + 0.004: return True
         return False
     slots(0.0042, 0.0019, Y1 + 0.004, YW - 0.006, skip)
     # wall side: the PoE bay at the upper left (seen from the front), its grille and the cable channel down
@@ -375,7 +377,7 @@ else:
     lock_screw(BOTTOM, -0.041, 0.002)
     rj45(BOTTOM, 0.016, 0.001, "lan")
     for x, s, mat in ((-0.041, "Lock", None), (-0.010, "Reset", None), (0.016, "Ethernet", "lan")):
-        write(BOTTOM, s, 0.0022, x, -0.0105)
+        write(BOTTOM, s, 0.0026, x, -0.0105, rot=180)
         if mat:
             prism(BOTTOM, [(x - 0.0055, -0.0130), (x + 0.0055, -0.0130), (x + 0.0055, -0.0124), (x - 0.0055, -0.0124)], 0.0, 0.00012, mat)
     prism(BOTTOM, [(0.075 + a, 0.0 + b) for a, b in rr(0.044, 0.016, 0.0012, 3)], -0.0002, 0.00015, "sticker")
@@ -398,7 +400,7 @@ else:
     # walls: slots everywhere but the bay end and the middle of the underside
     def skip(x, z):
         if x < -W / 2 + 0.02 and abs(z - ZC) < BH + 0.004: return True
-        if z < ZC - H / 2 + 0.004 and -0.057 < x < 0.100: return True
+        if z < ZC - H / 2 + 0.015 and -0.057 < x < 0.100: return True
         return False
     slots(0.0036, 0.0016, Y1 + 0.003, YW - 0.005, skip)
     # the plate: bumpers round the corners, keyholes, the raised blank where the bracket clips
