@@ -145,7 +145,7 @@ SPEC = {
         # built by ../build_wifi6.py: the sticker sits on the wall in front of the port column, which curves
         # back toward the front corner (20 degrees at the panel, 68 at the pocket) and leans back 7 degrees
         "labels": [
-            dict(name="wifi6-back", center=(-0.0348, -0.0173, 0.098), normal=(-0.587, -0.805, 0.072), up=(0, 0, 1), w=0.018,
+            dict(name="wifi6-back", center=(-0.0348, -0.0043, 0.086), normal=(-0.587, -0.805, 0.072), up=(0, 0, 1), w=0.018,
                  reach=0.009, tol=0.006, nx=24, ny=60, rough=0.6),
             dict(name="wifi6-foot", center=(0, 0, 0), normal=DOWN, up=TOWARD_BACK, w=0.084, nx=60, ny=40),
         ],

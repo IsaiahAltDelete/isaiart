@@ -31,9 +31,9 @@ if "OUT" not in globals():
 H = 0.256                 # height at the back of the slanted top
 DROP = 0.024              # the top falls this much toward the front
 W0, D0 = 0.114, 0.088     # width and depth below the parting line
-WT, DT = 0.100, 0.076     # at the top
+WT, DT = 0.094, 0.076     # at the top
 ZS = 0.087                # parting line
-RB = 0.006                # rounding of the bottom edge
+RB = 0.010                # rounding of the bottom edge
 NSE = 2.5                 # superellipse exponent of the cross-section
 
 MATS = {
@@ -72,8 +72,8 @@ def link(ob):
 # side profile (owner photos r1, r6): the back is a straight upright; all the shape is in the front, which
 # bows out to its fullest a third of the way up, tucks in a little toward the base and draws in to the top
 REAR = D0 / 2
-ZM = 0.085                 # height of the fullest front
-FM, FB, FT = 0.050, 0.037, 0.029   # front reach at the fullest point, at the base, at the top
+ZM = 0.110                 # height of the fullest front
+FM, FB, FT = 0.0455, 0.0435, 0.041   # front reach at the fullest point, at the base, at the top
 
 
 def front(z):
@@ -84,7 +84,7 @@ def front(z):
 
 def rear(z):
     """the back: upright, with a faint 1.5 mm bow at the waist."""
-    return REAR + 0.0015 * math.sin(math.pi * min(max(z / H, 0.0), 1.0)) ** 2
+    return REAR + 0.0008 * math.sin(math.pi * min(max(z / H, 0.0), 1.0)) ** 2
 
 
 def yoff(z):
@@ -168,7 +168,7 @@ def side_prism(pts, x0, x1, closed=True):
 
 
 # ── shell: lofted oval tower with a groove at the parting line, its top slanted and rolled over ──
-zs = [0.0004, 0.001, 0.002, 0.003, 0.0045, RB]
+zs = [0.0004, 0.001, 0.002, 0.003, 0.0045, 0.006, 0.0075, 0.009, RB]
 z = RB
 while z < ZS - 0.004:
     z += 0.006; zs.append(min(z, ZS - 0.0012))
@@ -183,9 +183,10 @@ def top_z(y):
 
 
 def roll_r(y):
-    """the top edge rolls over in a radius that grows from 7 mm at the low front to 10 mm at the high back."""
+    """the top rolls over: a big 25 mm dome at the back (owner photos r1, r6), about 10 mm round the sides and
+    front so the grille stays wide seen from the front (r5)."""
     t = min(max((y / (D0 / 2) + 1) / 2, 0.0), 1.0)
-    return 0.007 + 0.003 * t
+    return 0.009 + 0.016 * t ** 3
 
 
 def rolled_ring(z, n=144):
@@ -193,10 +194,12 @@ def rolled_ring(z, n=144):
     pts = []
     for k in range(n):
         t = 2 * math.pi * k / n
-        a, b = half(z)
-        x, y = se(a, b, t)
-        zp = top_z(y + yoff(z))
-        ze = min(z, zp)
+        ze = z
+        for _ in range(6):                     # settle the point onto the slanted plane: the section changes with height
+            a, b = half(ze)
+            x, y = se(a, b, t)
+            zp = top_z(y + yoff(ze))
+            ze = min(z, zp)
         a, b = half(ze)
         x, y = se(a, b, t)
         c = yoff(ze)
@@ -206,13 +209,15 @@ def rolled_ring(z, n=144):
             nx, ny = x / a ** 2, y / b ** 2
             L = math.hypot(nx, ny)
             kk = r - math.sqrt(max(r * r - d * d, 0.0))
+            y0 = y
             x, y = x - nx / L * kk, y - ny / L * kk
+            ze += top_z(y + c) - top_z(y0 + c)     # drawn in along the slope: stay the same height under the plane
         pts.append((x, y + c, ze))
     return pts
 
 
 z = ZS + 0.0012
-while z < H - DROP - 0.016:
+while z < H - DROP - 0.032:
     z += 0.006; rings.append(ring(z))
 while z < H:
     z += 0.0005; rings.append(rolled_ring(z))
@@ -258,11 +263,11 @@ add("feet", loft([[(x * 0.86, y * 0.86, 0.0001) for x, y, _ in ring(0.0004)], [(
 # or the back is unbroken, as in the front photos. The legends run down the outside behind it; inside, the port column stands on a flat panel
 # along the rear edge, and the wall in front of the ports turns back toward the front corner into a deep
 # pocket. The sticker sits on that turning wall, which is why it looks foreshortened face-on.
-REAR_Y = 0.017                              # the straight rear edge of the opening (30% of the depth in from the back)
-FRONT_A = 0.054                             # how far the opening reaches toward the front corner
-Z0, Z1 = 0.012, 0.182                       # bottom and top of the opening
+REAR_Y = 0.030                              # the straight rear edge of the opening (about 15% of the depth in from the back: r1, r6)
+FRONT_A = 0.067                             # how far the opening reaches toward the front corner
+Z0, Z1 = 0.012, 0.166                       # bottom and top of the opening
 RBOT = 0.008                                # rounding of the bottom-rear corner
-ARCH_H = 0.034                              # the top arch leaves the rear edge this far below the top
+ARCH_H = 0.030                              # the top arch leaves the rear edge this far below the top
 
 
 def scoop_outline(n=96):
@@ -293,9 +298,9 @@ def scoop_outline(n=96):
 
 SCOOP = scoop_outline()
 PANEL_X = -0.044                            # the port panel
-PY = 0.005                                  # port column centre
-LIP_Y = 0.0125                              # behind the panel the floor rolls up to the rear lip
-PANEL_Y = -0.0068                           # in front of the panel the wall starts turning back
+PY = 0.018                                  # port column centre
+LIP_Y = 0.0255                              # behind the panel the floor rolls up to the rear lip
+PANEL_Y = 0.0062                           # in front of the panel the wall starts turning back
 TURN_L = 0.022                              # ...over this depth, from 20 to 60 degrees
 POCKET_Y = PANEL_Y - TURN_L                 # and beyond it a flat-floored pocket
 TAN0, TAN1 = math.tan(math.radians(20)), math.tan(math.radians(68))
@@ -357,8 +362,8 @@ SCOOP_PRISM, SCOOP_FLOOR = scoop_cutter()
 cutters = []
 
 JW, JH, NOTCH = 0.0118, 0.0100, 0.0044      # RJ45 opening (along Y, along Z), latch slot width
-JACKS = [(0.1305, "lan", "3"), (0.1135, "lan", "2"), (0.0965, "lan", "1"), (0.0765, "wan", None)]
-PWR_Z, BTN_Z, PIN_Z, LOCK_Z = 0.0585, 0.1445, 0.1610, 0.1700
+JACKS = [(0.1185, "lan", "3"), (0.1015, "lan", "2"), (0.0845, "lan", "1"), (0.0645, "wan", None)]
+PWR_Z, BTN_Z, PIN_Z, LOCK_Z = 0.0465, 0.1325, 0.1470, 0.1555
 
 
 def opening():
