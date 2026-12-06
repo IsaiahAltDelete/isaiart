@@ -114,16 +114,34 @@
   "shape": "clear"
  },
  "wifi5-barcodes": {
-  "w": 13,
-  "h": 27,
-  "radius": 0.8,
+  "w": 18.6,
+  "h": 40,
+  "radius": 0.6,
   "shape": "rect"
  },
  "wifi5-cred": {
-  "w": 40,
-  "h": 25,
-  "radius": 1.2,
+  "w": 41,
+  "h": 27,
+  "radius": 1.0,
   "shape": "rect"
+ },
+ "wifi5-print": {
+  "w": 8.2,
+  "h": 84,
+  "radius": 0,
+  "shape": "clear"
+ },
+ "wifi5-base-l": {
+  "w": 8.6,
+  "h": 26,
+  "radius": 0,
+  "shape": "clear"
+ },
+ "wifi5-base-r": {
+  "w": 9.4,
+  "h": 28,
+  "radius": 0,
+  "shape": "clear"
  },
  "extender-plate": {
   "w": 50,

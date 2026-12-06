@@ -314,24 +314,46 @@ def wifi6_foot():
 
 # ── WiFi 5 Wave 2: tall white barcode label beside a black credentials label ──
 def wifi5_back():
-    L = Label(13, 27, bg=WHITE, ink=INK, radius=0.8)
-    for k, data in enumerate(("RAC2V1K8A0213", "E89F80C4A2D1")):
-        strip = Label(24.0, 3.6, bg=WHITE, ink=INK, radius=0)
-        strip.barcode(0, 0, 24.0, 3.6, data)
-        L.im.paste(strip.im.rotate(90, expand=True), (round((1.9 + k * 5.2) * 16), round(1.5 * 16)))
+    """RAC2V2S (Sagemcom) back, after the user's photos: a white serial / MAC sticker standing on
+    end, a black credentials sticker in typewriter type, white small print on end beside the jacks,
+    and two small blocks of print on the base. Every serial, MAC, name and password is made up."""
+    INNER = Label(40, 18.6, bg=WHITE, ink=INK, radius=0)
+    INNER.text(2.0, 3.2, "Serial: QS2007310004182", 1.7, R, "ls")
+    INNER.barcode(2.0, 4.0, 34, 3.6, "QS2007310004182")
+    INNER.text(2.0, 10.4, "MAC: F0:81:75:3C:2A:64", 1.7, R, "ls")
+    INNER.barcode(2.0, 11.2, 34, 3.6, "F081753C2A64")
+    INNER.text(2.0, 17.3, "Made in Indonesia", 1.25, R, "ls")
+    L = Label(18.6, 40, bg=WHITE, ink=INK, radius=0.6)
+    L.im.paste(INNER.im.rotate(90, expand=True), (0, 0))
     save(L, "wifi5-barcodes")
-    L = Label(40, 25, bg=BLACK, ink=WHITE, radius=1.2)
-    L.text(1.8, 3.6, "Default WiFi Network Name:", 1.7, R, "ls")
-    L.text(1.8, 6.0, "SpectrumSetup-B3", 2.1, B, "ls")
-    L.text(1.8, 8.9, "Password:", 1.7, R, "ls")
-    L.text(1.8, 11.3, "harborpencil517", 2.1, B, "ls")
-    L.text(1.8, 15.0, "To change WiFi name,\ndownload the app:", 1.7, R, "ls", spacing=0.2)
-    L.text(1.8, 20.6, "spectrum.net/getapp", 1.95, B, "ls")
-    # the white QR tile sits flush in the label's lower-right corner
-    L.d.rounded_rectangle([L.P(25.6), L.P(9.4), L.P(44), L.P(29)], radius=L.P(1.2), fill=WHITE)
-    L.qr(26.6, 10.4, 12.4, "wifi5", color=INK)
-    L.text(24.4, 23.4, "RAC2V1K", 1.25, R, "rs")
+    L = Label(41, 27, bg=BLACK, ink=WHITE, radius=1.0)
+    rows = ["WiFi Network Name (SSID):", "MySpectrumWiFiB4-2G", "MySpectrumWiFiB4-5G", "WiFi Password:",
+            "quietharbor417", "Router Login: http://192.168.1.1", "User Name:    admin", "Password:     admin"]
+    for k, r in enumerate(rows):
+        L.text(1.6, 3.6 + k * 3.05, r, 2.55, "monob" if k in (1, 2, 4) else "mono", "ls", max_w=38)
     save(L, "wifi5-cred")
+    PRINT = (226, 229, 233)
+    def on_end(name, w, h, rows, ems, fonts, lead):
+        """rows of print laid along a w x h strip, then stood on end to read bottom to top"""
+        S = Label(h, w, bg=PRINT, ink=PRINT, radius=0, shape="clear")
+        y = 0.0
+        for r, em, f in zip(rows, ems, fonts):
+            y += em * lead
+            S.text(0.2, y, r, em, f, "ls", max_w=h - 0.4)
+        L = Label(w, h, bg=PRINT, ink=PRINT, radius=0, shape="clear")
+        rot = S.im.rotate(90, expand=True)
+        L.im.paste(rot, (0, 0), rot)
+        save(L, name, colors=4)
+    on_end("wifi5-print", 8.2, 84, ["PROPERTY OF CHARTER COMMUNICATIONS (SPECTRUM)",
+           "Equipment use is subject to Spectrum's service agreement, including its arbitration provisions. (available at",
+           "www.spectrum.com) This equipment is provided “as is”, and user accepts all risk of loss/damages from use."],
+           (1.75, 1.45, 1.45), ("bold", SB, SB), 1.35)
+    on_end("wifi5-base-l", 8.6, 26, ["RAC2V2S   Sagemcom", "FAST5280", "FCC ID: VW3FAST5280", "Rating: 12V ⎓ 2.5A"],
+           (1.35, 1.35, 1.25, 1.25), ("bold", "bold", SB, SB), 1.45)
+    on_end("wifi5-base-r", 9.4, 28, ["This device complies with Part 15 of the", "FCC Rules. Operation is subject to the",
+           "following two conditions: (1) this device may", "not cause harmful interference, and (2) this",
+           "device must accept any interference received,", "including interference that may cause",
+           "undesired operation."], (1.05,) * 7, (SB,) * 7, 1.3)
 
 
 # ── WiFi 7 extender: blue QR plate above the ports ──

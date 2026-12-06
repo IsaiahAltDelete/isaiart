@@ -1,4 +1,5 @@
 # Builds the Spectrum WiFi 5 "Wave 2" router (RAC2V1K / RAC2V1S / RAC2V1A) for /equipment.
+# Back panel, top, bottom and print re-measured from photos of a RAC2V2S (Sagemcom FAST5280) on 2026-12-06.
 # Replaces build_wave2.py (a from-scratch rebuild).
 #
 # Runs inside Blender (the Blender MCP, or blender -b --factory-startup -P this.py -- <out.glb>).
@@ -48,7 +49,9 @@ MATS = {
     "nickel": ("Nickel • connector metal", (0.45, 0.50, 0.56), 0.30, 0.8),
     "button": ("Gloss black • WPS button", (0.006, 0.006, 0.007), 0.2, 0.0),
     "legend": ("White • printed legends", (0.86, 0.88, 0.90), 0.5, 0.0),
-    "print": ("Gray • printed small print", (0.05, 0.052, 0.056), 0.6, 0.0),
+    "rubber": ("Rubber • feet", (0.016, 0.016, 0.017), 0.85, 0.0),
+    "led_g": ("Green • link light", (0.25, 0.75, 0.18), 0.3, 0.0),
+    "led_y": ("Amber • activity light", (0.95, 0.55, 0.05), 0.3, 0.0),
 }
 parts = {}
 def add(key, bm): parts.setdefault(key, []).append(bm)
@@ -232,7 +235,7 @@ for sx in (-1, 1):
 
 # back band under the top
 i = 0
-z = H - 0.030
+z = H - 0.0165
 while z < TOP_Z:
     a = wd(z)[0] / 2
     j = 0
@@ -256,7 +259,7 @@ while z < ZP - 0.0065:
             base_cut.append(prism_at(P, n, LEAVES[(i + j) % 2], 0.0015, 0.0022))
         y += PITCH; j += 1
     for k in range(3):
-        x = 0.36 * a_ + k * PITCH
+        x = 0.64 * a_ + k * PITCH
         if x > 0.70 * a_: break
         for sxx in (-1, 1):
             P, n = face_point(1, sxx * x, z, base_ab)
@@ -270,33 +273,56 @@ def box(c, s):
     for v in bm.verts:
         v.co = Vector((c[0] + v.co.x * s[0], c[1] + v.co.y * s[1], c[2] + v.co.z * s[2]))
     return bm
-base_cut.append(box((0, 0, 0.0), (0.054, 0.2, 0.0066)))
-base_cut.append(box((0, 0, 0.0), (0.2, 0.046, 0.0066)))
+FX, FY, FS = 0.0265, 0.0235, 0.0145          # foot centres and size
+a0, b0 = base_ab(0.0)
+X1, Y1 = Vector((1, 0, 0)), Vector((0, 1, 0))
+i = 0
+y = -b0 + 0.006
+while y < b0 - 0.008:
+    j = 0
+    x = -a0 + 0.006
+    while x < a0 - 0.006:
+        in_foot = abs(abs(x) - FX) < FS / 2 + 0.003 and abs(abs(y) - FY) < FS / 2 + 0.003
+        inside = (abs(x) / (a0 - 0.007)) ** NSE + (abs(y) / (b0 - 0.007)) ** NSE < 1
+        by_text = y < -b0 + 0.0115 and abs(x) < 0.0135
+        if inside and not in_foot and not by_text:
+            base_cut.append(prism_at(Vector((x, y, 0.0)), Vector((0, 0, -1)), LEAVES[(i + j) % 2], 0.0015, 0.0022, X1, Y1))
+        x += PITCH; j += 1
+    y += PITCH; i += 1
 
-# back panel
-PX = 0.003                         # port column centre: a little toward +X, the left seen from behind
-JW, JH, JP = 0.0146, 0.0106, 0.0124
-LAN_Z = [0.0845 + JP * k for k in (3, 2, 1, 0)]   # jacks 4, 3, 2, 1 from the top
-WAN_Z = 0.0615
-def rrpoly(w, h, r, n=4):
+# back panel, after the RAC2V2S photos: the jacks stand on end (latch to the left and contacts to the
+# right seen from behind) in one blue housing for the four LAN jacks and a yellow one for Internet,
+# each with a green light above an amber one down its left side. Seen from behind, the port column
+# sits a little left of the RESET / WPS column (+X), and USB / POWER on the base further left still.
+PX = 0.0055
+CW, CP = 0.0110, 0.0160            # LAN housing width, jack pitch
+OW, OH, OU = 0.0072, 0.0122, 0.0011  # jack opening (on end) and its offset to the right of the housing centre
+LAN_Z = [0.130, 0.114, 0.098, 0.082]  # jacks 4, 3, 2, 1
+WAN_Z, WW, WH, WU = 0.0598, 0.0138, 0.0168, 0.0014
+WOW, WOH = 0.0086, 0.0126
+BX = 0.0085                        # USB / POWER column on the base
+def rrpoly(w, h, r, n=4, du=0.0, dv=0.0):
     pts = []
     for cx, cy, a0 in ((w / 2 - r, h / 2 - r, 0), (-w / 2 + r, h / 2 - r, 90), (-w / 2 + r, -h / 2 + r, 180), (w / 2 - r, -h / 2 + r, 270)):
         for k in range(n + 1):
             a = math.radians(a0 + 90 * k / n)
-            pts.append((cx + r * math.cos(a), cy + r * math.sin(a)))
+            pts.append((du + cx + r * math.cos(a), dv + cy + r * math.sin(a)))
     return pts
 def circ(r, n=24):
     return [(r * math.cos(2 * math.pi * k / n), r * math.sin(2 * math.pi * k / n)) for k in range(n)]
 
 jacks = []
-for z, mat in [(z, "lan") for z in LAN_Z] + [(WAN_Z, "wan")]:
+for z in LAN_Z:
     P, n = face_point(1, PX, z)
-    tower_cut.append(prism_at(P, n, rrpoly(JW, JH, 0.0005), 0.002, 0.011))
-    jacks.append((P, n, mat))
-P, n = face_point(1, PX, 0.1515); tower_cut.append(prism_at(P, n, circ(0.0007, 12), 0.002, 0.004)); reset_P = (P, n)
-P, n = face_point(1, PX, 0.1385); tower_cut.append(prism_at(P, n, circ(0.0052), 0.002, 0.0025)); wps_P = (P, n)
-P, n = face_point(1, PX, 0.0345, base_ab); base_cut.append(prism_at(P, n, rrpoly(0.0128, 0.0052, 0.0006), 0.002, 0.009)); usb_P = (P, n)
-P, n = face_point(1, PX, 0.0175, base_ab); base_cut.append(prism_at(P, n, circ(0.0043), 0.002, 0.010)); pwr_P = (P, n)
+    tower_cut.append(prism_at(P, n, rrpoly(OW, OH, 0.0005, du=OU), 0.002, 0.011))
+    jacks.append((P, n, "lan", OW, OH, OU))
+P, n = face_point(1, PX, WAN_Z)
+tower_cut.append(prism_at(P, n, rrpoly(WOW, WOH, 0.0005, du=WU + 0.0012), 0.002, 0.011))
+jacks.append((P, n, "wan", WOW, WOH, WU + 0.0012))
+P, n = face_point(1, 0.0, 0.1650); tower_cut.append(prism_at(P, n, circ(0.0007, 12), 0.002, 0.004)); reset_P = (P, n)
+P, n = face_point(1, 0.0, 0.1524); tower_cut.append(prism_at(P, n, circ(0.0050), 0.002, 0.0025)); wps_P = (P, n)
+P, n = face_point(1, BX, 0.0345, base_ab); base_cut.append(prism_at(P, n, rrpoly(0.0128, 0.0052, 0.0006), 0.002, 0.009)); usb_P = (P, n)
+P, n = face_point(1, BX, 0.0160, base_ab); base_cut.append(prism_at(P, n, circ(0.0043), 0.002, 0.010)); pwr_P = (P, n)
 
 # ───────────── objects and booleans ─────────────
 _mat = {}
@@ -350,43 +376,45 @@ for o in (tower, base):
     o.data.set_sharp_from_angle(angle=math.radians(40))
 
 # ───────────── details ─────────────
-# the Ethernet module: one silver shield framing the four jacks, each lined in blue inside
-def jack_lining(P, n, mat):
+def jack_inside(P, n, mat, ow, oh, ou):
     t1, t2 = frame(P, n)
-    th = 0.0012
-    for cu, cv, su, sv in ((0, JH / 2 - th / 2 - 0.0001, JW - 0.0002, th), (0, -JH / 2 + th / 2 + 0.0001, JW - 0.0002, th),
-                           (JW / 2 - th / 2 - 0.0001, 0, th, JH - 0.0002), (-JW / 2 + th / 2 + 0.0001, 0, th, JH - 0.0002)):
+    th = 0.0010
+    for cu, cv, su, sv in ((ou, oh / 2 - th / 2 - 0.0001, ow - 0.0002, th), (ou, -oh / 2 + th / 2 + 0.0001, ow - 0.0002, th),
+                           (ou + ow / 2 - th / 2 - 0.0001, 0, th, oh - 0.0002), (ou - ow / 2 + th / 2 + 0.0001, 0, th, oh - 0.0002)):
         add(mat, prism_at(P - n * 0.0006, n, rect(cu, cv, su, sv), 0.0, 0.0085, t1, t2))
-    # the latch tongue on the inner wall to the right, seen from behind (as in the photo)
-    add(mat, prism_at(P - n * 0.003, n, rect(-JW / 2 + 0.0027, 0, 0.0028, 0.0052), 0.0, 0.006, t1, t2))
+    # the latch step on the left wall, the eight contacts down the right
+    add(mat, prism_at(P - n * 0.0025, n, rect(ou - ow / 2 + 0.0013, 0, 0.0026, oh * 0.42), 0.0, 0.006, t1, t2))
     for k in range(8):
-        u = 0.0016 + (k - 3.5) * 0.00098
-        add("gold", prism_at(P - n * 0.0035, n, rect(u, JH / 2 - 0.0019, 0.00052, 0.0011), 0.0, 0.003, t1, t2))
+        add("gold", prism_at(P - n * 0.0035, n, rect(ou + ow / 2 - 0.0019, (k - 3.5) * 0.00098, 0.0011, 0.00052), 0.0, 0.003, t1, t2))
 
-def shield(zs, mat_lining):
-    """A silver frame on the face round a stack of jacks, with bars between them."""
-    top, bot = max(zs) + JH / 2, min(zs) - JH / 2
+def housing(zs, w, pitch, mat, ow, oh, ou, du=0.0):
+    """The coloured housing round a stack of jacks, a hair proud of the back: a strip down the left
+    carrying the lights, a sliver down the right, and bars between the openings."""
+    top, bot = max(zs) + pitch / 2, min(zs) - pitch / 2
     zc = (top + bot) / 2
     P, n = face_point(1, PX, zc); t1, t2 = frame(P, n)
-    f = 0.0011
-    hgt = top - bot + 2 * f
-    for poly in (rect(0, hgt / 2 - f / 2, JW + 2 * f, f), rect(0, -hgt / 2 + f / 2, JW + 2 * f, f),
-                 rect(JW / 2 + f / 2, 0, f, hgt), rect(-JW / 2 - f / 2, 0, f, hgt)):
-        add("nickel", prism_at(P, n, poly, 0.0005, 0.001, t1, t2))
-    for z0, z1 in zip(sorted(zs), sorted(zs)[1:]):
-        zm = (z0 + z1) / 2
-        add("nickel", prism_at(P, n, rect(0, zm - zc, JW, (z1 - z0) - JH), 0.0005, 0.001, t1, t2))
-for P, n, mat in jacks:
-    jack_lining(P, n, mat)
-shield(LAN_Z, "lan")
-shield([WAN_Z], "wan")
+    L, R = du - w / 2, du + w / 2
+    oL, oR = ou - ow / 2, ou + ow / 2
+    hgt = top - bot
+    add(mat, prism_at(P, n, rect((L + oL) / 2, 0, oL - L, hgt), 0.0005, 0.001, t1, t2))
+    add(mat, prism_at(P, n, rect((oR + R) / 2, 0, R - oR, hgt), 0.0005, 0.001, t1, t2))
+    edges = [top] + [e for z in sorted(zs, reverse=True) for e in (z + oh / 2, z - oh / 2)] + [bot]
+    for a, b in zip(edges[0::2], edges[1::2]):
+        add(mat, prism_at(P, n, rect(ou, (a + b) / 2 - zc, ow, a - b), 0.0005, 0.001, t1, t2))
+    for z in zs:
+        for dz, led in ((oh / 2 - 0.0012, "led_g"), (-oh / 2 + 0.0012, "led_y")):
+            add(led, prism_at(P, n, rect(L + 0.0014, z - zc + dz, 0.0013, 0.0017), 0.0008, 0.0, t1, t2))
+for P, n, mat, ow, oh, ou in jacks:
+    jack_inside(P, n, mat, ow, oh, ou)
+housing(LAN_Z, CW, CP, "lan", OW, OH, OU)
+housing([WAN_Z], WW, WH, "wan", WOW, WOH, WU + 0.0012, du=WU)
 
 P, n = wps_P
 add("button", prism_at(P - n * 0.0024, n, circ(0.0044), 0.0028, 0.0))
 P, n = usb_P; t1, t2 = frame(P, n)
 for poly in (rect(0, 0.00245, 0.0128, 0.0003), rect(0, -0.00245, 0.0128, 0.0003), rect(-0.0062, 0, 0.0004, 0.0052), rect(0.0062, 0, 0.0004, 0.0052)):
     add("nickel", prism_at(P - n * 0.0004, n, poly, 0.0, 0.007, t1, t2))
-add("groove", prism_at(P - n * 0.002, n, rect(0, 0.0005, 0.0096, 0.0014), 0.0, 0.004, t1, t2))
+add("lan", prism_at(P - n * 0.002, n, rect(0, 0.0005, 0.0096, 0.0014), 0.0, 0.004, t1, t2))
 P, n = pwr_P; t1, t2 = frame(P, n)
 ro, ri = circ(0.0034), circ(0.0028)
 for k in range(len(ro)):
@@ -407,14 +435,14 @@ inner = [(x, y + 0.002, z) for x, y, z in outer]
 add("light", loft([outer, inner], True, True, smooth=False))
 
 FONT = {k: bpy.data.fonts.load("C:/Windows/Fonts/" + f, check_existing=True) for k, f in (("bold", "arialbd.ttf"), ("reg", "arial.ttf"))}
-def text(s, P, n, cap, mat, font="bold", depth=0.00035, align="CENTER", rot=0.0):
+def text(s, P, n, cap, mat, font="bold", depth=0.00035, align="CENTER", rot=0.0, t12=None):
     cu = bpy.data.curves.new("t", "FONT"); cu.body = s; cu.font = FONT[font]
     cu.align_x = align; cu.align_y = "CENTER"
     cu.size = cap / 0.716; cu.extrude = depth / 2; cu.resolution_u = 3; cu.fill_mode = "BOTH"
     ob = bpy.data.objects.new("t", cu); bpy.context.scene.collection.objects.link(ob)
     me = bpy.data.meshes.new_from_object(ob.evaluated_get(bpy.context.evaluated_depsgraph_get()))
     bpy.data.objects.remove(ob); bpy.data.curves.remove(cu)
-    t1, t2 = frame(P, n)
+    t1, t2 = t12 if t12 else frame(P, n)
     M = Matrix(((t1.x, t2.x, n.x, 0), (t1.y, t2.y, n.y, 0), (t1.z, t2.z, n.z, 0), (0, 0, 0, 1)))
     me.transform(Matrix.Translation(P + n * (depth / 2 - 0.0001)) @ M @ Matrix.Rotation(math.radians(rot), 4, "Z"))
     bm = bmesh.new(); bm.from_mesh(me); bpy.data.meshes.remove(me)
@@ -424,7 +452,7 @@ def text(s, P, n, cap, mat, font="bold", depth=0.00035, align="CENTER", rot=0.0)
     return ext
 
 # Spectrum on the base's front, left of centre, with its arrow
-P, n = face_point(-1, -0.0095, 0.0215, base_ab)    # centred on the wordmark so it lies flat on the face
+P, n = face_point(-1, -0.0028, 0.0180, base_ab)    # centred on the wordmark so it lies flat on the face
 ext = text("Spectrum", P, n, 0.0081, "logo", depth=0.0006)
 t1, t2 = frame(P, n)
 tri = [(-0.0011, 0.0021), (0.0021, 0.0), (-0.0011, -0.0021)]
@@ -433,35 +461,33 @@ add("logo", prism_at(P + t1 * (ext + 0.0020) + t2 * 0.0017, n, tri, 0.0006, 0.00
 def back_text(s, x, z, cap, ab=TOW, font="bold"):
     P, n = face_point(1, x, z, ab)
     text(s, P, n, cap, "legend", font=font, depth=0.00025)
-back_text("RESET", PX, 0.1560, 0.0034)
-back_text("WPS", PX, 0.1470, 0.0034)
-back_text("ETHERNET", PX, max(LAN_Z) + JH / 2 + 0.0040, 0.0027)
+back_text("RESET", 0.0, 0.1700, 0.0034)
+back_text("WPS", 0.0, 0.1592, 0.0034)
+back_text("ETHERNET", 0.001, 0.1408, 0.0027)
 for k, z in enumerate(LAN_Z):
-    back_text(str(4 - k), PX - 0.0118, z, 0.0027)
-back_text("INTERNET", PX, WAN_Z + JH / 2 + 0.0040, 0.0027)
-back_text("USB", PX, 0.0393, 0.0028, base_ab)
-back_text("POWER", PX, 0.0262, 0.0028, base_ab)
+    back_text(str(4 - k), PX - CW / 2 - 0.0050, z, 0.0027)
+back_text("INTERNET", 0.003, 0.0716, 0.0027)
+back_text("USB", BX, 0.0398, 0.0028, base_ab)
+back_text("POWER", BX, 0.0250, 0.0028, base_ab)
 
-# small print: grey lines of type, read as print at viewing size (a vertical strip left of the jacks
-# seen from behind, and two short blocks either side of USB / POWER on the base)
-def print_lines(x0, z0, n_lines, length, pitch, ab=TOW, vertical=False, seed=1):
-    import random
-    rnd = random.Random(seed)
-    for k in range(n_lines):
-        L = length * (0.55 + 0.45 * rnd.random()) if k == n_lines - 1 else length * (0.88 + 0.12 * rnd.random())
-        if vertical:
-            x, z = x0 + k * pitch, z0
-            P, n = face_point(1, x, z, ab); t1, t2 = frame(P, n)
-            add("print", prism_at(P, n, rect(0, 0, 0.00055, L), 0.0001, 0.0002, t1, t2))
-        else:
-            x, z = x0, z0 - k * pitch
-            P, n = face_point(1, x, z, ab); t1, t2 = frame(P, n)
-            add("print", prism_at(P, n, rect(0, 0, L, 0.00045), 0.0001, 0.0002, t1, t2))
-print_lines(PX + 0.0128, 0.1015, 4, 0.036, 0.0013, vertical=True)
-print_lines(PX - 0.0165, 0.0345, 6, 0.010, 0.0012, base_ab, seed=3)
-print_lines(PX + 0.0165, 0.0345, 6, 0.010, 0.0012, base_ab, seed=5)
+# the top: a diagonal grid of small round dimples over the flat, short of the round-over
+ta, tb = W1 / 2 - RT - 0.0035, D1 / 2 - RT - 0.0035
+PT = 0.0039
+for iy in range(-12, 13):
+    for ix in range(-14, 15):
+        if (ix + iy) % 2: continue
+        x, y = ix * PT, iy * PT
+        if (abs(x) / ta) ** NSE + (abs(y) / tb) ** NSE >= 1: continue
+        add("vent", prism_at(Vector((x, y, H)), Vector((0, 0, 1)), circ(0.00105, 12), 0.00012, 0.0002, X1, Y1))
+
+# square rubber feet under the base, and "Charter Spectrum" moulded between the front pair
+for sx in (-1, 1):
+    for sy in (-1, 1):
+        add("rubber", prism_at(Vector((sx * FX, sy * FY, 0.0)), Vector((0, 0, -1)), rrpoly(FS, FS, 0.0012), 0.0012, 0.0004, X1, Y1))
 
 # ───────────── assemble ─────────────
+text("Charter Spectrum \u00ae", Vector((0.0, -b0 + 0.0075, 0.0)), Vector((0, 0, -1)), 0.0016, "logo", font="reg",
+     depth=0.0003, t12=(Vector((-1, 0, 0)), Vector((0, 1, 0))))
 for key, bms in parts.items():
     obj(MATS[key][0], merge(bms), [key])
 
@@ -472,12 +498,14 @@ try:
     if "decal" in sys.modules: del sys.modules["decal"]
     import decal as D, json
     man = json.load(open(os.path.join(LABELS, "png", "labels.json"), encoding="utf-8"))
-    for name, cx, cz, w in (("wifi5-cred", -0.0082, 0.1745, 0.036), ("wifi5-barcodes", 0.0196, 0.1715, 0.0135)):
+    for name, cx, cz, w, ab, tgt in (("wifi5-cred", -0.0115, 0.1900, 0.041, TOW, tower), ("wifi5-barcodes", 0.0205, 0.1760, 0.0186, TOW, tower),
+                                     ("wifi5-print", 0.0210, 0.0950, 0.0082, TOW, tower),
+                                     ("wifi5-base-l", 0.0215, 0.0225, 0.0086, base_ab, base), ("wifi5-base-r", -0.0055, 0.0230, 0.0094, base_ab, base)):
         m = man[name]
-        P, n = face_point(1, cx, cz)
+        P, n = face_point(1, cx, cz, ab)
         D.decal(col, name, os.path.join(LABELS, "png", name + ".png"), tuple(P), tuple(n), (0, 0, 1), w, w * m["h"] / m["w"],
-                radius=0.0, nx=40, ny=28, lift=0.0001, reach=0.03, rough=0.6 if name == "wifi5-cred" else 0.5,
-                alpha=True, tol=0.004, spec=0.5, targets=[tower])
+                radius=0.0, nx=40 if w > 0.02 else 8, ny=28 if w > 0.02 else 60, lift=0.0001, reach=0.03,
+                rough=0.6 if name == "wifi5-cred" else 0.5, alpha=True, tol=0.004, spec=0.5, targets=[tgt])
     print("labels ok")
 except Exception as e:
     print("labels failed:", repr(e))
