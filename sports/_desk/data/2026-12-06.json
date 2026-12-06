@@ -1,0 +1,926 @@
+{
+ "date": "2026-12-06",
+ "updated": "2026-12-06T07:56:00-05:00",
+ "dst_note": "Eastern, Central, Mountain and Pacific are on standard time. Arizona matches Mountain time; Hawaii is five hours behind Eastern. Abu Dhabi is nine hours ahead of Eastern. Venue timezones are listed on every card.",
+ "light_day_note": "",
+ "headlines": [
+  "Bills at Patriots (4:25 PM ET, CBS)",
+  "49ers at Giants (1:00 PM ET, FOX)",
+  "Abu Dhabi Grand Prix (8:00 AM ET, Apple TV)"
+ ],
+ "leagues": [
+  {
+   "key": "NFL",
+   "name": "NFL",
+   "subtitle": "Week 13",
+   "note": "CBS and FOX regional windows • SNF"
+  },
+  {
+   "key": "F1",
+   "name": "Formula 1",
+   "subtitle": "Abu Dhabi Grand Prix",
+   "note": "Race at Yas Marina"
+  },
+  {
+   "key": "MLS",
+   "name": "MLS",
+   "subtitle": "Playoffs",
+   "note": "Conference semifinals"
+  },
+  {
+   "key": "NCAAW",
+   "name": "Women's College Basketball",
+   "subtitle": "Regular season",
+   "note": "AP Top 25 teams on national TV"
+  },
+  {
+   "key": "NCAAM",
+   "name": "Men's College Basketball",
+   "subtitle": "Regular season",
+   "note": "AP Top 25 teams on national TV"
+  }
+ ],
+ "footer_note": "Twenty-nine qualifying events fall inside Sunday’s Eastern calendar day. Regional NHL and NBA games, NHL Network games, and ranked college basketball games streaming only on ESPN+, SECN+, ACCNX or B1G+ are excluded. Monday Night Football is Cowboys at Seahawks (8:15 PM ET, ESPN and ABC).",
+ "sources": [
+  {
+   "label": "ESPN NFL scoreboard",
+   "url": "https://www.espn.com/nfl/scoreboard/_/week/13/year/2026/seasontype/2"
+  },
+  {
+   "label": "ESPN F1 schedule",
+   "url": "https://www.espn.com/f1/schedule"
+  },
+  {
+   "label": "ESPN MLS scoreboard",
+   "url": "https://www.espn.com/soccer/scoreboard/_/league/usa.1/date/20261206"
+  },
+  {
+   "label": "ESPN women's college basketball scoreboard",
+   "url": "https://www.espn.com/womens-college-basketball/scoreboard/_/date/20261206"
+  },
+  {
+   "label": "ESPN men's college basketball scoreboard",
+   "url": "https://www.espn.com/mens-college-basketball/scoreboard/_/date/20261206"
+  },
+  {
+   "label": "NHL schedule API",
+   "url": "https://api-web.nhle.com/v1/schedule/2026-12-06"
+  }
+ ],
+ "events": [
+  {
+   "id": "f1-abudhabi",
+   "league": "F1",
+   "label": "F1 • Abu Dhabi Grand Prix",
+   "flags": [
+    "Race"
+   ],
+   "competitors": [
+    {
+     "name": "Abu Dhabi Grand Prix",
+     "abbr": "ABU",
+     "detail": ""
+    }
+   ],
+   "separator": "",
+   "start": "2026-12-06T08:00:00-05:00",
+   "watch": "Apple TV",
+   "streaming": "Apple TV",
+   "coverage_type": "Streaming exclusive",
+   "coverage": "U.S. Formula 1 coverage is on Apple TV.",
+   "venue": "Yas Marina Circuit, Abu Dhabi",
+   "venue_tz": "Gulf Standard Time",
+   "notes": "Twilight race; start is 5:00 p.m. local.",
+   "blackout": "Apple TV subscription required."
+  },
+  {
+   "id": "mls-cin-clt",
+   "league": "MLS",
+   "label": "MLS • Playoffs",
+   "flags": [
+    "Conference Semifinal",
+    "Apple TV"
+   ],
+   "competitors": [
+    {
+     "name": "FC Cincinnati",
+     "abbr": "CIN",
+     "detail": ""
+    },
+    {
+     "name": "Charlotte FC",
+     "abbr": "CLT",
+     "detail": ""
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-06T12:00:00-05:00",
+   "venue": "Bank of America Stadium, Charlotte, N.C.",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "Eastern Conference semifinal.",
+   "watch": "Apple TV",
+   "streaming": "Apple TV",
+   "coverage_type": "Streaming exclusive",
+   "coverage": "Apple TV streaming window.",
+   "blackout": "Apple TV subscription required."
+  },
+  {
+   "id": "ncaam-uvm-fla",
+   "league": "NCAAM",
+   "label": "NCAAM • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Vermont Catamounts",
+     "abbr": "UVM",
+     "detail": "3–8"
+    },
+    {
+     "name": "Florida Gators",
+     "abbr": "FLA",
+     "detail": "No. 3 • 7–2"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-06T12:00:00-05:00",
+   "watch": "SEC Network",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National SEC Network window.",
+   "venue": "Tower Hill Arena, Gainesville, Fla.",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "No. 3 Florida at home.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaaw-fsu-nd",
+   "league": "NCAAW",
+   "label": "NCAAW • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Florida State Seminoles",
+     "abbr": "FSU",
+     "detail": "9–1"
+    },
+    {
+     "name": "Notre Dame Fighting Irish",
+     "abbr": "ND",
+     "detail": "No. 12 • 8–0"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-06T12:00:00-05:00",
+   "watch": "ACC Network",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National ACC Network window.",
+   "venue": "Purcell Pavilion, Notre Dame, Ind.",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "Unbeaten No. 12 Notre Dame at home.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "nfl-det-atl",
+   "league": "NFL",
+   "label": "NFL • Week 13",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Detroit Lions",
+     "abbr": "DET",
+     "detail": "8–3",
+     "logo": "nfl/det"
+    },
+    {
+     "name": "Atlanta Falcons",
+     "abbr": "ATL",
+     "detail": "3–8",
+     "logo": "nfl/atl"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-06T13:00:00-05:00",
+   "watch": "CBS",
+   "streaming": "Paramount+",
+   "coverage_type": "Regional",
+   "coverage": "Regional CBS window. Local assignment varies by ZIP code; Paramount+ follows the local CBS feed.",
+   "rsn": "",
+   "venue": "Mercedes-Benz Stadium, Atlanta",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "Week 13 early window game.",
+   "blackout": "Out-of-market: NFL Sunday Ticket. NFL+ shows local and primetime games on mobile only; restrictions may apply."
+  },
+  {
+   "id": "nfl-jax-chi",
+   "league": "NFL",
+   "label": "NFL • Week 13",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Jacksonville Jaguars",
+     "abbr": "JAX",
+     "detail": "8–3",
+     "logo": "nfl/jax"
+    },
+    {
+     "name": "Chicago Bears",
+     "abbr": "CHI",
+     "detail": "9–2",
+     "logo": "nfl/chi"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-06T13:00:00-05:00",
+   "watch": "FOX",
+   "streaming": "FOX One",
+   "coverage_type": "Regional",
+   "coverage": "Regional FOX window. Local assignment varies by ZIP code; FOX One follows the local FOX feed.",
+   "rsn": "",
+   "venue": "Soldier Field, Chicago",
+   "venue_tz": "Central Standard Time",
+   "notes": "Two winning teams; noon local kickoff.",
+   "blackout": "Out-of-market: NFL Sunday Ticket. NFL+ shows local and primetime games on mobile only; restrictions may apply."
+  },
+  {
+   "id": "nfl-cin-cle",
+   "league": "NFL",
+   "label": "NFL • Week 13",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Cincinnati Bengals",
+     "abbr": "CIN",
+     "detail": "8–3",
+     "logo": "nfl/cin"
+    },
+    {
+     "name": "Cleveland Browns",
+     "abbr": "CLE",
+     "detail": "6–5",
+     "logo": "nfl/cle"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-06T13:00:00-05:00",
+   "watch": "CBS",
+   "streaming": "Paramount+",
+   "coverage_type": "Regional",
+   "coverage": "Regional CBS window. Local assignment varies by ZIP code; Paramount+ follows the local CBS feed.",
+   "rsn": "",
+   "venue": "Huntington Bank Field, Cleveland",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "Ohio rivals in the early window.",
+   "blackout": "Out-of-market: NFL Sunday Ticket. NFL+ shows local and primetime games on mobile only; restrictions may apply."
+  },
+  {
+   "id": "nfl-wsh-ten",
+   "league": "NFL",
+   "label": "NFL • Week 13",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Washington Commanders",
+     "abbr": "WSH",
+     "detail": "5–5–1",
+     "logo": "nfl/wsh"
+    },
+    {
+     "name": "Tennessee Titans",
+     "abbr": "TEN",
+     "detail": "1–10",
+     "logo": "nfl/ten"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-06T13:00:00-05:00",
+   "watch": "CBS",
+   "streaming": "Paramount+",
+   "coverage_type": "Regional",
+   "coverage": "Regional CBS window. Local assignment varies by ZIP code; Paramount+ follows the local CBS feed.",
+   "rsn": "",
+   "venue": "Nissan Stadium, Nashville",
+   "venue_tz": "Central Standard Time",
+   "notes": "Week 13 early window game.",
+   "blackout": "Out-of-market: NFL Sunday Ticket. NFL+ shows local and primetime games on mobile only; restrictions may apply."
+  },
+  {
+   "id": "nfl-gb-no",
+   "league": "NFL",
+   "label": "NFL • Week 13",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Green Bay Packers",
+     "abbr": "GB",
+     "detail": "6–5",
+     "logo": "nfl/gb"
+    },
+    {
+     "name": "New Orleans Saints",
+     "abbr": "NO",
+     "detail": "3–8",
+     "logo": "nfl/no"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-06T13:00:00-05:00",
+   "watch": "FOX",
+   "streaming": "FOX One",
+   "coverage_type": "Regional",
+   "coverage": "Regional FOX window. Local assignment varies by ZIP code; FOX One follows the local FOX feed.",
+   "rsn": "",
+   "venue": "Caesars Superdome, New Orleans",
+   "venue_tz": "Central Standard Time",
+   "notes": "Week 13 early window game.",
+   "blackout": "Out-of-market: NFL Sunday Ticket. NFL+ shows local and primetime games on mobile only; restrictions may apply."
+  },
+  {
+   "id": "nfl-sf-nyg",
+   "league": "NFL",
+   "label": "NFL • Week 13",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "San Francisco 49ers",
+     "abbr": "SF",
+     "detail": "10–1",
+     "logo": "nfl/sf"
+    },
+    {
+     "name": "New York Giants",
+     "abbr": "NYG",
+     "detail": "7–3–1",
+     "logo": "nfl/nyg"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-06T13:00:00-05:00",
+   "watch": "FOX",
+   "streaming": "FOX One",
+   "coverage_type": "Regional",
+   "coverage": "Regional FOX window. Local assignment varies by ZIP code; FOX One follows the local FOX feed.",
+   "rsn": "",
+   "venue": "MetLife Stadium, East Rutherford, N.J.",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "San Francisco brings a 10–1 record east.",
+   "blackout": "Out-of-market: NFL Sunday Ticket. NFL+ shows local and primetime games on mobile only; restrictions may apply."
+  },
+  {
+   "id": "nfl-lac-tb",
+   "league": "NFL",
+   "label": "NFL • Week 13",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Los Angeles Chargers",
+     "abbr": "LAC",
+     "detail": "1–10",
+     "logo": "nfl/lac"
+    },
+    {
+     "name": "Tampa Bay Buccaneers",
+     "abbr": "TB",
+     "detail": "3–8",
+     "logo": "nfl/tb"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-06T13:00:00-05:00",
+   "watch": "CBS",
+   "streaming": "Paramount+",
+   "coverage_type": "Regional",
+   "coverage": "Regional CBS window. Local assignment varies by ZIP code; Paramount+ follows the local CBS feed.",
+   "rsn": "",
+   "venue": "Raymond James Stadium, Tampa, Fla.",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "Week 13 early window game.",
+   "blackout": "Out-of-market: NFL Sunday Ticket. NFL+ shows local and primetime games on mobile only; restrictions may apply."
+  },
+  {
+   "id": "ncaaw-vt-duke",
+   "league": "NCAAW",
+   "label": "NCAAW • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Virginia Tech Hokies",
+     "abbr": "VT",
+     "detail": "9–0"
+    },
+    {
+     "name": "Duke Blue Devils",
+     "abbr": "DUKE",
+     "detail": "No. 9 • 6–2"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-06T14:00:00-05:00",
+   "watch": "The CW",
+   "streaming": "TBD",
+   "coverage_type": "National",
+   "coverage": "National The CW window.",
+   "venue": "Cameron Indoor Stadium, Durham, N.C.",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "No. 9 Duke hosts unbeaten Virginia Tech.",
+   "blackout": "No territorial blackout is expected. Local CW carriage varies by affiliate and provider."
+  },
+  {
+   "id": "ncaaw-usa-van",
+   "league": "NCAAW",
+   "label": "NCAAW • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "South Alabama Jaguars",
+     "abbr": "USA",
+     "detail": "4–6"
+    },
+    {
+     "name": "Vanderbilt Commodores",
+     "abbr": "VAN",
+     "detail": "No. 13 • 8–2"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-06T14:00:00-05:00",
+   "watch": "SEC Network",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National SEC Network window.",
+   "venue": "Memorial Gymnasium, Nashville, Tenn.",
+   "venue_tz": "Central Standard Time",
+   "notes": "No. 13 Vanderbilt at home; 1 p.m. local tip.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaaw-minn-pur",
+   "league": "NCAAW",
+   "label": "NCAAW • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Minnesota Golden Gophers",
+     "abbr": "MINN",
+     "detail": "No. 17 • 9–0"
+    },
+    {
+     "name": "Purdue Boilermakers",
+     "abbr": "PUR",
+     "detail": "6–2"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-06T14:00:00-05:00",
+   "watch": "Big Ten Network",
+   "streaming": "TBD",
+   "coverage_type": "National",
+   "coverage": "National Big Ten Network window.",
+   "venue": "Mackey Arena, West Lafayette, Ind.",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "Unbeaten No. 17 Minnesota on the road.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaaw-elon-unc",
+   "league": "NCAAW",
+   "label": "NCAAW • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Elon Phoenix",
+     "abbr": "ELON",
+     "detail": "5–3"
+    },
+    {
+     "name": "North Carolina Tar Heels",
+     "abbr": "UNC",
+     "detail": "No. 24 • 7–3"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-06T14:00:00-05:00",
+   "watch": "ACC Network",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National ACC Network window.",
+   "venue": "Carmichael Arena, Chapel Hill, N.C.",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "No. 24 North Carolina at home.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "mls-stl-dal",
+   "league": "MLS",
+   "label": "MLS • Playoffs",
+   "flags": [
+    "Conference Semifinal"
+   ],
+   "competitors": [
+    {
+     "name": "St. Louis CITY SC",
+     "abbr": "STL",
+     "detail": ""
+    },
+    {
+     "name": "FC Dallas",
+     "abbr": "DAL",
+     "detail": ""
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-06T15:30:00-05:00",
+   "venue": "Toyota Stadium, Frisco, Texas",
+   "venue_tz": "Central Standard Time",
+   "notes": "Western Conference semifinal.",
+   "watch": "FS1 • Apple TV",
+   "streaming": "FOX One • Apple TV",
+   "coverage_type": "National",
+   "coverage": "National FS1 window; also streams on Apple TV.",
+   "blackout": "No territorial blackout is expected. TV-provider access or an Apple TV subscription is required."
+  },
+  {
+   "id": "ncaaw-okst-sc",
+   "league": "NCAAW",
+   "label": "NCAAW • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Oklahoma State Cowgirls",
+     "abbr": "OKST",
+     "detail": "9–2"
+    },
+    {
+     "name": "South Carolina Gamecocks",
+     "abbr": "SC",
+     "detail": "No. 1 • 10–0"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-06T16:00:00-05:00",
+   "watch": "ABC",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National ABC window.",
+   "venue": "Colonial Life Arena, Columbia, S.C.",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "Unbeaten No. 1 South Carolina at home.",
+   "blackout": "No territorial blackout is expected. Local ABC carriage varies by affiliate and provider."
+  },
+  {
+   "id": "ncaaw-eku-lou",
+   "league": "NCAAW",
+   "label": "NCAAW • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Eastern Kentucky Colonels",
+     "abbr": "EKU",
+     "detail": "8–2"
+    },
+    {
+     "name": "Louisville Cardinals",
+     "abbr": "LOU",
+     "detail": "No. 3 • 11–1"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-06T16:00:00-05:00",
+   "watch": "ACC Network",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National ACC Network window.",
+   "venue": "KFC Yum! Center, Louisville, Ky.",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "No. 3 Louisville at home.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "nfl-mia-den",
+   "league": "NFL",
+   "label": "NFL • Week 13",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Miami Dolphins",
+     "abbr": "MIA",
+     "detail": "1–10",
+     "logo": "nfl/mia"
+    },
+    {
+     "name": "Denver Broncos",
+     "abbr": "DEN",
+     "detail": "8–3",
+     "logo": "nfl/den"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-06T16:05:00-05:00",
+   "watch": "FOX",
+   "streaming": "FOX One",
+   "coverage_type": "Regional",
+   "coverage": "Regional FOX window. Local assignment varies by ZIP code; FOX One follows the local FOX feed.",
+   "rsn": "",
+   "venue": "Empower Field at Mile High, Denver",
+   "venue_tz": "Mountain Standard Time",
+   "notes": "Week 13 late window game; 2:05 p.m. local kickoff.",
+   "blackout": "Out-of-market: NFL Sunday Ticket. NFL+ shows local and primetime games on mobile only; restrictions may apply."
+  },
+  {
+   "id": "nfl-phi-ari",
+   "league": "NFL",
+   "label": "NFL • Week 13",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Philadelphia Eagles",
+     "abbr": "PHI",
+     "detail": "4–7",
+     "logo": "nfl/phi"
+    },
+    {
+     "name": "Arizona Cardinals",
+     "abbr": "ARI",
+     "detail": "3–9",
+     "logo": "nfl/ari"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-06T16:05:00-05:00",
+   "watch": "FOX",
+   "streaming": "FOX One",
+   "coverage_type": "Regional",
+   "coverage": "Regional FOX window. Local assignment varies by ZIP code; FOX One follows the local FOX feed.",
+   "rsn": "",
+   "venue": "State Farm Stadium, Glendale, Ariz.",
+   "venue_tz": "Mountain Standard Time (Arizona)",
+   "notes": "Week 13 late window game.",
+   "blackout": "Out-of-market: NFL Sunday Ticket. NFL+ shows local and primetime games on mobile only; restrictions may apply."
+  },
+  {
+   "id": "nfl-car-min",
+   "league": "NFL",
+   "label": "NFL • Week 13",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Carolina Panthers",
+     "abbr": "CAR",
+     "detail": "6–5",
+     "logo": "nfl/car"
+    },
+    {
+     "name": "Minnesota Vikings",
+     "abbr": "MIN",
+     "detail": "8–3",
+     "logo": "nfl/min"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-06T16:25:00-05:00",
+   "watch": "CBS",
+   "streaming": "Paramount+",
+   "coverage_type": "Regional",
+   "coverage": "Regional CBS window. Local assignment varies by ZIP code; Paramount+ follows the local CBS feed.",
+   "rsn": "",
+   "venue": "U.S. Bank Stadium, Minneapolis",
+   "venue_tz": "Central Standard Time",
+   "notes": "Week 13 late window game.",
+   "blackout": "Out-of-market: NFL Sunday Ticket. NFL+ shows local and primetime games on mobile only; restrictions may apply."
+  },
+  {
+   "id": "nfl-buf-ne",
+   "league": "NFL",
+   "label": "NFL • Week 13",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Buffalo Bills",
+     "abbr": "BUF",
+     "detail": "10–1",
+     "logo": "nfl/buf"
+    },
+    {
+     "name": "New England Patriots",
+     "abbr": "NE",
+     "detail": "6–5",
+     "logo": "nfl/ne"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-06T16:25:00-05:00",
+   "watch": "CBS",
+   "streaming": "Paramount+",
+   "coverage_type": "Regional",
+   "coverage": "Regional CBS window. Local assignment varies by ZIP code; Paramount+ follows the local CBS feed.",
+   "rsn": "",
+   "venue": "Gillette Stadium, Foxborough, Mass.",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "AFC East rivals; Buffalo enters 10–1.",
+   "blackout": "Out-of-market: NFL Sunday Ticket. NFL+ shows local and primetime games on mobile only; restrictions may apply."
+  },
+  {
+   "id": "ncaam-ku-miz",
+   "league": "NCAAM",
+   "label": "NCAAM • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Kansas Jayhawks",
+     "abbr": "KU",
+     "detail": "No. 10 • 8–1"
+    },
+    {
+     "name": "Missouri Tigers",
+     "abbr": "MIZ",
+     "detail": "7–2"
+    }
+   ],
+   "separator": "vs.",
+   "start": "2026-12-06T17:00:00-05:00",
+   "watch": "ESPN",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National ESPN window.",
+   "venue": "T-Mobile Center, Kansas City, Mo.",
+   "venue_tz": "Central Standard Time",
+   "notes": "Border rivalry at a neutral site; No. 10 Kansas. 4 p.m. local tip.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaaw-tcu-tex",
+   "league": "NCAAW",
+   "label": "NCAAW • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "TCU Horned Frogs",
+     "abbr": "TCU",
+     "detail": "No. 15 • 11–0"
+    },
+    {
+     "name": "Texas Longhorns",
+     "abbr": "TEX",
+     "detail": "No. 5 • 9–0"
+    }
+   ],
+   "separator": "vs.",
+   "start": "2026-12-06T17:00:00-05:00",
+   "watch": "ESPN2",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National ESPN2 window.",
+   "venue": "Ariat Arena, Fort Worth, Texas",
+   "venue_tz": "Central Standard Time",
+   "notes": "Two unbeaten ranked teams at a neutral site; Texas is the designated home team. 4 p.m. local tip.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaaw-ucla-ore",
+   "league": "NCAAW",
+   "label": "NCAAW • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "UCLA Bruins",
+     "abbr": "UCLA",
+     "detail": "No. 10 • 8–0"
+    },
+    {
+     "name": "Oregon Ducks",
+     "abbr": "ORE",
+     "detail": "9–2"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-06T18:00:00-05:00",
+   "watch": "Big Ten Network",
+   "streaming": "TBD",
+   "coverage_type": "National",
+   "coverage": "National Big Ten Network window.",
+   "venue": "Matthew Knight Arena, Eugene, Ore.",
+   "venue_tz": "Pacific Standard Time",
+   "notes": "Unbeaten No. 10 UCLA on the road; 3 p.m. local tip.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "mls-sj-van",
+   "league": "MLS",
+   "label": "MLS • Playoffs",
+   "flags": [
+    "Conference Semifinal",
+    "Apple TV"
+   ],
+   "competitors": [
+    {
+     "name": "San Jose Earthquakes",
+     "abbr": "SJ",
+     "detail": ""
+    },
+    {
+     "name": "Vancouver Whitecaps",
+     "abbr": "VAN",
+     "detail": ""
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-06T18:30:00-05:00",
+   "venue": "BC Place, Vancouver",
+   "venue_tz": "Pacific Standard Time",
+   "notes": "Western Conference semifinal.",
+   "watch": "Apple TV",
+   "streaming": "Apple TV",
+   "coverage_type": "Streaming exclusive",
+   "coverage": "Apple TV streaming window.",
+   "blackout": "Apple TV subscription required."
+  },
+  {
+   "id": "ncaam-ncsu-tenn",
+   "league": "NCAAM",
+   "label": "NCAAM • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "NC State Wolfpack",
+     "abbr": "NCSU",
+     "detail": "7–2"
+    },
+    {
+     "name": "Tennessee Volunteers",
+     "abbr": "TENN",
+     "detail": "No. 11 • 8–1"
+    }
+   ],
+   "separator": "vs.",
+   "start": "2026-12-06T19:00:00-05:00",
+   "watch": "ESPN",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National ESPN window.",
+   "venue": "Bridgestone Arena, Nashville, Tenn.",
+   "venue_tz": "Central Standard Time",
+   "notes": "Neutral-site game; Tennessee is the designated home team. 6 p.m. local tip.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaam-van-cal",
+   "league": "NCAAM",
+   "label": "NCAAM • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Vanderbilt Commodores",
+     "abbr": "VAN",
+     "detail": "No. 12 • 9–0"
+    },
+    {
+     "name": "California Golden Bears",
+     "abbr": "CAL",
+     "detail": "7–2"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-06T20:00:00-05:00",
+   "watch": "ACC Network",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National ACC Network window.",
+   "venue": "Haas Pavilion, Berkeley, Calif.",
+   "venue_tz": "Pacific Standard Time",
+   "notes": "Unbeaten No. 12 Vanderbilt on the road; 5 p.m. local tip.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "nfl-hou-pit",
+   "league": "NFL",
+   "label": "NFL • Week 13",
+   "flags": [
+    "Sunday Night Football"
+   ],
+   "competitors": [
+    {
+     "name": "Houston Texans",
+     "abbr": "HOU",
+     "detail": "5–6",
+     "logo": "nfl/hou"
+    },
+    {
+     "name": "Pittsburgh Steelers",
+     "abbr": "PIT",
+     "detail": "7–4",
+     "logo": "nfl/pit"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-06T20:20:00-05:00",
+   "watch": "NBC",
+   "streaming": "Peacock",
+   "coverage_type": "National",
+   "coverage": "National Sunday Night Football window.",
+   "venue": "Acrisure Stadium, Pittsburgh",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "Pittsburgh, 7–4, hosts Houston in prime time.",
+   "blackout": "No territorial blackout. Local NBC carriage varies by affiliate and provider; NFL+ restrictions may apply."
+  }
+ ]
+}

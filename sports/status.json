@@ -1,11 +1,11 @@
 {
-  "date": "2026-12-05",
-  "updated": "2026-12-05T07:56:00-05:00",
-  "events": 24,
+  "date": "2026-12-06",
+  "updated": "2026-12-06T07:56:00-05:00",
+  "events": 29,
   "headlines": [
-    "No. 5 Texas vs. No. 1 Georgia, SEC Championship (4:00 PM ET, ABC)",
-    "No. 15 UCLA vs. No. 10 Indiana, Big Ten Championship (8:00 PM ET, FOX)",
-    "No. 7 Wake Forest vs. No. 4 Miami, ACC Championship (12:00 PM ET, ABC)"
+    "Bills at Patriots (4:25 PM ET, CBS)",
+    "49ers at Giants (1:00 PM ET, FOX)",
+    "Abu Dhabi Grand Prix (8:00 AM ET, Apple TV)"
   ],
   "template": "2026-09-29.1"
 }
