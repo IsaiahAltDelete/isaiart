@@ -476,7 +476,7 @@ function cues(t) {
   /* how it goes in: a turning arrow for the screw-on coax, a push arrow for everything that clicks in */
   const on = t > e.tLine - 0.35 && t < e.tSeat + 0.1;
   if (on && e.kind === "twist") { twist.visible = true; twist.position.copy(e.plug.obj.position).addScaledVector(e.p.dir, -0.022);
-    twist.quaternion.copy(e.p.q).multiply(_cq.setFromAxisAngle(FWD, -t * 5)); }
+    twist.quaternion.copy(e.p.q).multiply(_cq.setFromAxisAngle(FWD, t * 5)); } /* clockwise as you face the port: the way the F plug screws on, the way its arrowhead points */
   if (on && e.kind === "push") { push.visible = true; const k = ((t * 1.6) % 1);
     /* beside the cord, not inside it: above a device's port, to the side of a wall brick */
     const wall = Math.abs(e.p.dir.z) > 0.9;
