@@ -407,7 +407,7 @@ const DEVICES = [
 
 const canvas = document.getElementById("stage");
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(devicePixelRatio, matchMedia("(pointer: coarse)").matches ? 1.5 : 2)); /* phones: 1.5x is sharp enough and far cheaper */
 renderer.setClearColor(0xffffff, 1);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -775,7 +775,14 @@ function updateStrap(it, dt) {
   drawStrap(it);
 }
 
-DEVICES.forEach((d, i) => {
+/* a queue, four downloads at a time in grid order (a linked ?item= device first), so the first models
+   arrive and settle while the rest download, rather than 22 files sharing the line and landing together */
+const queue = DEVICES.map((d, i) => i);
+{ const want = new URLSearchParams(location.search).get("item"), j = DEVICES.findIndex((d) => d.id === want);
+  if (j > 0) queue.unshift(...queue.splice(j, 1)); }
+function next() {
+  const i = queue.shift(); if (i === undefined) return;
+  const d = DEVICES[i];
   loader.load(`models/${d.id}.glb`, (gltf) => {
     const it = items[i];
     prepare(it, gltf);
@@ -785,8 +792,10 @@ DEVICES.forEach((d, i) => {
     it.root.visible = true;
     statusEl.textContent = `loading ${++loaded}/${DEVICES.length}`;
     if (loaded === DEVICES.length) statusEl.classList.add("done");
-  }, undefined, () => { statusEl.textContent = `could not load ${d.name}`; });
-});
+    next();
+  }, undefined, () => { statusEl.textContent = `could not load ${d.name}`; next(); });
+}
+for (let k = 0; k < 4; k++) next();
 
 /* ───────────────────────── layout ───────────────────────── */
 

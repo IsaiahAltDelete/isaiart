@@ -84,11 +84,14 @@ const PI = Math.PI;
 
 /* ---------- renderer, room, light ---------- */
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+/* phones draw at no more than 1.5x their pixels; the loop lowers this further if frames run slow */
+const COARSE = matchMedia("(pointer: coarse)").matches, PR_MAX = Math.min(devicePixelRatio, COARSE ? 1.5 : 2);
+renderer.setPixelRatio(PR_MAX);
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.1;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.autoUpdate = false; /* redrawn only when something moves (see frame) */
 document.body.prepend(renderer.domElement);
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xffffff);
@@ -109,7 +112,8 @@ const M_BLACK = mat(0x1a1a1c, { roughness: 0.55 });
 const M_COPPER = mat(0xd08a52, { metalness: 1, roughness: 0.3 });
 const M_GOLD = mat(0xe0b24a, { metalness: 1, roughness: 0.25 });
 const M_CLEAR = new THREE.MeshPhysicalMaterial({ color: 0xf4f8fb, roughness: 0.12, transmission: 0.55, thickness: 0.004, transparent: true, opacity: 0.85 });
-const mesh = (geo, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; return o; };
+const mesh = (geo, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.receiveShadow = true;
+  geo.computeBoundingSphere(); o.castShadow = geo.boundingSphere.radius > 0.012; return o; }; /* small parts cast no shadow */
 const box = (w, h, d, m, x, y, z) => mesh(new THREE.BoxGeometry(w, h, d), m, x, y, z);
 /* a cylinder lying along local z; the first radius is the +z end */
 const zcyl = (rFront, rBack, len, seg, m, z) => { const o = mesh(new THREE.CylinderGeometry(rFront, rBack, len, seg), m, 0, 0, z); o.rotation.x = PI / 2; return o; };
@@ -331,7 +335,9 @@ const glowTex = (() => { const c = document.createElement("canvas"); c.width = c
   const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, "rgba(255,255,255,1)"); r.addColorStop(0.25, "rgba(255,255,255,.55)"); r.addColorStop(1, "rgba(255,255,255,0)");
   g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
 function prep(s, re, paint, glowAt, glowSize) { const lights = [];
-  s.traverse((o) => { if (!o.isMesh) return; o.castShadow = o.receiveShadow = true;
+  s.traverse((o) => { if (!o.isMesh) return; o.receiveShadow = true;
+    /* parts smaller than a couple of centimetres add nothing to the soft shadow, only draw calls */
+    if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere(); o.castShadow = o.geometry.boundingSphere.radius > 0.012;
     if (paint && paint.test(o.material.name)) { o.material = o.material.clone(); o.material.emissive.set(0); o.material.emissiveMap = null; o.material.roughness = Math.max(o.material.roughness, 0.55); }
     else if (re.test(o.material.name)) { o.material = o.material.clone(); lights.push({ m: o.material, base: o.material.color.clone() }); } });
   const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 }));
@@ -545,7 +551,7 @@ const HOTS = [
 ].map(([name, text, at]) => { const b = document.createElement("button"); b.className = "hot"; b.type = "button"; b.textContent = "+";
   b.setAttribute("aria-label", name); document.getElementById("hots").appendChild(b); return { name, text, at, b }; });
 const infoEl = document.getElementById("info"); let picked = null;
-for (const h of HOTS) h.b.onclick = (e) => { e.stopPropagation(); picked = picked === h ? null : h; };
+for (const h of HOTS) h.b.onclick = (e) => { e.stopPropagation(); picked = picked === h ? null : h; wake = true; };
 renderer.domElement.addEventListener("pointerdown", () => { picked = null; });
 function hots() {
   if (!free) { infoEl.style.display = "none"; picked = null; return; }
@@ -557,7 +563,7 @@ function hots() {
   if (!picked) infoEl.style.display = "none";
 }
 /* ---------- depth of field on close-ups (desktop only: it costs two extra passes) ---------- */
-const DOF = !matchMedia("(pointer: coarse)").matches && innerWidth >= 700 && !qs.has("nodof");
+const DOF = !COARSE && innerWidth >= 700 && !qs.has("nodof");
 let composer = null, bokeh = null;
 if (DOF) { composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, camera));
   bokeh = new BokehPass(scene, camera, { focus: 0.5, aperture: 0.0, maxblur: 0.006 }); composer.addPass(bokeh); composer.addPass(new OutputPass());
@@ -568,12 +574,28 @@ function draw() {
   if (!composer || amt < 0.02) { renderer.render(scene, camera); return; }
   bokeh.uniforms.focus.value = d; bokeh.uniforms.aperture.value = 0.012 * amt; composer.render();
 }
+/* ---------- the loop: draws only when something changed, and trades resolution for frame rate ---------- */
+let posed = NaN, wake = true, pr = PR_MAX, slow = 0, fast = 0;
+const poke = () => { wake = true; };
+addEventListener("resize", poke);
+renderer.domElement.addEventListener("pointerdown", poke);
+function setPR(v) { pr = v; renderer.setPixelRatio(v); renderer.setSize(innerWidth, innerHeight);
+  if (composer) { composer.setPixelRatio(v); composer.setSize(innerWidth, innerHeight); } }
 function frame(now) {
-  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  requestAnimationFrame(frame);
+  const ms = now - last, dt = Math.min(0.1, ms / 1000); last = now;
   if (playing && !dragging) { t += dt; if (t >= END) { t = END; setPlaying(false); } }
-  pose(t); /* the film places the camera first, so free look starts from the last shot */
+  const moved = t !== posed;
+  if (moved) { pose(t); posed = t; renderer.shadowMap.needsUpdate = true; } /* the film places the camera first, so free look starts from the last shot */
+  const wasFree = free;
   setFree(t >= END && !playing && !dragging); /* scrubbing back, replay or the arrow keys hand the camera back to the film */
-  if (free) { controls.update(); _ct.copy(controls.target); } hots(); draw(); requestAnimationFrame(frame);
+  const looked = free && controls.update(); if (free) _ct.copy(controls.target);
+  if (!moved && !looked && !wake && free === wasFree) { slow = fast = 0; return; } /* nothing changed: the last frame still stands */
+  wake = false; hots(); draw();
+  /* a run of slow frames while animating drops the resolution a step; a long run of quick ones wins it back */
+  if (ms < 100) { if (ms > 24) { slow++; fast = 0; } else if (ms < 14) { fast++; slow = 0; } }
+  if (slow > 30 && pr > 0.75) { setPR(Math.max(0.75, pr - 0.25)); slow = 0; }
+  if (fast > 240 && pr < PR_MAX) { setPR(Math.min(PR_MAX, pr + 0.25)); fast = 0; }
 }
 requestAnimationFrame(frame);
 </script></body></html>
