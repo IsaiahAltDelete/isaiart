@@ -13,7 +13,7 @@
 #  - Front: five light pipes (Tel 2, Tel 1, Online, US/DS, Power) with angled names and icons,
 #    the ARRIS wordmark and arrow, and "TM1602".
 #  - Back, from the right seen from behind: Tel 1 and Tel 2 (grey), Reset, Ethernet (yellow, with
-#    its link and activity lights), the Cable F connector and the figure-8 power inlet.
+#    its link and activity lights), the Cable F connector, a small model sticker and the figure-8 power inlet.
 #  - Bottom: four round rubber feet, two keyhole slots for wall mounting, the rating label and the
 #    911 notice. Four little posts on the left end are what it stands on.
 # Blender: up +Z, the front faces -Y (glTF +Z after export, like the other models).
@@ -49,6 +49,8 @@ MATS = {
     "inlet": ("Gloss black • power inlet", (0.006, 0.006, 0.007), 0.25, 0.0),
     "link": ("Green • Ethernet link light", (0.20, 0.60, 0.18), 0.3, 0.0),
     "act": ("Amber • Ethernet activity light", (0.85, 0.50, 0.05), 0.3, 0.0),
+    "sticker": ("White • label stock", (0.86, 0.875, 0.89), 0.6, 0.0),
+    "ink": ("Black • label print", (0.01, 0.01, 0.01), 0.5, 0.0),
 }
 LAMPS = ["Tel 2", "Tel 1", "Online", "US/DS", "Power"]        # left to right, seen from the front
 LAMP_X = [0.0265, 0.035, 0.0435, 0.052, 0.0605]
@@ -324,6 +326,19 @@ add("dark", prism_at(P, NB, fig8, 0.00085, 0.0, T1, T2))
 for cx in (0.0027, -0.0027):
     add("nickel", prism_at(P + NB * 0.0009, NB, circ(0.0008, 16, du=cx), 0.0, -0.0001, T1, T2))
     add("nickel", lathe(P + T1 * cx - NB * 0.004, NB, [(0.0008, 0.0), (0.0008, 0.0046), (0.0005, 0.0050)], 16, cap=0.0050))
+
+# the model sticker between Cable and Power (datasheet rear photo): plain stock, barcode bars, no real numbers
+P = back(-0.0322, ZC)
+add("sticker", prism_at(P, NB, rect(0, 0, 0.0115, 0.0250), 0.00022, 0.0001, T1, T2))
+import random as _r
+_r.seed(1602)
+for v0 in (0.0062, -0.0018):
+    u = -0.0045
+    while u < 0.0045:
+        wb = _r.choice((0.00022, 0.00022, 0.00044, 0.00066))
+        add("ink", prism_at(P, NB, rect(v0 * 0 + u + wb / 2, v0, wb, 0.0040), 0.00027, 0.0, T1, T2)); u += wb + _r.choice((0.00022, 0.00044))
+for v in (-0.0078, -0.0095):
+    add("ink", prism_at(P, NB, rect(0.0, v, 0.0085, 0.0007), 0.00027, 0.0, T1, T2))
 
 # ───────────── bottom ─────────────
 ZDN = Vector((0, 0, -1))
