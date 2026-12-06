@@ -268,5 +268,17 @@
   "h": 65,
   "radius": 0.6,
   "shape": "rect"
+ },
+ "backup-bottom": {
+  "w": 66,
+  "h": 88,
+  "radius": 0,
+  "shape": "clear"
+ },
+ "backup-label": {
+  "w": 35,
+  "h": 16.5,
+  "radius": 0.5,
+  "shape": "rect"
  }
 }

@@ -4,7 +4,8 @@ smooth curves, and seats the small parts (logo, LED, power jack, cable, legends)
 Run inside Blender (Text editor or the MCP): writes equipment/models/backup.glb.
 
 The shape, from Spectrum's product shots: a soft pillow, a rounded rectangle in plan (superellipse, n = 3) that
-domes over at the top and tucks in at the foot onto a lit blue trim ring. The front carries an arched gloss-black
+domes over at the top and tucks in a little at the foot onto a blue base plate. The plate (after photos of a BBS8V1T)
+is the whole underside: moulded lettering, a channel with two keyholes for wall mounting, and a barcode label in it. The front carries an arched gloss-black
 surround; inside it a matte face with the Spectrum word sits proud of a dark groove, and the blue LED bar sits in
 the gloss band under it. The back has a shallower gloss panel with the power jack.
 """
@@ -25,7 +26,8 @@ COL = "backup build"
 # the wide face is the front: a squat pebble, 0.74 as wide as it is tall, trim included (measured off the front render in Spectrum's WiFi 7 Router with
 # Backup user guide, and a TV photo of it beside the router) and two thirds as deep as wide
 A, B, NSE = 0.0503, 0.0400, 3.2        # half width (X, across the front), half depth (Y), plan squareness
-Z_BOT, Z_FULL0 = 0.0030, 0.020         # the shell starts tucked in on the base and is full size by Z_FULL0
+Z_BOT, Z_FULL0 = 0.0045, 0.016         # the shell starts a little tucked in on the base plate and is full size by Z_FULL0
+TUCK_E = 0.010                         # how gently the foot tucks in (photos of a BBS8V1T: only slightly)
 Z_FULL1, Z_TOP = 0.092, 0.1360         # ...holds it to Z_FULL1, then domes over to Z_TOP
 P_TOP, P_BOT = 2.6, 2.6                # profile squareness of the dome and the foot
 N_RING = 128                           # points round the plan
@@ -37,7 +39,7 @@ def s_of(z):
         t = min((z - Z_FULL1) / (Z_TOP - Z_FULL1), 1.0)
         return max(1 - t ** P_TOP, 0.0) ** (1 / P_TOP)
     if z <= Z_FULL0:
-        t = min((Z_FULL0 - z) / (Z_FULL0 - Z_BOT + 0.004), 1.0)
+        t = min((Z_FULL0 - z) / (Z_FULL0 - Z_BOT + TUCK_E), 1.0)
         return max(1 - t ** P_BOT, 0.0) ** (1 / P_BOT)
     return 1.0
 
@@ -92,24 +94,23 @@ def shell():
     return bm
 
 
+ZP_TOP = Z_BOT + 0.0004                # the blue base plate: the shell's foot sits down into its top
+KEY_X = -0.006                         # the keyhole channel's centre (toward -X); it runs front to back
+
+
 def trim():
-    """the blue base plate under the tuck: a thin lit line where it meets the table, its top hidden in the shell."""
+    """the blue base plate: the whole underside, its edge a band under the shell's foot (photos of a BBS8V1T)."""
     bm = bmesh.new()
+    sp = s_of(Z_BOT) - 0.006
+    R, Rt = 0.0012, 0.0005
     prof = []                                    # (z, scale) from the floor up
-    R = 0.0008
-    s0 = s_of(Z_BOT) * 0.94                       # just inside the tuck: a line, not a plinth
     for k in range(7):
         th = (math.pi / 2) * k / 6
-        prof.append((0.0010 + R * (1 - math.cos(th)), s0 - (R / A) * (1 - math.sin(th))))
-    for z in (0.0026, 0.0034, 0.0042):
-        prof.append((z, s0))
-    sy = 1.0
-    rings = []
-    for z, s in prof:
-        ring = []
-        for x, y in plan(s):
-            ring.append(bm.verts.new((x, y * (sy * A / B), z)))
-        rings.append(ring)
+        prof.append((R * (1 - math.cos(th)), sp - (R / A) * (1 - math.sin(th))))
+    for k in range(5):
+        th = (math.pi / 2) * k / 4
+        prof.append((ZP_TOP - Rt + Rt * math.sin(th), sp - (Rt / A) * (1 - math.cos(th))))
+    rings = [[bm.verts.new((x, y, z)) for x, y in plan(s)] for z, s in prof]
     n = N_RING
     for r0, r1 in zip(rings, rings[1:]):
         for i in range(n):
@@ -123,6 +124,36 @@ def trim():
     for f in bm.faces:
         f.smooth = True
     return bm
+
+
+def trim_cutters():
+    """the keyhole channel across the plate's underside and the two keyholes at its ends."""
+    def poly_prism(pts, z0, z1):
+        bm = bmesh.new()
+        lo = [bm.verts.new((x, y, z0)) for x, y in pts]
+        hi = [bm.verts.new((x, y, z1)) for x, y in pts]
+        n = len(pts)
+        bm.faces.new(lo[::-1]); bm.faces.new(hi)
+        for i in range(n):
+            bm.faces.new((lo[i], lo[(i + 1) % n], hi[(i + 1) % n], hi[i]))
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        return bm
+
+    def rrect(cx, cy, hx, hy, r, n=8):
+        pts = []
+        for qx, qy, a0 in ((hx - r, hy - r, 0), (-hx + r, hy - r, 90), (-hx + r, -hy + r, 180), (hx - r, -hy + r, 270)):
+            for k in range(n + 1):
+                a = math.radians(a0 + 90 * k / n)
+                pts.append((cx + qx + r * math.cos(a), cy + qy + r * math.sin(a)))
+        return pts
+    out = [poly_prism(rrect(KEY_X, 0.0, 0.0130, 0.0300, 0.0045), -0.001, 0.0013)]
+    for sy in (-1, 1):
+        cy = sy * 0.0235
+        head = [(KEY_X + 0.0042 * math.cos(2 * math.pi * k / 40), cy + 0.0042 * math.sin(2 * math.pi * k / 40)) for k in range(40)]
+        out.append(poly_prism(head, 0.0005, 0.0038))
+        slot = rrect(KEY_X, cy - sy * 0.0025, 0.0017, 0.0025, 0.0016, 6)
+        out.append(poly_prism(slot, 0.0005, 0.0038))
+    return out
 
 
 # ── panel outlines, in (u, z): u across the face, z up ──
@@ -276,9 +307,10 @@ def build():
     face_m = mat("Graphite • matte face", (0.010, 0.010, 0.011), 0.62)
     panel_m = mat("Gray • matte back panel", (0.095, 0.10, 0.11), 0.7)
     ring_m = mat("Red • power jack ring", (0.75, 0.10, 0.09), 0.4)
-    trim_m = mat("Spectrum blue • base trim", (0.02, 0.12, 0.75), 0.35)
+    trim_m = mat("Spectrum blue • base trim", (0.012, 0.115, 0.60), 0.55)       # moulded blue plastic, not a light
     tp = next(n for n in trim_m.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
-    tp.inputs["Emission Color"].default_value = (0.05, 0.3, 1.0, 1); tp.inputs["Emission Strength"].default_value = 0.25
+    tp.inputs["Base Color"].default_value = (0.012, 0.115, 0.60, 1); tp.inputs["Roughness"].default_value = 0.55
+    tp.inputs["Emission Strength"].default_value = 0.0
     for m in (body_m, gloss_m, dark_m, face_m):
         if m.name not in [x.name for x in bpy.data.materials]:
             pass
@@ -314,12 +346,27 @@ def build():
     for p in me.polygons:
         p.use_smooth = True
     me.set_sharp_from_angle(angle=math.radians(35))
-    to_ob(trim(), "backup trim", trim_m)
+    plate = to_ob(trim(), "backup trim", trim_m)
+    for c in trim_cutters():
+        cob = to_ob(c, "cut keyhole", trim_m)
+        mod = plate.modifiers.new("key", "BOOLEAN"); mod.operation = "DIFFERENCE"; mod.object = cob; mod.solver = "EXACT"
+        dg = bpy.context.evaluated_depsgraph_get()
+        me = bpy.data.meshes.new_from_object(plate.evaluated_get(dg), preserve_all_data_layers=True, depsgraph=dg)
+        plate.modifiers.clear(); plate.data = me
+        bpy.data.objects.remove(cob)
+    for p in plate.data.polygons:
+        p.use_smooth = True
+    plate.data.set_sharp_from_angle(angle=math.radians(40))
 
     # seat the kept parts (they were made for the old, deeper shell, 56 mm front to back)
     OLD_B = 0.056
     for o in parts:
         name = o.data.materials[0].name
+        if name.startswith(("Spectrum • black", "Warm white")):     # the old underside label and lettering
+            bm = bmesh.new(); bm.from_mesh(o.data)
+            mw = o.matrix_world
+            bmesh.ops.delete(bm, geom=[v for v in bm.verts if (mw @ v.co).z < 0.004], context="VERTS")
+            bm.to_mesh(o.data); bm.free()
         mw = o.matrix_world; inv = mw.inverted()
         for v in o.data.vertices:
             w = mw @ v.co
@@ -337,7 +384,27 @@ def build():
             v.co = inv @ w
     braille(panel_m)
     jack_ring(ring_m)
+    underside(plate)
     return body
+
+
+def underside(plate):
+    """the moulded lettering on the base plate and the barcode label in the keyhole channel (tools/labels)."""
+    import json, sys
+    labels = os.path.join(HERE, "labels")
+    if labels not in sys.path:
+        sys.path.insert(0, labels)
+    if "decal" in sys.modules:
+        del sys.modules["decal"]
+    import decal as D
+    man = json.load(open(os.path.join(labels, "png", "labels.json"), encoding="utf-8"))
+    col = bpy.data.collections[COL]
+    for name, c, alpha in (("backup-bottom", (0.0, 0.0, 0.0), True), ("backup-label", (KEY_X, 0.0, 0.0013), False)):
+        m = man[name]
+        w = m["w"] / 1000
+        D.decal(col, name, os.path.join(labels, "png", name + ".png"), c, (0, 0, -1), (1, 0, 0), w, w * m["h"] / m["w"],
+                radius=0.0, nx=40 if alpha else 8, ny=52 if alpha else 4, lift=0.00008, reach=0.004, rough=0.55,
+                alpha=alpha, tol=0.0008, spec=0.5, targets=[plate])
 
 
 # "Power" in braille (capital sign, p, o, w, e, r), raised dots on the gray panel above its legend

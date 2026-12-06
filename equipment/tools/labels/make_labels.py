@@ -645,6 +645,49 @@ def tm1602():
     save(L, "tm1602-911")
 
 
+# ── Invincible WiFi battery (BBS8V1T): the blue base plate, after the user's photos ──
+def backup_bottom():
+    """The moulded lettering and marks on the blue base plate (read off the photos, letter tops toward the
+    plate's +X end), and the white barcode label in the keyhole channel. The serial and date code are made up."""
+    INKB = (10, 42, 120)
+    L = Label(66, 88, bg=INKB, ink=INKB, radius=0, shape="clear")
+    x = 8.5
+    L.text(x, 8.6, "Battery Backup", 3.5, B, "ls")
+    rows = ["Model No: BBS8V1T", "Input: 11.5 - 12.5V DC ; 3.5A", "Rating: 255.5Wh --- 7.3V DC",
+            "Battery Mode Out: 5.9 - 8.4V DC ; 5.8A", "Line Mode Out: 11.2 - 12.5V DC ; 3.5A",
+            "Cell Capacity: 35000mAh (5000mAh*7 ; 2S7P)"]
+    lines(L, x, 12.8, rows, 1.85, R, lead=1.36)
+    L.text(x, 33.0, "Charter  Spectrum", 1.85, R, "ls")
+    w = L.width("Charter  Spectrum", 1.85, R)
+    L.d.ellipse([L.P(x + w + 1.6), L.P(30.9), L.P(x + w + 4.0), L.P(33.3)], outline=INKB + (255,), width=L.P(0.22))
+    L.text(x + w + 2.8, 32.75, "R", 1.45, R, "ms")
+    L.text(x + w + 6.0, 33.0, "Patent Pending", 1.85, R, "ls")
+    lines(L, x, 67.6, ["Warning: Risk of fire, explosion, and burns.", "Do not disassemble, crush, or heat over 60C."], 1.85, R, lead=1.3)
+    # the marks: caution triangle, the take-back house, double insulation, FCC, crossed-out bin, UL
+    c = INKB + (255,)
+    y0, h = 72.6, 5.0
+    lw = L.P(0.3)
+    L.d.polygon([(L.P(x), L.P(y0 + h)), (L.P(x + 5.6), L.P(y0 + h)), (L.P(x + 2.8), L.P(y0))], outline=c, width=lw)
+    L.text(x + 2.8, y0 + h - 0.6, "i", 2.4, B, "ms")
+    hx = x + 8.0
+    L.d.line([(L.P(hx), L.P(y0 + h)), (L.P(hx), L.P(y0 + 2.2)), (L.P(hx + 2.6), L.P(y0)), (L.P(hx + 5.2), L.P(y0 + 2.2)),
+              (L.P(hx + 5.2), L.P(y0 + h)), (L.P(hx), L.P(y0 + h))], fill=c, width=lw)
+    L.d.line([(L.P(hx + 1.4), L.P(y0 + 3.6)), (L.P(hx + 2.6), L.P(y0 + 2.4)), (L.P(hx + 3.8), L.P(y0 + 3.6))], fill=c, width=lw)
+    qx = hx + 7.4
+    L.box(qx, y0 + 0.3, 4.6, 4.6, 0.3); L.box(qx + 1.2, y0 + 1.5, 2.2, 2.2, 0.3)
+    L.fcc(qx + 6.6, y0 + 0.5, 4.2)
+    L.weee(qx + 15.2, y0 + 0.1, 5.0)
+    L.ul(qx + 20.4, y0 + 0.5, 4.2, "UL", "LISTED")
+    L.text(x, 82.0, "Made in Vietnam", 1.85, R, "ls")
+    L.text(x + 3.0, 85.4, "TENPAO", 1.85, R, "ls")
+    save(L, "backup-bottom", colors=4)
+
+    L = Label(35, 16.5, bg=WHITE, ink=INK, radius=0.5)
+    L.barcode(2.0, 1.2, 31, 3.0, "30T03194410C72")
+    lines(L, 2.6, 6.6, ["SN:30T03194410C72", "Model:BBS8V1T", "H/W Version: 0.6", "DC: 04125          Y1"], 2.05, R, lead=1.17)
+    save(L, "backup-label")
+
+
 def main():
     # the CBE1V1K drawing's sticker is a navy-black; the SBE1V1K and SAX2V1S ones are black
     tower_cred("router-cred", "WiFi 7 Router\nwith Backup", "SpectrumSetup-6F3A", "LanternOrchardSilver57124", "CBE1V1K",
@@ -686,6 +729,7 @@ def main():
     tower_print("hitron-print", "EN2251", "12V 2.5A", DARK, maker="Hitron Technologies", ul_file="E302427")
     case_print("fiber-print", "SONUV1H", "12V 2A", DARK, maker="Humax", ul_file="E246417")
     tm1602()
+    backup_bottom()
     with open(os.path.join(OUT, "labels.json"), "w") as f:
         json.dump(MANIFEST, f, indent=1)
     print(len(MANIFEST), "labels")
