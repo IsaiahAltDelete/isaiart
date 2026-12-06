@@ -33,6 +33,13 @@ body.free canvas { cursor: grab; } body.free canvas:active { cursor: grabbing; }
 .bar button:hover { background: var(--ink); color: var(--paper); }
 .bar input { flex: 1; min-width: 0; accent-color: #000; }
 .bar span { font-size: 13px; color: var(--ink-2); width: 4.5em; text-align: right; }
+.callout { position: fixed; left: 0; top: 0; pointer-events: none; font-size: 12px; background: var(--paper); border: 1px solid var(--ink); padding: 1px 7px; white-space: nowrap; transform: translate(14px, -130%); opacity: 0; transition: opacity .15s; }
+.callout::before { content: ""; position: absolute; left: -15px; bottom: -9px; width: 16px; height: 1px; background: var(--ink); transform: rotate(-40deg); transform-origin: right; }
+.hot { position: fixed; left: 0; top: 0; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; border: 1px solid var(--ink); background: rgba(255,255,255,.85); font: 14px/20px var(--mono); text-align: center; padding: 0; cursor: pointer; display: none; color: var(--ink); }
+body.free .hot { display: block; }
+.hot:hover, .hot.on { background: var(--ink); color: var(--paper); }
+.info { position: fixed; left: 0; top: 0; max-width: 260px; font-size: 13px; background: var(--paper); border: 1px solid var(--ink); padding: 6px 9px; display: none; pointer-events: none; transform: translate(16px, -50%); }
+.info b { display: block; font-weight: normal; color: var(--ink-2); font-size: 12px; }
 .load { position: fixed; inset: 0; display: grid; place-items: center; color: var(--ink-2); }
 </style></head><body>
 <div class="load" id="load">loading the kit…</div>
@@ -43,6 +50,9 @@ body.free canvas { cursor: grab; } body.free canvas:active { cursor: grabbing; }
     <div class="chip" id="chipR"><i></i><b>router</b><span>Off</span></div>
   </div>
 </div>
+<div class="callout" id="callout"></div>
+<div class="info" id="info"></div>
+<div id="hots"></div>
 <div class="bottom">
   <div class="cap" aria-live="polite"><div class="step" id="step"></div><p id="capText"></p></div>
   <div class="bar">
@@ -60,6 +70,10 @@ import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+import { BokehPass } from "three/addons/postprocessing/BokehPass.js";
+import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 
 const qs = new URLSearchParams(location.search);
 const STILL = qs.has("still");
@@ -133,18 +147,56 @@ const M_CARD = mat(0xf7f6f2, { roughness: 0.85 }), M_KRAFT = mat(0xcfb58c, { rou
 kit.add(box(BW, T, BD, M_KRAFT, 0, T / 2, 0));
 kit.add(box(BW, BH, T, M_CARD, 0, BH / 2, BD / 2 - T / 2), box(BW, BH, T, M_CARD, 0, BH / 2, -BD / 2 + T / 2));
 kit.add(box(T, BH, BD, M_CARD, BW / 2 - T / 2, BH / 2, 0), box(T, BH, BD, M_CARD, -BW / 2 + T / 2, BH / 2, 0));
-{ const c = document.createElement("canvas"); c.width = 1100; c.height = 400; const g = c.getContext("2d");
-  g.fillStyle = "#f7f6f2"; g.fillRect(0, 0, 1100, 400);
-  g.fillStyle = "#0b4fd9"; g.fillRect(0, 300, 1100, 100);
-  g.fillStyle = "#0a0a0a"; g.font = "bold 92px Helvetica, Arial, sans-serif"; g.fillText("Self-Install Kit", 60, 150);
-  g.fillStyle = "#555"; g.font = "44px Helvetica, Arial, sans-serif"; g.fillText("Internet  ·  Modem + WiFi router", 62, 225);
-  g.fillStyle = "#fff"; g.font = "bold 40px Helvetica, Arial, sans-serif"; g.fillText("Open here", 60, 366);
-  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
-  const face = new THREE.Mesh(new THREE.PlaneGeometry(BW, BH), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8 }));
-  face.position.set(0, BH / 2, BD / 2 + 0.0006); kit.add(face); }
-const flap = (px, pz, w, d, ox, oz, y) => { const p = new THREE.Group(); p.position.set(px, BH + y, pz); p.add(box(w, 0.003, d, M_CARD, ox, 0, oz)); kit.add(p); return p; };
+/* printed art on every outside face, so the box reads as a real retail kit rather than a blank carton */
+function art(w, h, draw) { const c = document.createElement("canvas"); c.width = w; c.height = h; const g = c.getContext("2d"); draw(g, w, h);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8; return new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8 }); }
+const BLUE = "#0b4fd9", SANS = "Helvetica, Arial, sans-serif";
+function icons(g, x, y, s, col) { /* line drawings of the two devices */
+  g.strokeStyle = col; g.lineWidth = 6 * s; g.lineJoin = "round";
+  g.beginPath(); g.roundRect(x, y, 70 * s, 190 * s, 10 * s); g.stroke();                       /* modem tower */
+  g.beginPath(); g.moveTo(x + 18 * s, y + 30 * s); g.lineTo(x + 18 * s, y + 90 * s); g.stroke();
+  g.beginPath(); g.ellipse(x + 160 * s, y + 105 * s, 52 * s, 85 * s, 0, 0, PI * 2); g.stroke();   /* router */
+  g.beginPath(); g.moveTo(x + 125 * s, y + 160 * s); g.lineTo(x + 195 * s, y + 160 * s); g.stroke(); }
+const ART_FRONT = art(1100, 400, (g, w, h) => {
+  g.fillStyle = "#f7f6f2"; g.fillRect(0, 0, w, h);
+  g.fillStyle = BLUE; g.fillRect(0, 300, w, 100);
+  g.fillStyle = "#0a0a0a"; g.font = `bold 92px ${SANS}`; g.fillText("Self-Install Kit", 60, 150);
+  g.fillStyle = "#555"; g.font = `44px ${SANS}`; g.fillText("Internet  ·  Modem + WiFi router", 62, 225);
+  g.fillStyle = "#fff"; g.font = `bold 40px ${SANS}`; g.fillText("Open here", 60, 366); g.fillText("→", 260, 366);
+  icons(g, 830, 50, 1.05, BLUE); });
+const ART_BACK = art(1100, 400, (g, w, h) => {
+  g.fillStyle = "#f7f6f2"; g.fillRect(0, 0, w, h);
+  g.fillStyle = "#0a0a0a"; g.font = `bold 60px ${SANS}`; g.fillText("Online in three steps", 60, 100);
+  [["1", "Connect", "coax and Ethernet"], ["2", "Power", "modem, then router"], ["3", "Wait", "for solid blue"]].forEach(([n, a, b], i) => {
+    const x = 60 + i * 340; g.fillStyle = BLUE; g.beginPath(); g.arc(x + 40, 205, 40, 0, PI * 2); g.fill();
+    g.fillStyle = "#fff"; g.font = `bold 50px ${SANS}`; g.fillText(n, x + 26, 223);
+    g.fillStyle = "#0a0a0a"; g.font = `bold 40px ${SANS}`; g.fillText(a, x + 100, 200);
+    g.fillStyle = "#555"; g.font = `30px ${SANS}`; g.fillText(b, x + 100, 245); });
+  g.fillStyle = BLUE; g.fillRect(0, 330, w, 70); });
+const ART_SIDE = art(940, 400, (g, w, h) => {
+  g.fillStyle = BLUE; g.fillRect(0, 0, w, h);
+  g.fillStyle = "#fff"; g.font = `bold 54px ${SANS}`; g.fillText("What's inside", 50, 95);
+  g.font = `34px ${SANS}`; ["Modem", "WiFi router", "Coax cable", "Ethernet cable", "Two power cords"].forEach((x, i) => g.fillText("·  " + x, 60, 160 + i * 46));
+  icons(g, 650, 120, 0.95, "rgba(255,255,255,.9)"); });
+/* the top flaps: a blue tear strip along each opening edge (the box's centre line), the name on the back flap */
+const flapArt = (stripTop, name) => art(1100, 440, (g, w, h) => {
+  g.fillStyle = "#f7f6f2"; g.fillRect(0, 0, w, h);
+  const y = stripTop ? 0 : h - 70; g.fillStyle = BLUE; g.fillRect(0, y, w, 70);
+  g.fillStyle = "#fff"; g.font = `bold 34px ${SANS}`; g.fillText("PULL TO OPEN  ›  ›  ›", 40, y + 46);
+  if (name) { g.fillStyle = "#0a0a0a"; g.font = `bold 64px ${SANS}`; g.fillText("Self-Install Kit", 60, stripTop ? 330 : 150); } });
+const ART_FLAP_F = flapArt(true, false), ART_FLAP_B = flapArt(false, true);
+const face = (m, w, h, x, y, z, ry) => { const o = new THREE.Mesh(new THREE.PlaneGeometry(w, h), m); o.position.set(x, y, z); o.rotation.y = ry; kit.add(o); return o; };
+face(ART_FRONT, BW, BH, 0, BH / 2, BD / 2 + 0.0006, 0); face(ART_BACK, BW, BH, 0, BH / 2, -BD / 2 - 0.0006, PI);
+face(ART_SIDE, BD, BH, BW / 2 + 0.0006, BH / 2, 0, PI / 2); face(ART_SIDE, BD, BH, -BW / 2 - 0.0006, BH / 2, 0, -PI / 2);
+/* the moulded pulp tray the devices and coiled cables lie in */
+const M_PULP = mat(0xbfae94, { roughness: 1 });
+kit.add(box(BW - 2 * T, 0.006, BD - 2 * T, M_PULP, 0, T + 0.003, 0));
+for (const z of [-0.155, 0.155]) kit.add(box(BW - 2 * T - 0.01, 0.03, 0.012, M_PULP, 0, 0.022, z));  /* the tray's raised ends */
+const flap = (px, pz, w, d, ox, oz, y, printed) => { const p = new THREE.Group(); p.position.set(px, BH + y, pz); p.add(box(w, 0.003, d, M_CARD, ox, 0, oz));
+  if (printed) { const o = new THREE.Mesh(new THREE.PlaneGeometry(w, d), printed); o.rotation.x = -PI / 2; o.position.set(ox, 0.0016, oz); p.add(o); }
+  kit.add(p); return p; };
 const flaps = {
-  front: flap(0, BD / 2, BW, BD / 2, 0, -BD / 4, 0.0035), back: flap(0, -BD / 2, BW, BD / 2, 0, BD / 4, 0.0035),
+  front: flap(0, BD / 2, BW, BD / 2, 0, -BD / 4, 0.0035, ART_FLAP_F), back: flap(0, -BD / 2, BW, BD / 2, 0, BD / 4, 0.0035, ART_FLAP_B),
   left: flap(-BW / 2, 0, 0.1, BD - 0.01, 0.05, 0, 0.0005), right: flap(BW / 2, 0, 0.1, BD - 0.01, -0.05, 0, 0.0005),
 };
 
@@ -245,8 +297,8 @@ const CAM = [ // t, position, target
   [12.8, [-0.10, 0.37, -0.31], [-0.30, 0.29, -0.55], 1.05],
   [13.4, [0.40, 0.56, 0.32], [-0.17, 0.12, -0.40]],
   [14.8, [0.40, 0.56, 0.32], [-0.17, 0.12, -0.40]],
-  [15.5, [0.34, 0.30, -0.06], [-0.10, 0.06, -0.37], 1.0],
-  [16.9, [0.34, 0.30, -0.06], [-0.10, 0.06, -0.37], 1.0],
+  [15.5, [0.34, 0.30, -0.06], [-0.10, 0.12, -0.37], 1.35],
+  [16.9, [0.34, 0.30, -0.06], [-0.10, 0.12, -0.37], 1.35],
   [17.4, [0.24, 0.40, -0.25], [0.06, 0.285, -0.55]],
   [18.8, [0.24, 0.40, -0.25], [0.06, 0.285, -0.55]],
   [19.6, [0.34, 0.36, 0.26], [-0.19, 0.10, -0.21], 1.25],
@@ -262,6 +314,11 @@ const CAM = [ // t, position, target
   [33.8, [-0.95, 0.60, -0.06], [-0.18, 0.15, -0.38], 1.65],
   [END, [-0.92, 0.58, -0.09], [-0.18, 0.15, -0.38], 1.65],
 ].map(([t, p, q, k = 1.3]) => ({ t, q: V(...q), p: V(...q).lerp(V(...p), k) })); /* k pulls each shot back from its subject */
+/* a held shot drifts in a little instead of sitting dead still; the move out of it starts from where the drift ended */
+for (let i = 0; i < CAM.length - 1; i++) {
+  const a = CAM[i], b = CAM[i + 1];
+  if (a.p.distanceTo(b.p) < 1e-6 && a.q.distanceTo(b.q) < 1e-6 && b.t - a.t > 1) b.p = a.p.clone().lerp(a.q, 0.07);
+}
 
 /* ---------- load models ---------- */
 const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
@@ -312,21 +369,85 @@ const cables = [
     b: plug(barrel(), trip(inBox(0.165, 0.02, 0.15), [0, 0, -1], V(1.09, 0.005, 0.00), [-1, 0, 0], P.routerPwr, 23.8, 24.6, 25.0, 25.6, 0.10)),
     wp: [[0.10, -0.50], [0.10, -0.20], [0.0, -0.02], [-0.17, 0.01]] },
 ];
-for (const c of cables) { c.mesh = new THREE.Mesh(new THREE.BufferGeometry(), c.m); c.mesh.castShadow = true; scene.add(c.mesh); }
+const M_TIE = mat(0xf2f2ee, { roughness: 0.6 });
+const COIL_SHOWN = 7.7; /* once both devices are out of the box */
+for (const c of cables) { c.mesh = new THREE.Mesh(new THREE.BufferGeometry(), c.m); c.mesh.castShadow = true; scene.add(c.mesh);
+  c.lift = Math.min(c.a.keys[1].t, c.b.keys[1].t);                 /* when the first end leaves the box */
+  c.tie = box(0.0045, 0.006, 0.014, M_TIE, 0, 0, 0); scene.add(c.tie); }
 const _a = V(0, 0, 0), _b = V(0, 0, 0), _oa = V(0, 0, 0), _ob = V(0, 0, 0);
 function end(p, tail, out) { tail.copy(p.tail).applyMatrix4(p.obj.matrixWorld); out.copy(p.out).transformDirection(p.obj.matrixWorld); }
+const COIL_N = 90;
+function coilPath(c, R = 0.026, turns = 3) {
+  /* a flat coil beside the two plugs: from end a round three times to end b */
+  const ctr = _a.clone().add(_b).multiplyScalar(0.5); ctr.x -= R * 1.1; ctr.y = c.r;
+  const th = (p) => Math.atan2(p.z - ctr.z, p.x - ctr.x), ta = th(_a), tb = th(_b) + turns * 2 * PI;
+  const pts = [_a.clone()];
+  for (let k = 1; k < 40; k++) { const u = k / 40, a = ta + (tb - ta) * u;
+    pts.push(V(ctr.x + R * Math.cos(a), c.r + 2.1 * c.r * Math.min(1, u * turns) * (turns - 1) / turns, ctr.z + R * Math.sin(a))); }
+  pts.push(_b.clone());
+  return { pts: new THREE.CatmullRomCurve3(pts, false, "centripetal").getPoints(COIL_N), ctr };
+}
 function drawCable(c, t) {
   end(c.a, _a, _oa); end(c.b, _b, _ob);
+  /* how coiled it still is: fully while it waits in the box, unwinding as its ends are carried out */
+  const u = 1 - ease((t - c.lift - 0.2) / 1.0);
+  const coil = u > 0 ? coilPath(c) : null;
   const a2 = _a.clone().addScaledVector(_oa, 0.03), b2 = _b.clone().addScaledVector(_ob, 0.03);
   a2.y = Math.max(a2.y, c.r); b2.y = Math.max(b2.y, c.r);
   const w = ease((t - c.w[0]) / (c.w[1] - c.w[0])), n = c.wp.length, sag = 0.05 + 0.3 * a2.distanceTo(b2);
   const pts = [_a.clone(), a2];
-  c.wp.forEach(([x, z], i) => { const u = (i + 1) / (n + 1), h = a2.clone().lerp(b2, u); h.y = Math.max(c.r, h.y - sag * Math.sin(PI * u));
+  c.wp.forEach(([x, z], i) => { const q = (i + 1) / (n + 1), h = a2.clone().lerp(b2, q); h.y = Math.max(c.r, h.y - sag * Math.sin(PI * q));
     pts.push(h.lerp(V(x, c.r, z), w)); });
   pts.push(b2, _b.clone());
+  const lay = new THREE.CatmullRomCurve3(pts, false, "centripetal").getPoints(COIL_N);
+  if (coil) for (let i = 0; i <= COIL_N; i++) lay[i].lerp(coil.pts[i], u);
+  for (const q of lay) q.y = Math.max(q.y, c.r);
+  /* the twist tie holds the coil until it is lifted, then is gone */
+  c.tie.visible = c.mesh.visible && u > 0.97;
+  if (coil && c.tie.visible) { c.tie.position.set(coil.ctr.x - 0.026, c.r * 2.5, coil.ctr.z); }
+  if (c.key === lay.length + ":" + lay[0].x.toFixed(5) + lay[COIL_N].z.toFixed(5) + lay[45].y.toFixed(5) + lay[45].x.toFixed(5)) return; /* unchanged: keep the tube */
+  c.key = lay.length + ":" + lay[0].x.toFixed(5) + lay[COIL_N].z.toFixed(5) + lay[45].y.toFixed(5) + lay[45].x.toFixed(5);
   c.mesh.geometry.dispose();
-  const lay = new THREE.CatmullRomCurve3(pts, false, "centripetal").getPoints(90); for (const q of lay) q.y = Math.max(q.y, c.r);
   c.mesh.geometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(lay, false, "centripetal"), 180, c.r, 8, false);
+}
+
+/* ---------- where it goes and how: a pulsing ring and a label on the port, a twist or push cue on the plug ---------- */
+const EVENTS = [
+  [P.wallCoax, "Cable outlet", cables[0].a, 11.6, 12.7, "twist"], [P.modemCoax, "Cable port", cables[0].b, 13.3, 14.5, "twist"],
+  [P.modemPwr, "Power", cables[1].b, 16.5, 17.0, "push"], [P.outLow, "Wall outlet", cables[1].a, 17.7, 18.2, "push"],
+  [P.modemEth, "Ethernet", cables[2].a, 20.9, 21.5, "push"], [P.routerNet, "Internet port (yellow)", cables[2].b, 22.3, 22.9, "push"],
+  [P.routerPwr, "Power", cables[3].b, 25.0, 25.6, "push"], [P.outUp, "Wall outlet", cables[3].a, 26.3, 26.8, "push"],
+].map(([p, label, plug, tLine, tSeat, kind]) => ({ p, label, plug, tLine, tSeat, kind }));
+const M_CUE = new THREE.MeshBasicMaterial({ color: 0x2d6bff, transparent: true, opacity: 0.9, depthWrite: false });
+const ring = new THREE.Mesh(new THREE.TorusGeometry(0.011, 0.0011, 8, 48), M_CUE); scene.add(ring);
+const twist = new THREE.Group(); scene.add(twist);
+{ const arc = new THREE.Mesh(new THREE.TorusGeometry(0.014, 0.0011, 6, 40, PI * 1.4), M_CUE); twist.add(arc);
+  const head = new THREE.Mesh(new THREE.ConeGeometry(0.0032, 0.0075, 12), M_CUE);
+  head.position.set(0.014 * Math.cos(PI * 1.4), 0.014 * Math.sin(PI * 1.4), 0); head.rotation.z = PI * 1.4; twist.add(head); }
+const push = new THREE.Group(); scene.add(push);
+{ const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.0011, 0.0011, 0.016, 8), M_CUE); shaft.position.y = -0.012;
+  const head = new THREE.Mesh(new THREE.ConeGeometry(0.0034, 0.008, 12), M_CUE); push.add(shaft, head); }
+const calloutEl = document.getElementById("callout"), _cv = V(0, 0, 0), _cd = V(0, 0, 0), _cq = new THREE.Quaternion();
+function cues(t) {
+  const e = EVENTS.find((e) => t > e.tLine - 1.1 && t < e.tSeat + 0.45);
+  ring.visible = twist.visible = push.visible = false;
+  if (!e || free) { calloutEl.style.opacity = 0; return; }
+  const fade = Math.min(clamp01((t - e.tLine + 1.1) / 0.3), clamp01((e.tSeat + 0.45 - t) / 0.3));
+  /* the ring sits on the port's face and pulses until the plug is home */
+  ring.visible = t < e.tSeat + 0.1; ring.position.copy(e.p.seat).addScaledVector(e.p.dir, -0.006);
+  ring.quaternion.copy(e.p.q); ring.scale.setScalar(1 + 0.22 * Math.sin(t * 9));
+  M_CUE.opacity = 0.85 * fade;
+  /* how it goes in: a turning arrow for the screw-on coax, a push arrow for everything that clicks in */
+  const on = t > e.tLine - 0.35 && t < e.tSeat + 0.1;
+  if (on && e.kind === "twist") { twist.visible = true; twist.position.copy(e.plug.obj.position).addScaledVector(e.p.dir, -0.022);
+    twist.quaternion.copy(e.p.q).multiply(_cq.setFromAxisAngle(FWD, -t * 5)); }
+  if (on && e.kind === "push") { push.visible = true; const k = ((t * 1.6) % 1);
+    push.position.copy(e.plug.obj.position).addScaledVector(e.p.dir, -0.05 + 0.014 * k);
+    push.quaternion.setFromUnitVectors(UP, e.p.dir); }
+  _cv.copy(e.p.seat).project(camera);
+  const vis = _cv.z < 1 && Math.abs(_cv.x) < 1 && Math.abs(_cv.y) < 1;
+  calloutEl.textContent = e.label; calloutEl.style.opacity = vis ? fade : 0;
+  calloutEl.style.left = ((_cv.x + 1) / 2 * innerWidth) + "px"; calloutEl.style.top = ((1 - _cv.y) / 2 * innerHeight) + "px";
 }
 
 /* ---------- lights ---------- */
@@ -335,9 +456,10 @@ function drive({ lights, glow, s }, st, t) {
   const [, col, mode, col2] = st; let lv = level(mode, t), c = col;
   if (mode === "alt") { c = (t % 1) < 0.5 ? col : col2; lv = 1; }
   glow.getWorldPosition(_gw); _gn.set(0, 0, 1).transformDirection(s.matrixWorld);
-  glow.scale.setScalar(Math.max(glow.userData.size, camera.position.distanceTo(_gw) * 0.05));
+  const gd = camera.position.distanceTo(_gw);
+  glow.scale.setScalar(Math.max(glow.userData.size, gd * 0.028)); /* small enough to stay on the case in wide shots */
   glow.material.depthTest = false; glow.visible = _gn.dot(camera.position.clone().sub(_gw)) > 0;
-  glow.material.opacity = lv * 0.8; if (lv) glow.material.color.set(c);
+  glow.material.opacity = lv * 0.8 * (1 - 0.45 * clamp01((gd - 0.5) / 1.0)); if (lv) glow.material.color.set(c);
   for (const { m, base } of lights) {
     if (!lv) { m.color.copy(base).multiplyScalar(0.25); m.emissive.set(0); m.emissiveIntensity = 0; }
     else { m.color.set(c); m.emissive.set(c); m.emissiveIntensity = 1.1 * lv; }
@@ -359,7 +481,7 @@ function pose(t) {
   kit.position.x = BX + 1.8 * ease((t - 9.9) / 1.1); kit.visible = t < 11.0; /* the empty box slides away */
   for (const d of devices) sample(d.keys, t, d.obj.position, d.obj.quaternion);
   for (const c of cables) for (const p of [c.a, c.b]) { sample(p.keys, t, p.obj.position, p.obj.quaternion); p.obj.updateMatrixWorld(true); }
-  const shown = t > UNPACK; /* cables appear as they are lifted out, so they never poke through the box walls */
+  const shown = t > COIL_SHOWN; /* coiled in the box's cable well once the devices are out of the way */
   for (const c of cables) { c.mesh.visible = c.a.obj.visible = c.b.obj.visible = shown; drawCable(c, t); }
   let a = CAM[0], b = a, f = 0;
   for (let i = 0; i < CAM.length - 1; i++) { if (t < CAM[i + 1].t) { a = CAM[i]; b = CAM[i + 1]; f = ease((t - a.t) / (b.t - a.t)); break; } a = b = CAM[i + 1]; }
@@ -368,6 +490,7 @@ function pose(t) {
   chip(chipM, ms, drive(modemLEDs, ms, t)); chip(chipR, rs, drive(routerLEDs, rs, t));
   let s = STEPS[0]; for (const x of STEPS) if (t >= x[0]) s = x;
   if (stepEl.dataset.k !== s[0] + "") { stepEl.dataset.k = s[0]; stepEl.textContent = s[1] ? (s[1] === "✓" ? "done" : `step ${s[1]} / 07`) : "the kit"; capEl.textContent = s[2]; }
+  cues(t);
   scrub.value = t; timeEl.textContent = t.toFixed(1) + "s";
 }
 
@@ -408,12 +531,49 @@ function setFree(v) { if (v === free) return; free = v; controls.enabled = v; do
     const lk = (qs.get("look") || "").split(",").map(Number); /* ?look=x,y,z,tx,ty,tz opens the end on a chosen view */
     if (lk.length === 6 && lk.every(isFinite)) { camera.position.set(lk[0], lk[1], lk[2]); controls.target.set(lk[3], lk[4], lk[5]); }
     controls.update(); } }
+/* ---------- in free look, tap a marker to see what it is ---------- */
+const HOTS = [
+  ["Cable port", "Coax from the wall screws on here, finger-tight.", () => P.modemCoax.seat],
+  ["Ethernet", "Modem to router. The modem has one Ethernet port.", () => P.modemEth.seat],
+  ["Modem power", "The modem's barrel power jack.", () => P.modemPwr.seat],
+  ["Internet port", "The router's yellow port, angled on the back panel. It takes the cable from the modem.", () => P.routerNet.seat],
+  ["Router power", "The router's barrel power jack.", () => P.routerPwr.seat],
+  ["Modem lights", "Solid blue Online: connected over DOCSIS 3.1.", () => modemLEDs.glow.getWorldPosition(V(0, 0, 0))],
+  ["Router light", "Solid blue: online. Blinking: starting up. Pulsing: connecting.", () => routerLEDs.glow.getWorldPosition(V(0, 0, 0))],
+  ["Cable outlet", "The coax outlet in the wall.", () => V(COAX_AT.x, COAX_AT.y, WALL_Z + 0.02)],
+  ["Wall outlet", "Both power bricks plug in here: modem below, router above.", () => V(OUT_AT.x, OUT_AT.y, WALL_Z + 0.01)],
+].map(([name, text, at]) => { const b = document.createElement("button"); b.className = "hot"; b.type = "button"; b.textContent = "+";
+  b.setAttribute("aria-label", name); document.getElementById("hots").appendChild(b); return { name, text, at, b }; });
+const infoEl = document.getElementById("info"); let picked = null;
+for (const h of HOTS) h.b.onclick = (e) => { e.stopPropagation(); picked = picked === h ? null : h; };
+renderer.domElement.addEventListener("pointerdown", () => { picked = null; });
+function hots() {
+  if (!free) { infoEl.style.display = "none"; picked = null; return; }
+  for (const h of HOTS) { _cv.copy(h.at()).project(camera);
+    const x = (_cv.x + 1) / 2 * innerWidth, y = (1 - _cv.y) / 2 * innerHeight, vis = _cv.z < 1 && Math.abs(_cv.x) < 0.98 && Math.abs(_cv.y) < 0.98;
+    h.b.style.left = x + "px"; h.b.style.top = y + "px"; h.b.style.visibility = vis ? "visible" : "hidden"; h.b.classList.toggle("on", h === picked);
+    if (h === picked) { infoEl.style.display = vis ? "block" : "none"; infoEl.style.left = x + "px"; infoEl.style.top = y + "px";
+      infoEl.innerHTML = `<b>${h.name}</b>${h.text}`; } }
+  if (!picked) infoEl.style.display = "none";
+}
+/* ---------- depth of field on close-ups (desktop only: it costs two extra passes) ---------- */
+const DOF = !matchMedia("(pointer: coarse)").matches && innerWidth >= 700 && !qs.has("nodof");
+let composer = null, bokeh = null;
+if (DOF) { composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, camera));
+  bokeh = new BokehPass(scene, camera, { focus: 0.5, aperture: 0.0, maxblur: 0.006 }); composer.addPass(bokeh); composer.addPass(new OutputPass());
+  composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(innerWidth, innerHeight);
+  addEventListener("resize", () => composer.setSize(innerWidth, innerHeight)); }
+function draw() {
+  const d = camera.position.distanceTo(_ct), amt = free ? 0 : clamp01((0.75 - d) / 0.3); /* only shots closer than ~half a metre */
+  if (!composer || amt < 0.02) { renderer.render(scene, camera); return; }
+  bokeh.uniforms.focus.value = d; bokeh.uniforms.aperture.value = 0.012 * amt; composer.render();
+}
 function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
   if (playing && !dragging) { t += dt; if (t >= END) { t = END; setPlaying(false); } }
   pose(t); /* the film places the camera first, so free look starts from the last shot */
   setFree(t >= END && !playing && !dragging); /* scrubbing back, replay or the arrow keys hand the camera back to the film */
-  if (free) { controls.update(); _ct.copy(controls.target); } renderer.render(scene, camera); requestAnimationFrame(frame);
+  if (free) { controls.update(); _ct.copy(controls.target); } hots(); draw(); requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 </script></body></html>
