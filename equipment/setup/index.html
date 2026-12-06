@@ -33,8 +33,8 @@ body.free canvas { cursor: grab; } body.free canvas:active { cursor: grabbing; }
 .bar button:hover { background: var(--ink); color: var(--paper); }
 .bar input { flex: 1; min-width: 0; accent-color: #000; }
 .bar span { font-size: 13px; color: var(--ink-2); width: 4.5em; text-align: right; }
-.callout { position: fixed; left: 0; top: 0; pointer-events: none; font-size: 12px; background: var(--paper); border: 1px solid var(--ink); padding: 1px 7px; white-space: nowrap; transform: translate(14px, -130%); opacity: 0; transition: opacity .15s; }
-.callout::before { content: ""; position: absolute; left: -15px; bottom: -9px; width: 16px; height: 1px; background: var(--ink); transform: rotate(-40deg); transform-origin: right; }
+.callout { position: fixed; left: 0; top: 0; pointer-events: none; font-size: 12px; background: var(--paper); border: 1px solid var(--ink); padding: 1px 7px; white-space: nowrap; transform: translate(34px, -190%); opacity: 0; transition: opacity .15s; }
+.callout::before { content: ""; position: absolute; left: -35px; bottom: -16px; width: 38px; height: 1px; background: var(--ink); transform: rotate(-25deg); transform-origin: left; } /* leader from the port up to the tag, so the tag never sits on the part */
 .hot { position: fixed; left: 0; top: 0; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; border: 1px solid var(--ink); background: rgba(255,255,255,.85); font: 14px/20px var(--mono); text-align: center; padding: 0; cursor: pointer; display: none; color: var(--ink); }
 body.free .hot { display: block; }
 .hot:hover, .hot.on { background: var(--ink); color: var(--paper); }
@@ -225,7 +225,9 @@ function brick(up) { const g = new THREE.Group(), oy = up ? 0.021 : -0.012;
   for (const x of [-0.00635, 0.00635]) g.add(box(0.0018, 0.0066, 0.016, M_NICKEL, x, 0, 0.008));
   /* cord boot: straight down for the lower brick, out of the bottom corner for the upper one so it clears the lower */
   const bx = up ? 0.017 : 0, boot = mesh(new THREE.CylinderGeometry(0.0034, 0.0026, 0.012, 14), M_BLACK, bx, oy - 0.028, -0.015); g.add(boot);
-  return { obj: g, tail: V(bx, oy - 0.034, -0.015), out: V(0, -1, 0) }; }
+  /* the upper brick's cord steps out past the lower brick's side before it drops, instead of running through it */
+  const via = up ? [V(0.027, -0.036, -0.017), V(0.029, -0.085, -0.017)] : null; /* one easy curve out past the lower brick */
+  return { obj: g, tail: V(bx, oy - 0.034, -0.015), out: V(0, -1, 0), lead: up ? 0.003 : 0.03, via }; }
 
 /* ---------- keyframes ---------- */
 const UP = V(0, 1, 0), FWD = V(0, 0, 1), O = V(0, 0, 0);
@@ -252,7 +254,7 @@ const P = {
   modemPwr: port(rear(0, 0.021, -0.071, MPOS), IN_X),
   /* the router's port panel is angled: its Internet jack opens toward local (0.8, 0, -0.6), so the plug goes in along that line */
   routerNet: port(rear(0.0438, 0.0595, -0.0241, RPOS), V(-0.8, 0, -0.6)),
-  routerPwr: port(rear(0.04, 0.037, -0.021, RPOS), IN_X),
+  routerPwr: port(rear(0.04, 0.037, -0.021, RPOS), V(-0.8, 0, -0.6)), /* same angled panel as the Internet port */
   outLow: port(V(OUT_AT.x, OUT_AT.y - 0.0195, WALL_Z + 0.0095), IN_WALL),
   outUp: port(V(OUT_AT.x, OUT_AT.y + 0.0195, WALL_Z + 0.0095), IN_WALL),
 };
@@ -275,7 +277,7 @@ const STEPS = [
   [0, "", "A self-install kit: a modem, a WiFi router, a coax cable, an Ethernet cable and two power cords."],
   [2.3, "01", "Open the box."],
   [4.6, "02", "Take out the modem and the router and set them near the cable outlet, with room behind them for the cables."],
-  [9.3, "03", "Screw the coax cable onto the cable outlet in the wall, then onto the modem's Cable port. Finger-tight is enough."],
+  [10.6, "03", "Screw the coax cable onto the cable outlet in the wall, then onto the modem's Cable port. Finger-tight is enough."],
   [15.1, "04", "Plug the power cord into the modem, then into the wall outlet. The modem starts up."],
   [19.5, "05", "Connect the Ethernet cable from the modem to the router's yellow Internet port."],
   [23.7, "06", "Plug the power cord into the router, then into the wall outlet."],
@@ -295,8 +297,8 @@ const CAM = [ // t, position, target
   [0, [0.62, 0.58, 1.05], [0.05, 0.10, -0.16], 1.5],
   [2.2, [BX + 0.30, 0.55, BZ + 0.62], [BX - 0.02, 0.06, BZ], 1.45],
   [4.3, [BX + 0.30, 0.55, BZ + 0.62], [BX - 0.02, 0.06, BZ], 1.45],
-  [5.4, [0.22, 0.95, 0.80], [0.0, 0.12, -0.17], 1.5],
-  [10.0, [0.22, 0.95, 0.80], [0.0, 0.12, -0.17], 1.5],
+  [5.4, [0.22, 0.95, 0.80], [0.0, 0.17, -0.19], 1.5],
+  [10.0, [0.22, 0.95, 0.80], [0.0, 0.17, -0.19], 1.5],
   [10.9, [-0.10, 0.37, -0.31], [-0.30, 0.29, -0.55], 1.05],
   [12.8, [-0.10, 0.37, -0.31], [-0.30, 0.29, -0.55], 1.05],
   [13.4, [0.40, 0.56, 0.32], [-0.17, 0.12, -0.40]],
@@ -308,15 +310,17 @@ const CAM = [ // t, position, target
   [19.6, [0.34, 0.36, 0.26], [-0.19, 0.10, -0.21], 1.25],
   [23.1, [0.34, 0.36, 0.26], [-0.19, 0.10, -0.21], 1.25],
   [23.9, [0.15, 0.55, 0.45], [-0.10, 0.12, -0.24], 1.5],
-  [25.8, [0.15, 0.55, 0.45], [-0.10, 0.12, -0.24], 1.5],
+  [24.5, [0.15, 0.55, 0.45], [-0.10, 0.12, -0.24], 1.5],
+  [25.0, [0.0, 0.13, -0.21], [-0.26, 0.045, -0.14], 1.25], /* straight onto the back panel: the power jack sits clear below the Ethernet plug */
+  [25.8, [0.0, 0.13, -0.21], [-0.26, 0.045, -0.14], 1.25],
   [26.3, [0.24, 0.40, -0.25], [0.06, 0.285, -0.55]],
   [27.5, [0.24, 0.40, -0.25], [0.06, 0.285, -0.55]],
   [28.9, [-0.95, 0.60, -0.06], [-0.18, 0.15, -0.38], 1.65],
   [30.2, [-0.95, 0.60, -0.06], [-0.18, 0.15, -0.38], 1.65],
-  [31.0, [-0.50, 0.24, -0.26], [-0.26, 0.13, -0.33], 1.6],
-  [32.6, [-0.50, 0.24, -0.26], [-0.26, 0.13, -0.33], 1.6],
-  [33.8, [-0.95, 0.60, -0.06], [-0.18, 0.15, -0.38], 1.65],
-  [END, [-0.92, 0.58, -0.09], [-0.18, 0.15, -0.38], 1.65],
+  [31.0, [-0.62, 0.30, -0.20], [-0.25, 0.10, -0.25], 1.9], /* both sets of lights, clear of the caption */
+  [32.6, [-0.62, 0.30, -0.20], [-0.25, 0.10, -0.25], 1.9],
+  [33.8, [-0.88, 0.59, 0.13], [-0.18, 0.13, -0.32], 1.65], /* the closing view comes round to the cable side of the router */
+  [END, [-0.86, 0.57, 0.12], [-0.18, 0.13, -0.32], 1.65],
 ].map(([t, p, q, k = 1.3]) => ({ t, q: V(...q), p: V(...q).lerp(V(...p), k) })); /* k pulls each shot back from its subject */
 /* a held shot drifts in a little instead of sitting dead still; the move out of it starts from where the drift ended */
 for (let i = 0; i < CAM.length - 1; i++) {
@@ -344,7 +348,7 @@ function prep(s, re, paint, glowAt, glowSize) { const lights = [];
   glow.position.copy(glowAt); glow.scale.setScalar(glowSize); glow.userData.size = glowSize; s.add(glow);
   scene.add(s); return { lights, glow, s }; }
 const modemLEDs = prep(modemScene, /^LED/, null, V(-0.0191, 0.1754, 0.081), 0.035),
-  routerLEDs = prep(routerScene, /badge LED|frosted lens/, /status light/, V(-0.02, 0.087, 0.05), 0.05);
+  routerLEDs = prep(routerScene, /badge LED|frosted lens/, /status light/, V(-0.02, 0.087, 0.05), 0.032);
 
 const LYING = qEuler(0, 0, PI / 2);
 const devices = [
@@ -361,19 +365,23 @@ const cables = [
   { r: 0.0034, m: M_COAX, w: [10.8, 12.8],
     a: plug(fPlug(M_COAX), trip(inBox(0.165, 0.02, -0.14), [0, 0, 1], V(0.74, 0.0065, -0.05), [-1, 0, 0], P.wallCoax, 10.2, 11.0, 11.6, 12.7, 0.10, 3)),
     b: plug(fPlug(M_COAX), trip(inBox(0.165, 0.02, -0.08), [0, 0, -1], V(0.78, 0.0065, 0.01), [-1, 0, 0], P.modemCoax, 10.2, 11.0, 13.3, 14.5, 0.10, 3)),
-    wp: [[-0.29, -0.45], [-0.22, -0.46], [-0.08, -0.42], [-0.01, -0.35]] },
+    wp: [[-0.28, -0.52], [-0.20, -0.51], [-0.13, -0.49], [-0.09, -0.46], [-0.072, -0.42]], /* lies flat, round behind the modem */
+    viaB: [V(0.006, -0.066, -0.04), V(0.012, -0.032, -0.01)] }, /* drops on its own side of the power cord, back toward the wall */ /* and bends down and back toward the wall in one curve */ /* and bends down and back toward the wall in one curve */ /* and drops straight from the connector to the floor */
   { r: 0.0022, m: M_CORD, w: [15.9, 17.6],
     a: plug(brick(false), trip(inBox(0.165, 0.045, 0.02), [0, 0, 1], V(0.88, 0.031, -0.10), [0, 1, 0], P.outLow, 15.2, 16.2, 17.7, 18.2, V(0.03, 0.046, -0.42))),
     b: plug(barrel(), trip(inBox(0.165, 0.02, 0.07), [0, 0, 1], V(0.85, 0.005, -0.01), [-1, 0, 0], P.modemPwr, 15.2, 16.0, 16.5, 17.0, 0.10)),
-    wp: [[0.06, -0.52], [0.03, -0.47], [-0.02, -0.42], [-0.05, -0.36]] },
+    wp: [[0.06, -0.52], [0.04, -0.46], [0.012, -0.40], [-0.008, -0.35]] }, /* clear of the coax */
   { r: 0.0026, m: M_ETH, w: [20.2, 22.6],
     a: plug(rj45(M_ETH), trip(inBox(0.165, 0.02, -0.03), [0, 0, 1], V(0.98, 0.0045, -0.06), [-1, 0, 0], P.modemEth, 19.6, 20.4, 20.9, 21.5, 0.10)),
-    b: plug(rj45(M_ETH), trip(inBox(0.165, 0.03, -0.01), [0, 0, -1], V(1.01, 0.0045, 0.01), [-1, 0, 0], P.routerNet, 19.6, 20.5, 22.3, 22.9, 0.10)),
-    wp: [[-0.04, -0.30], [-0.06, -0.20], [-0.15, -0.11], [-0.19, -0.08]] },
+    b: { ...plug(rj45(M_ETH), trip(inBox(0.165, 0.03, -0.01), [0, 0, -1], V(1.01, 0.0045, 0.01), [-1, 0, 0], P.routerNet, 19.6, 20.5, 22.3, 22.9, 0.10)), lead: 0.035 },
+    /* at the router the cable drops to the floor beside the plug, where it can be seen, before it runs round behind */
+    viaB: [V(0.045, -0.062, 0.022), V(0.024, -0.03, 0.014)],
+    wp: [[-0.03, -0.32], [-0.05, -0.20], [-0.08, -0.13], [-0.12, -0.095]] }, /* one sweep: out of the router plug, round to the modem */
   { r: 0.0022, m: M_CORD, w: [24.4, 26.4],
     a: plug(brick(true), trip(inBox(0.165, 0.045, 0.12), [0, 0, 1], V(1.10, 0.031, -0.10), [0, 1, 0], P.outUp, 23.8, 24.8, 26.3, 26.8, V(0.14, 0.004, -0.40))),
     b: plug(barrel(), trip(inBox(0.165, 0.02, 0.15), [0, 0, -1], V(1.09, 0.005, 0.00), [-1, 0, 0], P.routerPwr, 23.8, 24.6, 25.0, 25.6, 0.10)),
-    wp: [[0.10, -0.50], [0.10, -0.20], [0.0, -0.02], [-0.17, 0.01]] },
+    wp: [[0.10, -0.48], [0.08, -0.24], [0.0, -0.07], [-0.11, -0.02]], /* a wider sweep than the Ethernet, outside it */
+    viaB: [V(0.035, -0.033, 0.03)] },
 ];
 const M_TIE = mat(0xf2f2ee, { roughness: 0.6 });
 const COIL_SHOWN = 7.7; /* once both devices are out of the box */
@@ -398,21 +406,41 @@ function drawCable(c, t) {
   /* how coiled it still is: fully while it waits in the box, unwinding as its ends are carried out */
   const u = 1 - ease((t - c.lift - 0.2) / 1.0);
   const coil = u > 0 ? coilPath(c) : null;
-  const a2 = _a.clone().addScaledVector(_oa, 0.03), b2 = _b.clone().addScaledVector(_ob, 0.03);
+  /* each end leaves its plug straight for a short lead (longer where the cable must be seen to leave the plug) */
+  const a2 = _a.clone().addScaledVector(_oa, c.a.lead ?? 0.03), b2 = _b.clone().addScaledVector(_ob, c.b.lead ?? 0.03);
+  const viaA = (c.a.via || []).map((v) => v.clone().applyMatrix4(c.a.obj.matrixWorld));
   a2.y = Math.max(a2.y, c.r); b2.y = Math.max(b2.y, c.r);
   const w = ease((t - c.w[0]) / (c.w[1] - c.w[0])), n = c.wp.length, sag = 0.05 + 0.3 * a2.distanceTo(b2);
-  const pts = [_a.clone(), a2];
+  const pts = [_a.clone(), a2, ...viaA];
   c.wp.forEach(([x, z], i) => { const q = (i + 1) / (n + 1), h = a2.clone().lerp(b2, q); h.y = Math.max(c.r, h.y - sag * Math.sin(PI * q));
     pts.push(h.lerp(V(x, c.r, z), w)); });
+  if (c.viaB) for (const o of c.viaB) { const v = b2.clone().add(o); v.y = Math.max(v.y, c.r); pts.push(v.lerp(b2, 1 - w)); }
   pts.push(b2, _b.clone());
   const lay = new THREE.CatmullRomCurve3(pts, false, "centripetal").getPoints(COIL_N);
   if (coil) for (let i = 0; i <= COIL_N; i++) lay[i].lerp(coil.pts[i], u);
   for (const q of lay) q.y = Math.max(q.y, c.r);
+  /* where it crosses a cable laid before it, it rides up and over instead of passing through */
+  const lift = new Float32Array(lay.length);
+  for (const o of cables) { if (o === c) break; if (!o.lay || !o.mesh.visible) continue; const gap = c.r + o.r;
+    lay.forEach((q, i) => { let best = 1, oy = 0;
+      for (const v of o.lay) { const d = Math.hypot(q.x - v.x, q.z - v.z); if (d < best) { best = d; oy = v.y; } }
+      if (best < gap * 1.2 && Math.abs(q.y - oy) < gap * 1.5 + 0.004) lift[i] = Math.max(lift[i], oy + gap - q.y); }); }
+  /* spread each lift along the cable so it rises and falls over a few centimetres: a hump, not a jag */
+  for (let pass = 0; pass < 6; pass++) for (let i = 1; i < lay.length - 1; i++) lift[i] = Math.max(lift[i], (lift[i - 1] + lift[i + 1]) * 0.45);
+  for (let pass = 0; pass < 4; pass++) { const l2 = lift.slice(); for (let i = 1; i < lay.length - 1; i++) lift[i] = Math.max(l2[i] * 0.6, 0.25 * l2[i - 1] + 0.5 * l2[i] + 0.25 * l2[i + 1]); }
+  lay.forEach((q, i) => { q.y += lift[i]; });
+  c.lay = lay;
   /* the twist tie holds the coil until it is lifted, then is gone */
   c.tie.visible = c.mesh.visible && u > 0.97;
   if (coil && c.tie.visible) { c.tie.position.set(coil.ctr.x - 0.026, c.r * 2.5, coil.ctr.z); }
-  if (c.key === lay.length + ":" + lay[0].x.toFixed(5) + lay[COIL_N].z.toFixed(5) + lay[45].y.toFixed(5) + lay[45].x.toFixed(5)) return; /* unchanged: keep the tube */
-  c.key = lay.length + ":" + lay[0].x.toFixed(5) + lay[COIL_N].z.toFixed(5) + lay[45].y.toFixed(5) + lay[45].x.toFixed(5);
+  /* rebuild the tube only if some point of the path moved: every point is compared, so a plug sliding
+     straight into its port (one axis only) still drags its cable with it */
+  const prev = c.prev || (c.prev = new Float32Array(lay.length * 3).fill(NaN));
+  let same = true;
+  for (let i = 0; i < lay.length; i++) { const q = lay[i], k = 3 * i;
+    if (Math.abs(prev[k] - q.x) > 1e-6 || Math.abs(prev[k + 1] - q.y) > 1e-6 || Math.abs(prev[k + 2] - q.z) > 1e-6 || prev[k] !== prev[k]) { same = false; break; } }
+  if (same) return;
+  for (let i = 0; i < lay.length; i++) { prev[3 * i] = lay[i].x; prev[3 * i + 1] = lay[i].y; prev[3 * i + 2] = lay[i].z; }
   c.mesh.geometry.dispose();
   c.mesh.geometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(lay, false, "centripetal"), 180, c.r, 8, false);
 }
@@ -434,6 +462,7 @@ const push = new THREE.Group(); scene.add(push);
 { const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.0011, 0.0011, 0.016, 8), M_CUE); shaft.position.y = -0.012;
   const head = new THREE.Mesh(new THREE.ConeGeometry(0.0034, 0.008, 12), M_CUE); push.add(shaft, head); }
 const calloutEl = document.getElementById("callout"), _cv = V(0, 0, 0), _cd = V(0, 0, 0), _cq = new THREE.Quaternion();
+const _side = V(0, 0, 0);
 function cues(t) {
   const e = EVENTS.find((e) => t > e.tLine - 1.1 && t < e.tSeat + 0.45);
   ring.visible = twist.visible = push.visible = false;
@@ -448,7 +477,8 @@ function cues(t) {
   if (on && e.kind === "twist") { twist.visible = true; twist.position.copy(e.plug.obj.position).addScaledVector(e.p.dir, -0.022);
     twist.quaternion.copy(e.p.q).multiply(_cq.setFromAxisAngle(FWD, -t * 5)); }
   if (on && e.kind === "push") { push.visible = true; const k = ((t * 1.6) % 1);
-    push.position.copy(e.plug.obj.position).addScaledVector(e.p.dir, -0.05 + 0.014 * k);
+    /* beside the cord, not inside it: above a device's port, to the side of a wall brick */
+    push.position.copy(e.plug.obj.position).addScaledVector(e.p.dir, -0.05 + 0.014 * k).add(Math.abs(e.p.dir.z) > 0.9 ? _side.set(0.036, 0, 0) : _side.set(0, 0.016, 0));
     push.quaternion.setFromUnitVectors(UP, e.p.dir); }
   _cv.copy(e.p.seat).project(camera);
   const vis = _cv.z < 1 && Math.abs(_cv.x) < 1 && Math.abs(_cv.y) < 1;
@@ -463,7 +493,7 @@ function drive({ lights, glow, s }, st, t) {
   if (mode === "alt") { c = (t % 1) < 0.5 ? col : col2; lv = 1; }
   glow.getWorldPosition(_gw); _gn.set(0, 0, 1).transformDirection(s.matrixWorld);
   const gd = camera.position.distanceTo(_gw);
-  glow.scale.setScalar(Math.max(glow.userData.size, gd * 0.028)); /* small enough to stay on the case in wide shots */
+  glow.scale.setScalar(Math.max(glow.userData.size, gd * 0.022)); /* small enough to stay on the case in wide shots */
   glow.material.depthTest = false; glow.visible = _gn.dot(camera.position.clone().sub(_gw)) > 0;
   glow.material.opacity = lv * 0.8 * (1 - 0.45 * clamp01((gd - 0.5) / 1.0)); if (lv) glow.material.color.set(c);
   for (const { m, base } of lights) {
@@ -556,7 +586,12 @@ renderer.domElement.addEventListener("pointerdown", () => { picked = null; });
 function hots() {
   if (!free) { infoEl.style.display = "none"; picked = null; return; }
   for (const h of HOTS) { _cv.copy(h.at()).project(camera);
-    const x = (_cv.x + 1) / 2 * innerWidth, y = (1 - _cv.y) / 2 * innerHeight, vis = _cv.z < 1 && Math.abs(_cv.x) < 0.98 && Math.abs(_cv.y) < 0.98;
+    h.x = (_cv.x + 1) / 2 * innerWidth; h.y = (1 - _cv.y) / 2 * innerHeight; h.vis = _cv.z < 1 && Math.abs(_cv.x) < 0.98 && Math.abs(_cv.y) < 0.98; }
+  /* markers that land on top of each other (ports a centimetre apart, seen from afar) are pushed apart */
+  for (let it = 0; it < 6; it++) for (const a of HOTS) for (const b of HOTS) { if (a === b || !a.vis || !b.vis) continue;
+    const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 0.01, min = 30;
+    if (d < min) { const k = (min - d) / 2 / d; a.x -= dx * k; a.y -= dy * k; b.x += dx * k; b.y += dy * k; } }
+  for (const h of HOTS) { const x = h.x, y = h.y, vis = h.vis;
     h.b.style.left = x + "px"; h.b.style.top = y + "px"; h.b.style.visibility = vis ? "visible" : "hidden"; h.b.classList.toggle("on", h === picked);
     if (h === picked) { infoEl.style.display = vis ? "block" : "none"; infoEl.style.left = x + "px"; infoEl.style.top = y + "px";
       infoEl.innerHTML = `<b>${h.name}</b>${h.text}`; } }
