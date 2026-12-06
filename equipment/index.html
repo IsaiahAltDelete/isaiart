@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Equipment</title>
-<meta name="description" content="Twenty-seven spinning 3D models of Spectrum home equipment: modems, WiFi routers, extenders, battery backups, Xumo Stream Boxes, cable boxes and TV remotes. Click one for what it is and its specs.">
+<meta name="description" content="Twenty-eight spinning 3D models of Spectrum home equipment: modems, WiFi routers, extenders, battery backups, Xumo Stream Boxes, cable boxes and TV remotes. Click one for what it is and its specs.">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -202,7 +202,7 @@ p { margin: 0; }
 </script>
 </head>
 <body>
-<canvas id="stage" tabindex="-1" aria-label="Twenty-seven spinning pieces of Spectrum home equipment. Select one to inspect it."></canvas>
+<canvas id="stage" tabindex="-1" aria-label="Twenty-eight spinning pieces of Spectrum home equipment. Select one to inspect it."></canvas>
 <nav class="picker" id="picker" aria-label="Inspect a device"></nav>
 <button class="x" id="close" type="button" aria-label="Close readout">[esc] close</button>
 <button class="play" id="play" type="button" aria-pressed="false">[space] pause</button>
@@ -257,6 +257,7 @@ const SRC = {
   cablelabs: ["Charter equipment energy table (CableLabs)", "https://energy.cablelabs.com/?p=544"],
   tm1602: ["ARRIS Touchstone TM1602 Telephony Modem User's Guide", "https://www.speedguide.net/images/hardware/arris/tm1602_ug.pdf"],
   tm1602ds: ["ARRIS Touchstone TM1602 datasheet", "https://www.speedguide.net/images/hardware/arris/tm1602_ds.pdf"],
+  dcx: ["ARRIS DCX3600 User Guide (365-095-25659)", "https://www.manualsdir.com/manuals/754805/arris-dcx3600-user-guide.html"],
   ready: ["Spectrum Ready for MDU and bulk access (Lightwave)", "https://www.lightwaveonline.com/home/article/55236223/spectrums-spectrum-ready-enables-instant-mdu-bulk-single-family-broadband-access"],
 };
 
@@ -363,6 +364,11 @@ const DEVICES = [
     specs: [["Model", "Spectrum 201-H (Humax)"], ["Type", "HD receiver with DVR"], ["Video out", "HDMI"], ["Audio out", "Analog (RCA), optical"], ["Also on the back", "Ethernet, USB, 12 V DC in"], ["Size", "About 358 x 232 x 38 mm"]],
     src: [SRC.fcc201, SRC.manuals] },
   {
+    id: "stb-dcx3600", name: "ARRIS DCX3600-M DVR", group: "boxes",
+    lit: "An older ARRIS HD DVR that ARRIS calls a set-top entertainment hub, still in many homes. Coax goes in the back and HDMI goes out to the TV. It also has component and composite video for older TVs. It records up to six HD shows at once to its hard drive, and it needs an M-Card (CableCARD) behind the back door. The front display shows the time or the channel.",
+    specs: [["Model", "DCX3600-M (ARRIS)"], ["Type", "HD DVR, up to 6 recordings at once"], ["Hard drive", "500 GB (1 TB option)"], ["Video out", "HDMI, component, composite"], ["Audio out", "Optical, analog L/R"], ["Also on the back", "Ethernet, 2 USB, eSATA, IR in"], ["Size", "About 320 x 214 x 60 mm (estimated)"]],
+    src: [SRC.dcx] },
+  {
     id: "remote-sr002", name: "Spectrum Remote", group: "remotes",
     lit: "The standard Spectrum remote, the one most Spectrum Guide customers get. Spectrum's setup and troubleshooting steps cover the URC-1160 too. It controls the Spectrum receiver and can be set up for the TV and an audio device. ALL turns the TV and receiver on or off together, and it can be paired to the receiver over RF as well as working by infrared.",
     specs: [["Models", "SR-002 (SR-002-R), URC-1160"], ["Controls", "Spectrum receiver, TV, audio device"], ["Batteries", "2 AA"], ["Setup", "Hold MENU + OK until INPUT blinks twice"], ["Link", "Infrared, or RF when paired"]],
@@ -437,7 +443,7 @@ scene.add(new THREE.HemisphereLight(0xffffff, 0x666666, 0.9));
 
 /* Relative footprint in the grid, so a plug-in pod does not look as big as a tower router. */
 const MASS = { modem: 1, hitron: 1, "wall-modem": 0.95, fiber: 0.9, tm1602: 0.95, router: 1.05, wifi7: 1, wifi6e: 1, "wifi6e-wall": 0.95, wifi6: 1, wifi5: 1,
-  extender: 0.92, pod: 0.72, backup: 0.85, "voice-backup": 0.85, "xumo-round": 0.78, "xumo-square": 0.78, "stb-101": 0.95, "stb-201": 1.15,
+  extender: 0.92, pod: 0.72, backup: 0.85, "voice-backup": 0.85, "xumo-round": 0.78, "xumo-square": 0.78, "stb-101": 0.95, "stb-201": 1.15, "stb-dcx3600": 1.15,
   "remote-sr002": 1.1, "remote-1060bc": 1.1, "remote-clikr5": 1.1, "remote-urc2060": 1.1, "remote-ur3": 1.1, "remote-rc122": 1.1,
   "remote-xumo-pr1": 1.1, "remote-xumo-pr3": 1.1, "remote-xumo-large": 1.1 };
 const TILT = 0.2;
