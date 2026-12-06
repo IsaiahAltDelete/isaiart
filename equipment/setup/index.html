@@ -160,7 +160,7 @@ function barrel() { const g = new THREE.Group();
         zcyl(0.0032, 0.0026, 0.012, 14, M_BLACK, -0.035));
   return { obj: g, tail: V(0, 0, -0.04), out: V(0, 0, -1) }; }
 const M_LABEL = mat(0x8a8d93, { roughness: 0.7 }), M_SEAM = mat(0x0c0c0d, { roughness: 0.8 });
-function brick(up) { const g = new THREE.Group(), oy = up ? 0.021 : -0.021;
+function brick(up) { const g = new THREE.Group(), oy = up ? 0.021 : -0.012;
   g.add(mesh(new RoundedBoxGeometry(0.044, 0.046, 0.03, 3, 0.004), M_BLACK, 0, oy, -0.015));
   g.add(box(0.045, 0.047, 0.0012, M_SEAM, 0, oy, -0.009));               /* case seam */
   g.add(box(0.026, 0.016, 0.0006, M_LABEL, 0, oy + 0.004, -0.0303));     /* rating label on the face */
@@ -202,7 +202,7 @@ const inBox = (x, y, z) => V(BX + x, y, BZ + z);
 /* everything comes out of the box onto the floor first (stage), then each end goes to its port in turn */
 const UNPACK = 8.6;
 function trip(start, sdir, stage, gdir, p, tLift, tPark, tLine, tSeat, park = 0.10, turns = 0) {
-  const t0 = UNPACK + (start.z - BZ + 0.2) * 1.2, up = start.clone().add(V(0, 0.30, 0));
+  const t0 = UNPACK + (start.z - BZ + 0.2) * 2.0, up = start.clone().add(V(0, 0.30, 0));
   const lifted = stage.clone().add(V(0, 0.25, 0));
   const parked = park.isVector3 ? park : p.seat.clone().addScaledVector(p.dir, -park).add(V(0, 0.03, 0));
   const lined = p.seat.clone().addScaledVector(p.dir, -0.016);
@@ -236,8 +236,8 @@ const CAM = [ // t, position, target
   [0, [0.70, 0.55, 1.10], [-0.05, 0.14, -0.18], 1.15],
   [2.2, [0.22, 0.52, 0.74], [BX, 0.05, BZ]],
   [4.3, [0.22, 0.52, 0.74], [BX, 0.05, BZ]],
-  [5.4, [0.70, 0.50, 0.80], [-0.14, 0.12, -0.20]],
-  [9.2, [0.70, 0.50, 0.80], [-0.14, 0.12, -0.20]],
+  [5.4, [0.52, 0.92, 0.78], [-0.24, 0.08, -0.10], 1.25],
+  [10.0, [0.52, 0.92, 0.78], [-0.24, 0.08, -0.10], 1.25],
   [10.9, [-0.10, 0.37, -0.31], [-0.30, 0.29, -0.55], 1.05],
   [12.8, [-0.10, 0.37, -0.31], [-0.30, 0.29, -0.55], 1.05],
   [13.4, [0.40, 0.56, 0.32], [-0.17, 0.12, -0.40]],
@@ -246,18 +246,18 @@ const CAM = [ // t, position, target
   [16.9, [0.34, 0.30, -0.06], [-0.10, 0.06, -0.37], 1.0],
   [17.4, [0.24, 0.40, -0.25], [0.06, 0.285, -0.55]],
   [18.8, [0.24, 0.40, -0.25], [0.06, 0.285, -0.55]],
-  [19.6, [0.34, 0.36, 0.26], [-0.19, 0.06, -0.21], 1.1],
-  [23.1, [0.34, 0.36, 0.26], [-0.19, 0.06, -0.21], 1.1],
-  [23.9, [0.15, 0.55, 0.45], [-0.10, 0.08, -0.22], 1.35],
-  [25.8, [0.15, 0.55, 0.45], [-0.10, 0.08, -0.22], 1.35],
+  [19.6, [0.34, 0.36, 0.26], [-0.19, 0.10, -0.21], 1.25],
+  [23.1, [0.34, 0.36, 0.26], [-0.19, 0.10, -0.21], 1.25],
+  [23.9, [0.15, 0.55, 0.45], [-0.10, 0.12, -0.24], 1.5],
+  [25.8, [0.15, 0.55, 0.45], [-0.10, 0.12, -0.24], 1.5],
   [26.3, [0.24, 0.40, -0.25], [0.06, 0.285, -0.55]],
   [27.5, [0.24, 0.40, -0.25], [0.06, 0.285, -0.55]],
-  [28.9, [-0.95, 0.60, -0.06], [-0.18, 0.17, -0.33], 1.55],
-  [30.2, [-0.95, 0.60, -0.06], [-0.18, 0.17, -0.33], 1.55],
+  [28.9, [-0.95, 0.60, -0.06], [-0.18, 0.15, -0.38], 1.65],
+  [30.2, [-0.95, 0.60, -0.06], [-0.18, 0.15, -0.38], 1.65],
   [31.0, [-0.50, 0.24, -0.26], [-0.26, 0.13, -0.33], 1.6],
   [32.6, [-0.50, 0.24, -0.26], [-0.26, 0.13, -0.33], 1.6],
-  [33.8, [-0.95, 0.60, -0.06], [-0.18, 0.17, -0.33], 1.55],
-  [END, [-0.92, 0.58, -0.09], [-0.18, 0.17, -0.33], 1.55],
+  [33.8, [-0.95, 0.60, -0.06], [-0.18, 0.15, -0.38], 1.65],
+  [END, [-0.92, 0.58, -0.09], [-0.18, 0.15, -0.38], 1.65],
 ].map(([t, p, q, k = 1.3]) => ({ t, q: V(...q), p: V(...q).lerp(V(...p), k) })); /* k pulls each shot back from its subject */
 
 /* ---------- load models ---------- */
@@ -275,7 +275,7 @@ function prep(s, re, paint, glowAt, glowSize) { const lights = [];
     if (paint && paint.test(o.material.name)) { o.material = o.material.clone(); o.material.emissive.set(0); o.material.emissiveMap = null; o.material.roughness = Math.max(o.material.roughness, 0.55); }
     else if (re.test(o.material.name)) { o.material = o.material.clone(); lights.push({ m: o.material, base: o.material.color.clone() }); } });
   const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 }));
-  glow.position.copy(glowAt); glow.scale.setScalar(glowSize); s.add(glow);
+  glow.position.copy(glowAt); glow.scale.setScalar(glowSize); glow.userData.size = glowSize; s.add(glow);
   scene.add(s); return { lights, glow, s }; }
 const modemLEDs = prep(modemScene, /^LED/, null, V(-0.0191, 0.1754, 0.081), 0.035),
   routerLEDs = prep(routerScene, /badge LED|frosted lens/, /status light/, V(-0.02, 0.087, 0.05), 0.05);
@@ -332,6 +332,7 @@ function drive({ lights, glow, s }, st, t) {
   const [, col, mode, col2] = st; let lv = level(mode, t), c = col;
   if (mode === "alt") { c = (t % 1) < 0.5 ? col : col2; lv = 1; }
   glow.getWorldPosition(_gw); _gn.set(0, 0, 1).transformDirection(s.matrixWorld);
+  glow.scale.setScalar(Math.max(glow.userData.size, camera.position.distanceTo(_gw) * 0.05));
   glow.material.depthTest = false; glow.visible = _gn.dot(camera.position.clone().sub(_gw)) > 0;
   glow.material.opacity = lv * 0.8; if (lv) glow.material.color.set(c);
   for (const { m, base } of lights) {
@@ -348,8 +349,9 @@ function chip(el, st, shown) { el.querySelector("span").textContent = st[0];
 const _ct = V(0, 0, 0);
 function pose(t) {
   const fo = ease((t - 2.5) / 0.9), so = ease((t - 3.1) / 0.9);
-  flaps.front.rotation.x = 1.95 * fo; flaps.back.rotation.x = -1.95 * fo;
-  flaps.left.rotation.z = 1.95 * so; flaps.right.rotation.z = -1.95 * so;
+  /* the back and side flaps fold right down over the walls, so nothing landing behind the box is hidden */
+  flaps.front.rotation.x = 1.95 * fo; flaps.back.rotation.x = -2.95 * fo;
+  flaps.left.rotation.z = 2.95 * so; flaps.right.rotation.z = -2.95 * so;
   kit.position.z = BZ + 1.8 * ease((t - 9.9) / 1.1); kit.visible = t < 11.0; /* the empty box slides away */
   for (const d of devices) sample(d.keys, t, d.obj.position, d.obj.quaternion);
   for (const c of cables) for (const p of [c.a, c.b]) { sample(p.keys, t, p.obj.position, p.obj.quaternion); p.obj.updateMatrixWorld(true); }
