@@ -28,6 +28,7 @@ canvas { display: block; position: fixed; inset: 0; }
 .cap .step { font-size: 12px; color: var(--ink-2); }
 .cap p { margin: 2px 0 0; }
 .bar { display: flex; gap: 8px; align-items: center; background: var(--paper); border: 1px solid var(--ink); padding: 6px 8px; touch-action: auto; }
+body.free canvas { cursor: grab; } body.free canvas:active { cursor: grabbing; }
 .bar button { font: inherit; font-size: 14px; background: var(--paper); color: var(--ink); border: 1px solid var(--ink); padding: 3px 10px; cursor: pointer; }
 .bar button:hover { background: var(--ink); color: var(--paper); }
 .bar input { flex: 1; min-width: 0; accent-color: #000; }
@@ -57,6 +58,7 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 
 const qs = new URLSearchParams(location.search);
@@ -125,7 +127,7 @@ for (const y of [-0.0195, 0.0195]) {
 outlet.add(zcyl(0.0022, 0.0022, 0.001, 12, M_WHITE, 0.0065));
 
 /* ---------- the kit box ---------- */
-const BX = -0.20, BZ = 0.19, BW = 0.40, BD = 0.34, BH = 0.145, T = 0.004;
+const BX = 0.33, BZ = -0.03, BW = 0.40, BD = 0.34, BH = 0.145, T = 0.004;
 const kit = new THREE.Group(); kit.position.set(BX, 0, BZ); scene.add(kit);
 const M_CARD = mat(0xf7f6f2, { roughness: 0.85 }), M_KRAFT = mat(0xcfb58c, { roughness: 0.95 });
 kit.add(box(BW, T, BD, M_KRAFT, 0, T / 2, 0));
@@ -192,7 +194,8 @@ const P = {
   modemCoax: port(rear(0, 0.0735, -0.077, MPOS), IN_X),
   modemEth: port(rear(0, 0.051, -0.0638, MPOS), IN_X),
   modemPwr: port(rear(0, 0.021, -0.071, MPOS), IN_X),
-  routerNet: port(rear(0.042, 0.0575, -0.0157, RPOS), IN_X),
+  /* the router's port panel is angled: its Internet jack opens toward local (0.8, 0, -0.6), so the plug goes in along that line */
+  routerNet: port(rear(0.0438, 0.0595, -0.0241, RPOS), V(-0.8, 0, -0.6)),
   routerPwr: port(rear(0.04, 0.037, -0.021, RPOS), IN_X),
   outLow: port(V(OUT_AT.x, OUT_AT.y - 0.0195, WALL_Z + 0.0095), IN_WALL),
   outUp: port(V(OUT_AT.x, OUT_AT.y + 0.0195, WALL_Z + 0.0095), IN_WALL),
@@ -221,7 +224,7 @@ const STEPS = [
   [19.5, "05", "Connect the Ethernet cable from the modem to the router's yellow Internet port."],
   [23.7, "06", "Plug the power cord into the router, then into the wall outlet."],
   [27.6, "07", "Wait for the lights. Blinking blue: starting up. Changing or pulsing: connecting. Solid blue: online."],
-  [33.8, "✓", "Both lights solid blue: you're online. In a real install this can take several minutes."],
+  [33.8, "✓", "Both lights solid blue: you're online. In a real install this can take several minutes. Drag to look around; scroll or pinch to zoom."],
 ];
 const MODEM_ON = 18.2, ROUTER_ON = 26.8;
 const C = { blue: 0x2d6bff, white: 0xf4f6ff };
@@ -233,11 +236,11 @@ function level(mode, t) {
 }
 
 const CAM = [ // t, position, target
-  [0, [0.70, 0.55, 1.10], [-0.05, 0.14, -0.18], 1.15],
-  [2.2, [0.22, 0.52, 0.74], [BX, 0.05, BZ]],
-  [4.3, [0.22, 0.52, 0.74], [BX, 0.05, BZ]],
-  [5.4, [0.52, 0.92, 0.78], [-0.24, 0.08, -0.10], 1.25],
-  [10.0, [0.52, 0.92, 0.78], [-0.24, 0.08, -0.10], 1.25],
+  [0, [0.62, 0.58, 1.05], [0.05, 0.10, -0.16], 1.5],
+  [2.2, [BX + 0.30, 0.55, BZ + 0.62], [BX - 0.02, 0.06, BZ], 1.45],
+  [4.3, [BX + 0.30, 0.55, BZ + 0.62], [BX - 0.02, 0.06, BZ], 1.45],
+  [5.4, [0.22, 0.95, 0.80], [0.0, 0.12, -0.17], 1.5],
+  [10.0, [0.22, 0.95, 0.80], [0.0, 0.12, -0.17], 1.5],
   [10.9, [-0.10, 0.37, -0.31], [-0.30, 0.29, -0.55], 1.05],
   [12.8, [-0.10, 0.37, -0.31], [-0.30, 0.29, -0.55], 1.05],
   [13.4, [0.40, 0.56, 0.32], [-0.17, 0.12, -0.40]],
@@ -289,24 +292,24 @@ const devices = [
 ];
 
 /* ---------- cables ---------- */
-const M_COAX = mat(0xf4f4f2, { roughness: 0.45 }), M_ETH = mat(0x9ec3ee, { roughness: 0.5 }), M_CORD = mat(0x18181a, { roughness: 0.5 });
+const M_COAX = mat(0xf4f4f2, { roughness: 0.45 }), M_ETH = mat(0xf2c200, { roughness: 0.5 }), M_CORD = mat(0x18181a, { roughness: 0.5 });
 const plug = (made, keys) => { scene.add(made.obj); return { ...made, keys }; };
 const cables = [
   { r: 0.0034, m: M_COAX, w: [10.8, 12.8],
-    a: plug(fPlug(M_COAX), trip(inBox(0.165, 0.02, -0.14), [0, 0, 1], V(-0.62, 0.0065, 0.05), [1, 0, 0], P.wallCoax, 10.2, 11.0, 11.6, 12.7, 0.10, 3)),
-    b: plug(fPlug(M_COAX), trip(inBox(0.165, 0.02, -0.08), [0, 0, -1], V(-0.66, 0.0065, 0.11), [1, 0, 0], P.modemCoax, 10.2, 11.0, 13.3, 14.5, 0.10, 3)),
+    a: plug(fPlug(M_COAX), trip(inBox(0.165, 0.02, -0.14), [0, 0, 1], V(0.74, 0.0065, -0.05), [-1, 0, 0], P.wallCoax, 10.2, 11.0, 11.6, 12.7, 0.10, 3)),
+    b: plug(fPlug(M_COAX), trip(inBox(0.165, 0.02, -0.08), [0, 0, -1], V(0.78, 0.0065, 0.01), [-1, 0, 0], P.modemCoax, 10.2, 11.0, 13.3, 14.5, 0.10, 3)),
     wp: [[-0.29, -0.45], [-0.22, -0.46], [-0.08, -0.42], [-0.01, -0.35]] },
   { r: 0.0022, m: M_CORD, w: [15.9, 17.6],
-    a: plug(brick(false), trip(inBox(0.165, 0.045, 0.02), [0, 0, 1], V(-0.76, 0.031, 0.0), [0, 1, 0], P.outLow, 15.2, 16.2, 17.7, 18.2, V(0.03, 0.046, -0.42))),
-    b: plug(barrel(), trip(inBox(0.165, 0.02, 0.07), [0, 0, 1], V(-0.73, 0.005, 0.09), [1, 0, 0], P.modemPwr, 15.2, 16.0, 16.5, 17.0, 0.10)),
+    a: plug(brick(false), trip(inBox(0.165, 0.045, 0.02), [0, 0, 1], V(0.88, 0.031, -0.10), [0, 1, 0], P.outLow, 15.2, 16.2, 17.7, 18.2, V(0.03, 0.046, -0.42))),
+    b: plug(barrel(), trip(inBox(0.165, 0.02, 0.07), [0, 0, 1], V(0.85, 0.005, -0.01), [-1, 0, 0], P.modemPwr, 15.2, 16.0, 16.5, 17.0, 0.10)),
     wp: [[0.06, -0.52], [0.03, -0.47], [-0.02, -0.42], [-0.05, -0.36]] },
   { r: 0.0026, m: M_ETH, w: [20.2, 22.6],
-    a: plug(rj45(M_ETH), trip(inBox(0.165, 0.02, -0.03), [0, 0, 1], V(-0.86, 0.0045, 0.04), [1, 0, 0], P.modemEth, 19.6, 20.4, 20.9, 21.5, 0.10)),
-    b: plug(rj45(M_ETH), trip(inBox(0.165, 0.03, -0.01), [0, 0, -1], V(-0.89, 0.0045, 0.11), [1, 0, 0], P.routerNet, 19.6, 20.5, 22.3, 22.9, 0.10)),
+    a: plug(rj45(M_ETH), trip(inBox(0.165, 0.02, -0.03), [0, 0, 1], V(0.98, 0.0045, -0.06), [-1, 0, 0], P.modemEth, 19.6, 20.4, 20.9, 21.5, 0.10)),
+    b: plug(rj45(M_ETH), trip(inBox(0.165, 0.03, -0.01), [0, 0, -1], V(1.01, 0.0045, 0.01), [-1, 0, 0], P.routerNet, 19.6, 20.5, 22.3, 22.9, 0.10)),
     wp: [[-0.04, -0.30], [-0.06, -0.20], [-0.15, -0.11], [-0.19, -0.08]] },
   { r: 0.0022, m: M_CORD, w: [24.4, 26.4],
-    a: plug(brick(true), trip(inBox(0.165, 0.045, 0.12), [0, 0, 1], V(-0.98, 0.031, 0.0), [0, 1, 0], P.outUp, 23.8, 24.8, 26.3, 26.8, V(0.14, 0.004, -0.40))),
-    b: plug(barrel(), trip(inBox(0.165, 0.02, 0.15), [0, 0, -1], V(-0.97, 0.005, 0.10), [1, 0, 0], P.routerPwr, 23.8, 24.6, 25.0, 25.6, 0.10)),
+    a: plug(brick(true), trip(inBox(0.165, 0.045, 0.12), [0, 0, 1], V(1.10, 0.031, -0.10), [0, 1, 0], P.outUp, 23.8, 24.8, 26.3, 26.8, V(0.14, 0.004, -0.40))),
+    b: plug(barrel(), trip(inBox(0.165, 0.02, 0.15), [0, 0, -1], V(1.09, 0.005, 0.00), [-1, 0, 0], P.routerPwr, 23.8, 24.6, 25.0, 25.6, 0.10)),
     wp: [[0.10, -0.50], [0.10, -0.20], [0.0, -0.02], [-0.17, 0.01]] },
 ];
 for (const c of cables) { c.mesh = new THREE.Mesh(new THREE.BufferGeometry(), c.m); c.mesh.castShadow = true; scene.add(c.mesh); }
@@ -347,19 +350,20 @@ function chip(el, st, shown) { el.querySelector("span").textContent = st[0];
 
 /* ---------- pose everything at time t (everything is a function of t, so scrubbing just works) ---------- */
 const _ct = V(0, 0, 0);
+let free = false; /* at the end the camera is yours: orbit, pan, zoom */
 function pose(t) {
   const fo = ease((t - 2.5) / 0.9), so = ease((t - 3.1) / 0.9);
   /* the back and side flaps fold right down over the walls, so nothing landing behind the box is hidden */
   flaps.front.rotation.x = 1.95 * fo; flaps.back.rotation.x = -2.95 * fo;
   flaps.left.rotation.z = 2.95 * so; flaps.right.rotation.z = -2.95 * so;
-  kit.position.z = BZ + 1.8 * ease((t - 9.9) / 1.1); kit.visible = t < 11.0; /* the empty box slides away */
+  kit.position.x = BX + 1.8 * ease((t - 9.9) / 1.1); kit.visible = t < 11.0; /* the empty box slides away */
   for (const d of devices) sample(d.keys, t, d.obj.position, d.obj.quaternion);
   for (const c of cables) for (const p of [c.a, c.b]) { sample(p.keys, t, p.obj.position, p.obj.quaternion); p.obj.updateMatrixWorld(true); }
   const shown = t > UNPACK; /* cables appear as they are lifted out, so they never poke through the box walls */
   for (const c of cables) { c.mesh.visible = c.a.obj.visible = c.b.obj.visible = shown; drawCable(c, t); }
   let a = CAM[0], b = a, f = 0;
   for (let i = 0; i < CAM.length - 1; i++) { if (t < CAM[i + 1].t) { a = CAM[i]; b = CAM[i + 1]; f = ease((t - a.t) / (b.t - a.t)); break; } a = b = CAM[i + 1]; }
-  camera.position.lerpVectors(a.p, b.p, f); _ct.lerpVectors(a.q, b.q, f); camera.lookAt(_ct);
+  if (!free) { camera.position.lerpVectors(a.p, b.p, f); _ct.lerpVectors(a.q, b.q, f); camera.lookAt(_ct); }
   const ms = modemLight(t), rs = routerLight(t);
   chip(chipM, ms, drive(modemLEDs, ms, t)); chip(chipR, rs, drive(routerLEDs, rs, t));
   let s = STEPS[0]; for (const x of STEPS) if (t >= x[0]) s = x;
@@ -384,11 +388,11 @@ addEventListener("keydown", (e) => {
   if (e.code === "Space" && e.target === document.body) { e.preventDefault(); playBtn.click(); }
   if (e.key === "ArrowRight" || e.key === "ArrowLeft") { setPlaying(false); setT(t + (e.key === "ArrowRight" ? 1 : -1)); }
 });
-addEventListener("wheel", (e) => { if (e.target.closest(".bar")) return; e.preventDefault(); setPlaying(false);
+addEventListener("wheel", (e) => { if (free || e.target.closest(".bar")) return; e.preventDefault(); setPlaying(false);
   setT(t + (e.deltaMode ? e.deltaY * 16 : e.deltaY) * 0.006); }, { passive: false });
 let touchY = null;
 addEventListener("touchstart", (e) => { touchY = e.target.closest(".bar,a") ? null : e.touches[0].clientY; }, { passive: true });
-addEventListener("touchmove", (e) => { if (touchY === null) return; e.preventDefault(); setPlaying(false);
+addEventListener("touchmove", (e) => { if (free || touchY === null) return; e.preventDefault(); setPlaying(false);
   const y = e.touches[0].clientY; setT(t + (touchY - y) * 0.03); touchY = y; }, { passive: false });
 addEventListener("touchend", () => { touchY = null; });
 /* lift the picture's centre above the caption panel */
@@ -397,10 +401,19 @@ function resize() { renderer.setSize(innerWidth, innerHeight); camera.aspect = i
   camera.fov = Math.min(74, Math.max(34, 2 * Math.atan(Math.tan(26 * PI / 180) / camera.aspect) * 180 / PI)); const d = Math.round(innerHeight * 0.09); camera.aspect = innerWidth / (innerHeight + 2 * d);
   camera.setViewOffset(innerWidth, innerHeight + 2 * d, 0, 2 * d, innerWidth, innerHeight); camera.updateProjectionMatrix(); }
 addEventListener("resize", resize); resize();
+const controls = new OrbitControls(camera, renderer.domElement);
+Object.assign(controls, { enabled: false, enableDamping: true, dampingFactor: 0.08, minDistance: 0.22, maxDistance: 2.4, maxPolarAngle: PI / 2 - 0.04, zoomSpeed: 0.8, panSpeed: 0.6 });
+function setFree(v) { if (v === free) return; free = v; controls.enabled = v; document.body.classList.toggle("free", v);
+  if (v) { controls.target.copy(_ct);
+    const lk = (qs.get("look") || "").split(",").map(Number); /* ?look=x,y,z,tx,ty,tz opens the end on a chosen view */
+    if (lk.length === 6 && lk.every(isFinite)) { camera.position.set(lk[0], lk[1], lk[2]); controls.target.set(lk[3], lk[4], lk[5]); }
+    controls.update(); } }
 function frame(now) {
   const dt = Math.min(0.1, (now - last) / 1000); last = now;
   if (playing && !dragging) { t += dt; if (t >= END) { t = END; setPlaying(false); } }
-  pose(t); renderer.render(scene, camera); requestAnimationFrame(frame);
+  pose(t); /* the film places the camera first, so free look starts from the last shot */
+  setFree(t >= END && !playing && !dragging); /* scrubbing back, replay or the arrow keys hand the camera back to the film */
+  if (free) { controls.update(); _ct.copy(controls.target); } renderer.render(scene, camera); requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 </script></body></html>
