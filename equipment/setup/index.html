@@ -364,9 +364,10 @@ const plug = (made, keys) => { scene.add(made.obj); return { ...made, keys }; };
 const cables = [
   { r: 0.0034, m: M_COAX, w: [10.8, 12.8],
     a: plug(fPlug(M_COAX), trip(inBox(0.165, 0.02, -0.14), [0, 0, 1], V(0.74, 0.0065, -0.05), [-1, 0, 0], P.wallCoax, 10.2, 11.0, 11.6, 12.7, 0.10, 3)),
-    b: plug(fPlug(M_COAX), trip(inBox(0.165, 0.02, -0.08), [0, 0, -1], V(0.78, 0.0065, 0.01), [-1, 0, 0], P.modemCoax, 10.2, 11.0, 13.3, 14.5, 0.10, 3)),
-    wp: [[-0.28, -0.53], [-0.20, -0.53], [-0.12, -0.52], [-0.08, -0.48], [-0.068, -0.42]], /* lies flat, round behind the modem */
-    viaB: [V(0.004, -0.066, -0.022), V(0.012, -0.036, -0.004)] }, /* drops on its own side of the power cord, back toward the wall */ /* and bends down and back toward the wall in one curve */ /* and bends down and back toward the wall in one curve */ /* and drops straight from the connector to the floor */
+    b: { ...plug(fPlug(M_COAX), trip(inBox(0.165, 0.02, -0.08), [0, 0, -1], V(0.78, 0.0065, 0.01), [-1, 0, 0], P.modemCoax, 10.2, 11.0, 13.3, 14.5, 0.10, 3)), lead: 0.014 },
+    /* from the connector it drops and turns toward the wall at once, then rounds a wide bend behind the modem */
+    wp: [[-0.29, -0.51], [-0.22, -0.475], [-0.15, -0.462], [-0.108, -0.442], [-0.09, -0.40]],
+    viaB: [V(-0.004, -0.07, -0.034), V(0.004, -0.038, -0.01)] }, /* drops on its own side of the power cord, back toward the wall */ /* and bends down and back toward the wall in one curve */ /* and bends down and back toward the wall in one curve */ /* and drops straight from the connector to the floor */
   { r: 0.0022, m: M_CORD, w: [15.9, 17.6],
     a: plug(brick(false), trip(inBox(0.165, 0.045, 0.02), [0, 0, 1], V(0.88, 0.031, -0.10), [0, 1, 0], P.outLow, 15.2, 16.2, 17.7, 18.2, V(0.03, 0.046, -0.42))),
     b: plug(barrel(), trip(inBox(0.165, 0.02, 0.07), [0, 0, 1], V(0.85, 0.005, -0.01), [-1, 0, 0], P.modemPwr, 15.2, 16.0, 16.5, 17.0, 0.10)),
@@ -380,8 +381,8 @@ const cables = [
   { r: 0.0022, m: M_CORD, w: [24.4, 26.4],
     a: plug(brick(true), trip(inBox(0.165, 0.045, 0.12), [0, 0, 1], V(1.10, 0.031, -0.10), [0, 1, 0], P.outUp, 23.8, 24.8, 26.3, 26.8, V(0.14, 0.004, -0.40))),
     b: plug(barrel(), trip(inBox(0.165, 0.02, 0.15), [0, 0, -1], V(1.09, 0.005, 0.00), [-1, 0, 0], P.routerPwr, 23.8, 24.6, 25.0, 25.6, 0.10)),
-    wp: [[0.10, -0.48], [0.08, -0.24], [0.0, -0.07], [-0.11, -0.02]], /* a wider sweep than the Ethernet, outside it */
-    viaB: [V(0.035, -0.033, 0.03)] },
+    wp: [[0.10, -0.48], [0.08, -0.24], [0.0, -0.05], [-0.12, 0.005]], /* a wider sweep than the Ethernet, outside it */
+    viaB: [V(0.03, -0.033, 0.045)] }, /* out the other way from the Ethernet */
 ];
 const M_TIE = mat(0xf2f2ee, { roughness: 0.6 });
 const COIL_SHOWN = 7.7; /* once both devices are out of the box */
@@ -522,7 +523,9 @@ function pose(t) {
   for (const c of cables) { c.mesh.visible = c.a.obj.visible = c.b.obj.visible = shown; drawCable(c, t); }
   let a = CAM[0], b = a, f = 0;
   for (let i = 0; i < CAM.length - 1; i++) { if (t < CAM[i + 1].t) { a = CAM[i]; b = CAM[i + 1]; f = ease((t - a.t) / (b.t - a.t)); break; } a = b = CAM[i + 1]; }
-  if (!free) { camera.position.lerpVectors(a.p, b.p, f); _ct.lerpVectors(a.q, b.q, f); camera.lookAt(_ct); }
+  if (!free) { camera.position.lerpVectors(a.p, b.p, f); _ct.lerpVectors(a.q, b.q, f);
+    if (camera.aspect < 0.8) camera.position.lerp(_ct, 0.15 * ease((t - 33.8) / 1.5)); /* phones: the closing view starts closer */
+    camera.lookAt(_ct); }
   const ms = modemLight(t), rs = routerLight(t);
   chip(chipM, ms, drive(modemLEDs, ms, t)); chip(chipR, rs, drive(routerLEDs, rs, t));
   let s = STEPS[0]; for (const x of STEPS) if (t >= x[0]) s = x;
