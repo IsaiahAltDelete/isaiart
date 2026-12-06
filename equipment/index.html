@@ -321,7 +321,7 @@ const DEVICES = [
     specs: [["Model", "EBE1V1K"], ["Bands", "2.4, 5 and 6 GHz"], ["6 GHz radio", "802.11be 4x4, up to 320 MHz channels"], ["Ethernet", "10G, 2.5G and 1G LAN"], ["Per router", "Up to 5"]],
     src: [SRC.extender, SRC.pods] },
   {
-    id: "pod", name: "WiFi 5 Plug-in Pod", group: "extenders",
+    id: "pod", name: "WiFi 5 Plug-in Pod", group: "extenders", offTint: 0.3, /* a pinhole: unlit, it barely shows */
     lit: "A WiFi extender that plugs straight into a wall outlet and connects to the Spectrum router automatically. It is managed in the My Spectrum app, and an account can have up to five. Spectrum still offers pods with its WiFi 5, 6 and 6E routers.",
     specs: [["Model", "MAPV1S (Sagemcom)"], ["Radios", "2x2 802.11ac (5 GHz), 2x2 802.11n (2.4 GHz)"], ["Idle power", "6.75 W"], ["Per account", "Up to 5"]],
     src: [SRC.energy, SRC.pods] },
@@ -624,7 +624,7 @@ function driveLights(it, now) {
   for (const L of it.lights) {
     let spec = st[L.role];
     const m = L.o.material;
-    if (!spec || spec[1] === "off") { m.emissiveIntensity = 0; m.color.copy(L.base).lerp(_off, 0.85); continue; }
+    if (!spec || spec[1] === "off") { m.emissiveIntensity = 0; m.color.copy(L.base).lerp(_off, it.d.offTint ?? 0.85); continue; }
     let col = spec[0], lvl = 1;
     if (spec[1] === "alt") col = (t % 1) < 0.5 ? spec[0] : spec[2];
     else lvl = lightLevel(spec[1], t);

@@ -210,14 +210,9 @@ SPEC = {
         ],
     },
     "pod": {
-        "remove": [
-            # the placeholder lettering moulded on the plug face (Spectrum / MAPV1S / AC 100-240 V)
-            dict(lo=(-0.022, 0.0225, 0.019), hi=(0.022, 0.0255, 0.067), objs=["AC 100"], max_size=0.02),
-        ],
-        # the photo has the blades in the upper half of the disc, crossing the top of the QR row
-        "shift": [dict(obj="US AC plug blade", by=(0, 0, 0.0095))],
+        # build_pod.py makes the disc bare, with the blades already in its upper half (MAPV1S photo)
         "labels": [
-            dict(name="pod-face", center=(0, 0.023, 0.04285), normal=BACK, up=UP, w=0.047, nx=48, ny=48,
+            dict(name="pod-face", center=(0, 0.0214, 0.043), normal=BACK, up=UP, w=0.047, nx=48, ny=48,
                  lift=0.0002, rough=0.8, tol=0.0015),
         ],
     },
