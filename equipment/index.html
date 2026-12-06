@@ -475,18 +475,19 @@ function prepare(it, gltf) {
     const n = (o.material && o.material.name) || "";
     /* the same status-light treatment the dashboard viewer uses; a device with a light chart drives them */
     let role = /activity/i.test(n) ? "act" : /link light/i.test(n) ? "link" : /badge|frosted lens/i.test(n) ? "badge"
-      : /LED|status light/i.test(n) ? "status" : /base trim/i.test(n) ? "trim" : null;
-    /* a device can say which of its parts really light up (lightRoles), and which are only paint */
+      : /LED|status light/i.test(n) ? "status" : /base trim/i.test(n) ? "paint" : null;
+    /* the blue band round a router's base is painted plastic, never a light; a device can also say
+       which of its other parts really light up (lightRoles), and which are only paint */
     if (role && it.d.lightRoles && role in it.d.lightRoles) role = it.d.lightRoles[role];
     if (role === "paint") {
       /* matte paint: no glow, even one baked into the model's material */
       o.material = o.material.clone(); o.material.emissive.set(0); o.material.emissiveMap = null; o.material.emissiveIntensity = 0;
-      o.material.color.set(0x0a2f8a); o.material.roughness = Math.max(o.material.roughness, 0.6);
+      o.material.roughness = Math.max(o.material.roughness, 0.55);
       role = null;
     }
     if (role) {
       o.material = o.material.clone();
-      if (role !== "act" && role !== "link") { o.material.emissive = new THREE.Color(0x2d6bff); o.material.emissiveIntensity = role === "trim" ? 1.1 : 3; }
+      if (role !== "act" && role !== "link") { o.material.emissive = new THREE.Color(0x2d6bff); o.material.emissiveIntensity = 3; }
       if (LIGHTS[it.d.id] && role !== "badge") (it.lights || (it.lights = [])).push({ o, role, base: o.material.color.clone() });
     }
     if (!front && /Reset|embossed logo|lettering|LED|status light/i.test(n)) front = o;
@@ -515,9 +516,9 @@ function prepare(it, gltf) {
 
 /* ───────────────────────── status lights ─────────────────────────
    Each modem and router can show the states on its maker's light chart. A state sets each light by role
-   (status, the glowing base trim, and the fiber unit's link and activity lights) to [colour, pattern] or
+   (status, and the fiber unit's link and activity lights) to [colour, pattern] or
    [colour, "alt", second colour]. Patterns: solid, blink (about 1 Hz), fast (about 4 Hz), pulse (a slow
-   breathe) and off. The base trim follows the status light, dimmer, unless a state says otherwise. */
+   breathe) and off. */
 const C = { blue: 0x2d6bff, white: 0xf4f6ff, red: 0xff2a1a, amber: 0xffa010, green: 0x30e060, purple: 0x9a3cff };
 const S = (name, status, note, more) => ({ name, status, note, ...more });
 const OFF = [0, "off"], ON = [C.blue, "solid"], BOOT = [C.blue, "fast"], WAIT = [C.blue, "pulse"];
@@ -622,13 +623,12 @@ function driveLights(it, now) {
   const st = chart[it.lightState || 0], t = now / 1000;
   for (const L of it.lights) {
     let spec = st[L.role];
-    if (!spec && L.role === "trim") spec = st.status && [st.status[0], st.status[1], st.status[2], 0.37];
     const m = L.o.material;
     if (!spec || spec[1] === "off") { m.emissiveIntensity = 0; m.color.copy(L.base).lerp(_off, 0.85); continue; }
     let col = spec[0], lvl = 1;
     if (spec[1] === "alt") col = (t % 1) < 0.5 ? spec[0] : spec[2];
     else lvl = lightLevel(spec[1], t);
-    const peak = (spec[3] || 1) * (L.role === "trim" ? 3 : 3);
+    const peak = 3;
     _lc.set(col);
     m.emissive.copy(_lc); m.emissiveIntensity = peak * lvl;
     m.color.copy(_off).lerp(_lc, 0.25 + 0.5 * lvl);
