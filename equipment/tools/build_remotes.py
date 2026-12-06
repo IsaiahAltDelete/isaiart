@@ -1602,6 +1602,11 @@ def xumo_nav(r, X, Y, d, ok):
     r.stroke(r.arcpath(X, Y, ok / 2 + 7, 0, 360, 48)[:-1], 5, top, "inset", h=0.0008, closed=True)
     r.key("circle", X, Y, ok, H=0.032)
 
+def seam_across(r, Y, w=5):
+    """The battery door's seam straight across the back, side to side (the door runs on to the end)."""
+    hw = r.width(Y) - 2
+    r.back_path([(r.cx - hw, Y), (r.cx + hw, Y)], w)
+
 def ringed(r, X, Y, d, ring, **kw):
     r.key("circle", X, Y, d + 12, mat=ring, H=0.012)
     return r.key("circle", X, Y, d, **kw)
@@ -1642,7 +1647,12 @@ def xumo_pr3():
     r = Remote("remote-xumo-pr3", 40, 1510, 200, [(40, 187), (1510, 187)], (180, 2.2), (166, 2.2), "xumogray")
     r.keymat = "xumokey"
     r.body([(40, 0.1), (100, 0.18), (300, 0.21), (800, 0.22), (1200, 0.22), (1420, 0.19), (1510, 0.1)], E=0.6)
-    xumo_back(r, 880, 1370)
+    # back, after the owner's photos: plain but for two mic holes near the top, the door's seam straight
+    # across a little past half way, and a round raised button just under it
+    seam_across(r, 880)
+    r.back_poly([(r.cx + x, 985 + y) for x, y in ellipse(86, 86)], r.body_mat, h=0.012)
+    for dx in (-62, 62):
+        r.back_poly([(r.cx + dx + x, 172 + y) for x, y in ellipse(11, 11, 16)], "inset", h=0.0004)
     r.text("xumo", 201, 118, 49, "xumoink", 0, None, "bold")
     r.key("circle", 100, 196, 74, icon="power", isz=36)
     r.key("circle", 201, 199, 11, mat="irwin", H=0.003)
@@ -1657,8 +1667,10 @@ def xumo_pr3():
     r.icon("spkwave", 302, 702, 38, top, "legend"); r.icon("spk", 302, 806, 34, top, "legend")
     ringed(r, 100, 805, 72, "red", icon="plus", isz=34)
     ringed(r, 201, 805, 72, "sky", icon="mic", isz=40)
-    for X, Y in ((201, 903), (99, 953), (302, 953), (201, 1004)):
-        r.key("circle", X, Y, 76)
+    # the four app keys are white, printed with each service's name (the quick start guide calls them Apps)
+    for (X, Y), t, m, cap, f in (((201, 903), "NETFLIX", "red", 10, "black"), ((99, 953), "peacock", "ink", 12, "bold"),
+                                 ((302, 953), "prime\nvideo", "ink", 10, "bold"), ((201, 1004), "xumo", "ink", 15, "bold")):
+        r.key("circle", X, Y, 76, mat="whitekey", label=t, lmat=m, cap=cap, font=f)
     for i, n in enumerate("1234567890"):
         X, Y = ((101, 201, 302)[i % 3], (1092, 1190, 1290)[i // 3]) if n != "0" else (201, 1388)
         r.key("circle", X, Y, 76, label=n, cap=22)
@@ -1671,10 +1683,19 @@ def xumo_large():
     # the smoked IR window: a flat black band across the top of the face that runs over the squared end
     r.body([(40, 0.14), (90, 0.21), (400, 0.24), (900, 0.25), (1300, 0.24), (1440, 0.2), (1510, 0.12)], E=0.6,
            window=(82, "irwin", 0, 4))
-    xumo_back(r, 880, 1380)
+    # back, after the owner's photos: a speaker grille near the top, a yellow button under it, and the
+    # battery door's seam across below that (the door runs on to the strap end)
+    for i in range(9):
+        for j in range(3):
+            r.back_poly([(r.cx + (i - 4) * 15 + x, 98 + j * 15 + y) for x, y in ellipse(7, 7, 12)], "inset", h=0.0004)
+    r.back_poly([(r.cx + x, 284 + y) for x, y in rrect(210, 84, 42)], "yellow", h=0.010)
+    lift = lambda X, Y: r.backY(X, Y) + 0.010
+    r.back_loop([(r.cx + x, 284 + y) for x, y in rrect(20, 38, 6)], 5, "ink", surf=lift, h=0.0006, sink=0.0004)
+    seam_across(r, 403)
     r.key("pill", 80, 132, 102, 61, mat="yellow", icon="dots3", isz=62, imat="ink")
     r.key("pill", 210, 134, 44, 17, mat="irwin", H=0.004)
-    r.key("pill", 342, 132, 96, 56, icon="power", isz=40, outline=("yellow", 5))
+    top = r.key("pill", 342, 132, 102, 60, mat="yellow")                 # a yellow pill holding the dark power key
+    r.key("circle", 356, 132, 50, icon="power", isz=34, y0=top, H=0.008)
     for X, a, t, b in ((80, "plus", "VOL", "minus"), (342, "cup", "CH", "cdown")):
         top = r.key("pill", X, 296, 90, 201)
         r.icon(a, X, 242, 44, top, "legend"); r.text(t, X, 298, 20, "legend", 0, top); r.icon(b, X, 352, 44, top, "legend")
