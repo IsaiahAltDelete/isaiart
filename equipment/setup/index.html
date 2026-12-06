@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Self-install kit · Equipment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap">
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+               "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+</script>
+<style>
+:root { --paper:#fff; --ink:#000; --ink-2:rgba(0,0,0,.58); --ink-3:rgba(0,0,0,.34); --line:rgba(0,0,0,.14);
+  --mono:"Share Tech Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--paper); color: var(--ink); font: 15px/1.5 var(--mono); overflow: hidden; -webkit-font-smoothing: antialiased; touch-action: none; }
+canvas { display: block; position: fixed; inset: 0; }
+.top { position: fixed; left: 16px; top: 14px; right: 16px; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; pointer-events: none; }
+.top a { pointer-events: auto; color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--ink); }
+.title { font-size: 13px; color: var(--ink-2); margin-top: 6px; background: var(--paper); padding: 1px 6px; display: inline-block; }
+.top a { background: var(--paper); padding: 0 2px; }
+.chips { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
+.chip { background: var(--paper); border: 1px solid var(--ink); padding: 3px 9px; font-size: 13px; display: flex; gap: 8px; align-items: center; white-space: nowrap; }
+.chip i { width: 9px; height: 9px; border-radius: 50%; background: #bbb; outline: 1px solid var(--ink); outline-offset: 1px; }
+@media (max-width: 560px) { .title .hint { display: none; } }
+.chip b { font-weight: normal; color: var(--ink-2); }
+.bottom { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); width: min(720px, calc(100% - 24px)); display: flex; flex-direction: column; gap: 8px; }
+.cap { background: var(--paper); border: 1px solid var(--ink); padding: 10px 14px; min-height: 70px; }
+.cap .step { font-size: 12px; color: var(--ink-2); }
+.cap p { margin: 2px 0 0; }
+.bar { display: flex; gap: 8px; align-items: center; background: var(--paper); border: 1px solid var(--ink); padding: 6px 8px; touch-action: auto; }
+.bar button { font: inherit; font-size: 14px; background: var(--paper); color: var(--ink); border: 1px solid var(--ink); padding: 3px 10px; cursor: pointer; }
+.bar button:hover { background: var(--ink); color: var(--paper); }
+.bar input { flex: 1; min-width: 0; accent-color: #000; }
+.bar span { font-size: 13px; color: var(--ink-2); width: 4.5em; text-align: right; }
+.load { position: fixed; inset: 0; display: grid; place-items: center; color: var(--ink-2); }
+</style></head><body>
+<div class="load" id="load">loading the kit…</div>
+<div class="top">
+  <div><a href="../">← equipment</a><div class="title">// self-install kit<span class="hint"> · scroll or drag the line to step through</span></div></div>
+  <div class="chips">
+    <div class="chip" id="chipM"><i></i><b>modem</b><span>Off</span></div>
+    <div class="chip" id="chipR"><i></i><b>router</b><span>Off</span></div>
+  </div>
+</div>
+<div class="bottom">
+  <div class="cap" aria-live="polite"><div class="step" id="step"></div><p id="capText"></p></div>
+  <div class="bar">
+    <button id="play" type="button">pause</button>
+    <button id="replay" type="button">replay</button>
+    <input id="scrub" type="range" min="0" max="38" step="0.01" value="0" aria-label="Timeline">
+    <span id="time">0.0s</span>
+  </div>
+</div>
+<script type="module">
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+
+const qs = new URLSearchParams(location.search);
+const STILL = qs.has("still");
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const clamp01 = (x) => Math.max(0, Math.min(1, x));
+const ease = (x) => (x = clamp01(x), x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const PI = Math.PI;
+
+/* ---------- renderer, room, light ---------- */
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.1;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xffffff);
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(renderer), 0.04).texture;
+const camera = new THREE.PerspectiveCamera(34, 1, 0.01, 20);
+const sun = new THREE.DirectionalLight(0xffffff, 1.6);
+sun.position.set(0.25, 2.2, 0.45); sun.target.position.set(0, 0, -0.2);
+sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.01;
+Object.assign(sun.shadow.camera, { left: -0.9, right: 0.9, top: 0.9, bottom: -0.9, near: 0.1, far: 4 });
+scene.add(sun, sun.target);
+
+const mat = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.6, metalness: 0, ...o });
+const M_NICKEL = mat(0xc9ccd0, { metalness: 1, roughness: 0.28 });
+const M_DARK = mat(0x111111, { roughness: 0.9 });
+const M_WHITE = mat(0xf6f6f3, { roughness: 0.5 });
+const M_IVORY = mat(0xf2efe6, { roughness: 0.45 });
+const M_BLACK = mat(0x1a1a1c, { roughness: 0.55 });
+const M_COPPER = mat(0xd08a52, { metalness: 1, roughness: 0.3 });
+const M_GOLD = mat(0xe0b24a, { metalness: 1, roughness: 0.25 });
+const M_CLEAR = new THREE.MeshPhysicalMaterial({ color: 0xf4f8fb, roughness: 0.12, transmission: 0.55, thickness: 0.004, transparent: true, opacity: 0.85 });
+const mesh = (geo, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; return o; };
+const box = (w, h, d, m, x, y, z) => mesh(new THREE.BoxGeometry(w, h, d), m, x, y, z);
+/* a cylinder lying along local z; the first radius is the +z end */
+const zcyl = (rFront, rBack, len, seg, m, z) => { const o = mesh(new THREE.CylinderGeometry(rFront, rBack, len, seg), m, 0, 0, z); o.rotation.x = PI / 2; return o; };
+
+const WALL_Z = -0.55;
+const floor = mesh(new THREE.PlaneGeometry(6, 6), mat(0xcdb89a, { roughness: 0.75 }));
+floor.rotation.x = -PI / 2; floor.castShadow = false; scene.add(floor);
+const wall = mesh(new THREE.PlaneGeometry(6, 3), mat(0xe4e0d9, { roughness: 0.9 }), 0, 1.5, WALL_Z);
+wall.castShadow = false; scene.add(wall);
+scene.add(box(6, 0.09, 0.012, M_WHITE, 0, 0.045, WALL_Z + 0.006));
+
+/* coax wall plate with an F-connector */
+const COAX_AT = V(-0.30, 0.30, WALL_Z);
+const coaxPlate = new THREE.Group(); coaxPlate.position.copy(COAX_AT); scene.add(coaxPlate);
+coaxPlate.add(box(0.07, 0.115, 0.006, M_WHITE, 0, 0, 0.003));
+coaxPlate.add(zcyl(0.0068, 0.0068, 0.004, 6, M_NICKEL, 0.008), zcyl(0.0047, 0.0047, 0.016, 20, M_NICKEL, 0.014),
+  zcyl(0.0036, 0.0036, 0.0006, 20, M_WHITE, 0.0222), zcyl(0.0007, 0.0007, 0.0008, 8, M_DARK, 0.0224));
+for (const y of [-0.045, 0.045]) { const s = zcyl(0.0022, 0.0022, 0.001, 12, M_WHITE, 0.0065); s.position.y = y; coaxPlate.add(s); }
+
+/* duplex outlet */
+const OUT_AT = V(0.06, 0.30, WALL_Z);
+const outlet = new THREE.Group(); outlet.position.copy(OUT_AT); scene.add(outlet);
+outlet.add(box(0.07, 0.115, 0.006, M_WHITE, 0, 0, 0.003));
+for (const y of [-0.0195, 0.0195]) {
+  outlet.add(box(0.034, 0.036, 0.004, M_IVORY, 0, y, 0.0075));
+  for (const x of [-0.00635, 0.00635]) outlet.add(box(0.0018, x < 0 ? 0.0078 : 0.0066, 0.0006, M_DARK, x, y + 0.004, 0.0096));
+  const g = zcyl(0.0024, 0.0024, 0.0006, 14, M_DARK, 0.0096); g.position.y = y - 0.008; outlet.add(g);
+}
+outlet.add(zcyl(0.0022, 0.0022, 0.001, 12, M_WHITE, 0.0065));
+
+/* ---------- the kit box ---------- */
+const BX = -0.20, BZ = 0.19, BW = 0.40, BD = 0.34, BH = 0.145, T = 0.004;
+const kit = new THREE.Group(); kit.position.set(BX, 0, BZ); scene.add(kit);
+const M_CARD = mat(0xf7f6f2, { roughness: 0.85 }), M_KRAFT = mat(0xcfb58c, { roughness: 0.95 });
+kit.add(box(BW, T, BD, M_KRAFT, 0, T / 2, 0));
+kit.add(box(BW, BH, T, M_CARD, 0, BH / 2, BD / 2 - T / 2), box(BW, BH, T, M_CARD, 0, BH / 2, -BD / 2 + T / 2));
+kit.add(box(T, BH, BD, M_CARD, BW / 2 - T / 2, BH / 2, 0), box(T, BH, BD, M_CARD, -BW / 2 + T / 2, BH / 2, 0));
+{ const c = document.createElement("canvas"); c.width = 1100; c.height = 400; const g = c.getContext("2d");
+  g.fillStyle = "#f7f6f2"; g.fillRect(0, 0, 1100, 400);
+  g.fillStyle = "#0b4fd9"; g.fillRect(0, 300, 1100, 100);
+  g.fillStyle = "#0a0a0a"; g.font = "bold 92px Helvetica, Arial, sans-serif"; g.fillText("Self-Install Kit", 60, 150);
+  g.fillStyle = "#555"; g.font = "44px Helvetica, Arial, sans-serif"; g.fillText("Internet  ·  Modem + WiFi router", 62, 225);
+  g.fillStyle = "#fff"; g.font = "bold 40px Helvetica, Arial, sans-serif"; g.fillText("Open here", 60, 366);
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(BW, BH), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8 }));
+  face.position.set(0, BH / 2, BD / 2 + 0.0006); kit.add(face); }
+const flap = (px, pz, w, d, ox, oz, y) => { const p = new THREE.Group(); p.position.set(px, BH + y, pz); p.add(box(w, 0.003, d, M_CARD, ox, 0, oz)); kit.add(p); return p; };
+const flaps = {
+  front: flap(0, BD / 2, BW, BD / 2, 0, -BD / 4, 0.0035), back: flap(0, -BD / 2, BW, BD / 2, 0, BD / 4, 0.0035),
+  left: flap(-BW / 2, 0, 0.1, BD - 0.01, 0.05, 0, 0.0005), right: flap(BW / 2, 0, 0.1, BD - 0.01, -0.05, 0, 0.0005),
+};
+
+/* ---------- plugs: built along local +z, origin = the point that seats in the port ---------- */
+function fPlug(cable) { const g = new THREE.Group();
+  g.add(zcyl(0.0063, 0.0063, 0.011, 6, M_NICKEL, -0.0055), zcyl(0.0043, 0.0043, 0.012, 18, M_NICKEL, -0.017),
+        zcyl(0.0052, 0.0039, 0.014, 18, cable, -0.030), zcyl(0.0005, 0.0005, 0.007, 6, M_COPPER, 0.002));
+  return { obj: g, tail: V(0, 0, -0.036), out: V(0, 0, -1) }; }
+function rj45(cable) { const g = new THREE.Group();
+  g.add(box(0.0117, 0.0082, 0.021, M_CLEAR, 0, 0, -0.0105), box(0.0092, 0.0008, 0.005, M_GOLD, 0, 0.0038, -0.003),
+        box(0.006, 0.0014, 0.012, M_CLEAR, 0, -0.0049, -0.011), box(0.0126, 0.0096, 0.011, cable, 0, 0, -0.026));
+  return { obj: g, tail: V(0, 0, -0.031), out: V(0, 0, -1) }; }
+function barrel() { const g = new THREE.Group();
+  g.add(zcyl(0.0028, 0.0028, 0.009, 18, M_NICKEL, -0.0045), zcyl(0.0048, 0.0048, 0.02, 18, M_BLACK, -0.019),
+        zcyl(0.0032, 0.0026, 0.012, 14, M_BLACK, -0.035));
+  return { obj: g, tail: V(0, 0, -0.04), out: V(0, 0, -1) }; }
+const M_LABEL = mat(0x8a8d93, { roughness: 0.7 }), M_SEAM = mat(0x0c0c0d, { roughness: 0.8 });
+function brick(up) { const g = new THREE.Group(), oy = up ? 0.021 : -0.021;
+  g.add(mesh(new RoundedBoxGeometry(0.044, 0.046, 0.03, 3, 0.004), M_BLACK, 0, oy, -0.015));
+  g.add(box(0.045, 0.047, 0.0012, M_SEAM, 0, oy, -0.009));               /* case seam */
+  g.add(box(0.026, 0.016, 0.0006, M_LABEL, 0, oy + 0.004, -0.0303));     /* rating label on the face */
+  for (const x of [-0.00635, 0.00635]) g.add(box(0.0018, 0.0066, 0.016, M_NICKEL, x, 0, 0.008));
+  /* cord boot: straight down for the lower brick, out of the bottom corner for the upper one so it clears the lower */
+  const bx = up ? 0.017 : 0, boot = mesh(new THREE.CylinderGeometry(0.0034, 0.0026, 0.012, 14), M_BLACK, bx, oy - 0.028, -0.015); g.add(boot);
+  return { obj: g, tail: V(bx, oy - 0.034, -0.015), out: V(0, -1, 0) }; }
+
+/* ---------- keyframes ---------- */
+const UP = V(0, 1, 0), FWD = V(0, 0, 1), O = V(0, 0, 0);
+function qDir(d) { d = d.clone().normalize(); const m = new THREE.Matrix4().lookAt(d, O, Math.abs(d.y) > 0.98 ? FWD : UP); return new THREE.Quaternion().setFromRotationMatrix(m); }
+const qEuler = (x, y, z) => new THREE.Quaternion().setFromEuler(new THREE.Euler(x, y, z));
+const K = (t, p, q, s = 0) => ({ t, p: p.isVector3 ? p : V(...p), q: q.isQuaternion ? q : qDir(V(...q)), s });
+const _qs = new THREE.Quaternion();
+function sample(keys, t, outP, outQ) {
+  let a = keys[0], b = a, f = 0;
+  if (t > a.t) for (let i = 0; i < keys.length - 1; i++) { if (t < keys[i + 1].t) { a = keys[i]; b = keys[i + 1]; f = ease((t - a.t) / (b.t - a.t)); break; } a = b = keys[i + 1]; }
+  outP.lerpVectors(a.p, b.p, f); outQ.slerpQuaternions(a.q, b.q, f);
+  const s = a.s + (b.s - a.s) * f; if (s) outQ.multiply(_qs.setFromAxisAngle(FWD, s));
+}
+
+/* ---------- where things go ---------- */
+const MPOS = V(-0.18, 0, -0.33), RPOS = V(-0.30, 0, -0.12), FACING = qEuler(0, -PI / 2, 0); /* backs face +x */
+const rear = (lx, ly, lz, D) => V(D.x - lz, ly, D.z + lx);
+const IN_X = V(-1, 0, 0), IN_WALL = V(0, 0, -1);
+const port = (seat, dir) => ({ seat, dir, q: qDir(dir) });
+const P = {
+  wallCoax: port(V(COAX_AT.x, COAX_AT.y, WALL_Z + 0.010), IN_WALL),
+  modemCoax: port(rear(0, 0.0735, -0.077, MPOS), IN_X),
+  modemEth: port(rear(0, 0.051, -0.0638, MPOS), IN_X),
+  modemPwr: port(rear(0, 0.021, -0.071, MPOS), IN_X),
+  routerNet: port(rear(0.042, 0.0575, -0.0157, RPOS), IN_X),
+  routerPwr: port(rear(0.04, 0.037, -0.021, RPOS), IN_X),
+  outLow: port(V(OUT_AT.x, OUT_AT.y - 0.0195, WALL_Z + 0.0095), IN_WALL),
+  outUp: port(V(OUT_AT.x, OUT_AT.y + 0.0195, WALL_Z + 0.0095), IN_WALL),
+};
+/* in the box, up out of it, wait beside the port, line up, push home (F plugs turn as they go) */
+const inBox = (x, y, z) => V(BX + x, y, BZ + z);
+/* everything comes out of the box onto the floor first (stage), then each end goes to its port in turn */
+const UNPACK = 8.6;
+function trip(start, sdir, stage, gdir, p, tLift, tPark, tLine, tSeat, park = 0.10, turns = 0) {
+  const t0 = UNPACK + (start.z - BZ + 0.2) * 1.2, up = start.clone().add(V(0, 0.30, 0));
+  const lifted = stage.clone().add(V(0, 0.25, 0));
+  const parked = park.isVector3 ? park : p.seat.clone().addScaledVector(p.dir, -park).add(V(0, 0.03, 0));
+  const lined = p.seat.clone().addScaledVector(p.dir, -0.016);
+  return [K(0, start, sdir), K(t0, start, sdir), K(t0 + 0.4, up, sdir), K(t0 + 1.0, stage, gdir), K(tLift, stage, gdir), K(tLift + 0.6, lifted, p.q), K(tPark, parked, p.q), K(tLine - 0.45, parked, p.q),
+          K(tLine, lined, p.q), K(tSeat, p.seat, p.q, turns * 2 * PI)];
+}
+
+/* ---------- timeline (seconds) ---------- */
+const END = 38;
+const STEPS = [
+  [0, "", "A self-install kit: a modem, a WiFi router, a coax cable, an Ethernet cable and two power cords."],
+  [2.3, "01", "Open the box."],
+  [4.6, "02", "Take out the modem and the router and set them near the cable outlet, with room behind them for the cables."],
+  [9.3, "03", "Screw the coax cable onto the cable outlet in the wall, then onto the modem's Cable port. Finger-tight is enough."],
+  [15.1, "04", "Plug the power cord into the modem, then into the wall outlet. The modem starts up."],
+  [19.5, "05", "Connect the Ethernet cable from the modem to the router's yellow Internet port."],
+  [23.7, "06", "Plug the power cord into the router, then into the wall outlet."],
+  [27.6, "07", "Wait for the lights. Blinking blue: starting up. Changing or pulsing: connecting. Solid blue: online."],
+  [33.8, "✓", "Both lights solid blue: you're online. In a real install this can take several minutes."],
+];
+const MODEM_ON = 18.2, ROUTER_ON = 26.8;
+const C = { blue: 0x2d6bff, white: 0xf4f6ff };
+const modemLight = (t) => t < MODEM_ON ? ["Off", 0, "off"] : t < 23 ? ["Starting up", C.blue, "fast"] : t < 31.4 ? ["Connecting", C.blue, "alt", C.white] : ["Online", C.blue, "solid"];
+const routerLight = (t) => t < ROUTER_ON ? ["Off", 0, "off"] : t < 30 ? ["Starting up", C.blue, "fast"] : t < 33.5 ? ["Connecting", C.blue, "pulse"] : ["Online", C.blue, "solid"];
+function level(mode, t) {
+  switch (mode) { case "off": return 0; case "fast": return (t % 0.25) < 0.125 ? 1 : 0;
+    case "pulse": return 0.15 + 0.85 * (0.5 - 0.5 * Math.cos(t * PI * 2 / 2.4)); default: return 1; }
+}
+
+const CAM = [ // t, position, target
+  [0, [0.70, 0.55, 1.10], [-0.05, 0.14, -0.18], 1.15],
+  [2.2, [0.22, 0.52, 0.74], [BX, 0.05, BZ]],
+  [4.3, [0.22, 0.52, 0.74], [BX, 0.05, BZ]],
+  [5.4, [0.70, 0.50, 0.80], [-0.14, 0.12, -0.20]],
+  [9.2, [0.70, 0.50, 0.80], [-0.14, 0.12, -0.20]],
+  [10.9, [-0.10, 0.37, -0.31], [-0.30, 0.29, -0.55], 1.05],
+  [12.8, [-0.10, 0.37, -0.31], [-0.30, 0.29, -0.55], 1.05],
+  [13.4, [0.40, 0.56, 0.32], [-0.17, 0.12, -0.40]],
+  [14.8, [0.40, 0.56, 0.32], [-0.17, 0.12, -0.40]],
+  [15.5, [0.34, 0.30, -0.06], [-0.10, 0.06, -0.37], 1.0],
+  [16.9, [0.34, 0.30, -0.06], [-0.10, 0.06, -0.37], 1.0],
+  [17.4, [0.24, 0.40, -0.25], [0.06, 0.285, -0.55]],
+  [18.8, [0.24, 0.40, -0.25], [0.06, 0.285, -0.55]],
+  [19.6, [0.34, 0.36, 0.26], [-0.19, 0.06, -0.21], 1.1],
+  [23.1, [0.34, 0.36, 0.26], [-0.19, 0.06, -0.21], 1.1],
+  [23.9, [0.15, 0.55, 0.45], [-0.10, 0.08, -0.22], 1.35],
+  [25.8, [0.15, 0.55, 0.45], [-0.10, 0.08, -0.22], 1.35],
+  [26.3, [0.24, 0.40, -0.25], [0.06, 0.285, -0.55]],
+  [27.5, [0.24, 0.40, -0.25], [0.06, 0.285, -0.55]],
+  [28.9, [-0.95, 0.60, -0.06], [-0.18, 0.17, -0.33], 1.55],
+  [30.2, [-0.95, 0.60, -0.06], [-0.18, 0.17, -0.33], 1.55],
+  [31.0, [-0.50, 0.24, -0.26], [-0.26, 0.13, -0.33], 1.6],
+  [32.6, [-0.50, 0.24, -0.26], [-0.26, 0.13, -0.33], 1.6],
+  [33.8, [-0.95, 0.60, -0.06], [-0.18, 0.17, -0.33], 1.55],
+  [END, [-0.92, 0.58, -0.09], [-0.18, 0.17, -0.33], 1.55],
+].map(([t, p, q, k = 1.3]) => ({ t, q: V(...q), p: V(...q).lerp(V(...p), k) })); /* k pulls each shot back from its subject */
+
+/* ---------- load models ---------- */
+const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
+loader.setDRACOLoader(new DRACOLoader().setDecoderPath("https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/libs/draco/gltf/"));
+const load = (u) => new Promise((r, e) => loader.load(u, (g) => r(g.scene), undefined, e));
+const [modemScene, routerScene] = await Promise.all([load("../models/modem.glb"), load("../models/wifi6.glb")]);
+document.getElementById("load").remove();
+/* a soft additive glow at each light, so the state reads from across the room */
+const glowTex = (() => { const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d");
+  const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, "rgba(255,255,255,1)"); r.addColorStop(0.25, "rgba(255,255,255,.55)"); r.addColorStop(1, "rgba(255,255,255,0)");
+  g.fillStyle = r; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+function prep(s, re, paint, glowAt, glowSize) { const lights = [];
+  s.traverse((o) => { if (!o.isMesh) return; o.castShadow = o.receiveShadow = true;
+    if (paint && paint.test(o.material.name)) { o.material = o.material.clone(); o.material.emissive.set(0); o.material.emissiveMap = null; o.material.roughness = Math.max(o.material.roughness, 0.55); }
+    else if (re.test(o.material.name)) { o.material = o.material.clone(); lights.push({ m: o.material, base: o.material.color.clone() }); } });
+  const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0 }));
+  glow.position.copy(glowAt); glow.scale.setScalar(glowSize); s.add(glow);
+  scene.add(s); return { lights, glow, s }; }
+const modemLEDs = prep(modemScene, /^LED/, null, V(-0.0191, 0.1754, 0.081), 0.035),
+  routerLEDs = prep(routerScene, /badge LED|frosted lens/, /status light/, V(-0.02, 0.087, 0.05), 0.05);
+
+const LYING = qEuler(0, 0, PI / 2);
+const devices = [
+  { obj: modemScene, keys: [K(0, inBox(0.105, 0.041, -0.07), LYING), K(4.7, inBox(0.105, 0.041, -0.07), LYING),
+      K(5.6, inBox(0.105, 0.40, -0.07), LYING), K(6.7, MPOS.clone().add(V(0, 0.16, 0)), FACING), K(7.4, MPOS, FACING)] },
+  { obj: routerScene, keys: [K(0, inBox(0.125, 0.068, 0.10), LYING), K(6.6, inBox(0.125, 0.068, 0.10), LYING),
+      K(7.5, inBox(0.125, 0.42, 0.10), LYING), K(8.5, RPOS.clone().add(V(0, 0.16, 0)), FACING), K(9.1, RPOS, FACING)] },
+];
+
+/* ---------- cables ---------- */
+const M_COAX = mat(0xf4f4f2, { roughness: 0.45 }), M_ETH = mat(0x9ec3ee, { roughness: 0.5 }), M_CORD = mat(0x18181a, { roughness: 0.5 });
+const plug = (made, keys) => { scene.add(made.obj); return { ...made, keys }; };
+const cables = [
+  { r: 0.0034, m: M_COAX, w: [10.8, 12.8],
+    a: plug(fPlug(M_COAX), trip(inBox(0.165, 0.02, -0.14), [0, 0, 1], V(-0.62, 0.0065, 0.05), [1, 0, 0], P.wallCoax, 10.2, 11.0, 11.6, 12.7, 0.10, 3)),
+    b: plug(fPlug(M_COAX), trip(inBox(0.165, 0.02, -0.08), [0, 0, -1], V(-0.66, 0.0065, 0.11), [1, 0, 0], P.modemCoax, 10.2, 11.0, 13.3, 14.5, 0.10, 3)),
+    wp: [[-0.29, -0.45], [-0.22, -0.46], [-0.08, -0.42], [-0.01, -0.35]] },
+  { r: 0.0022, m: M_CORD, w: [15.9, 17.6],
+    a: plug(brick(false), trip(inBox(0.165, 0.045, 0.02), [0, 0, 1], V(-0.76, 0.031, 0.0), [0, 1, 0], P.outLow, 15.2, 16.2, 17.7, 18.2, V(0.03, 0.046, -0.42))),
+    b: plug(barrel(), trip(inBox(0.165, 0.02, 0.07), [0, 0, 1], V(-0.73, 0.005, 0.09), [1, 0, 0], P.modemPwr, 15.2, 16.0, 16.5, 17.0, 0.10)),
+    wp: [[0.06, -0.52], [0.03, -0.47], [-0.02, -0.42], [-0.05, -0.36]] },
+  { r: 0.0026, m: M_ETH, w: [20.2, 22.6],
+    a: plug(rj45(M_ETH), trip(inBox(0.165, 0.02, -0.03), [0, 0, 1], V(-0.86, 0.0045, 0.04), [1, 0, 0], P.modemEth, 19.6, 20.4, 20.9, 21.5, 0.10)),
+    b: plug(rj45(M_ETH), trip(inBox(0.165, 0.03, -0.01), [0, 0, -1], V(-0.89, 0.0045, 0.11), [1, 0, 0], P.routerNet, 19.6, 20.5, 22.3, 22.9, 0.10)),
+    wp: [[-0.04, -0.30], [-0.06, -0.20], [-0.15, -0.11], [-0.19, -0.08]] },
+  { r: 0.0022, m: M_CORD, w: [24.4, 26.4],
+    a: plug(brick(true), trip(inBox(0.165, 0.045, 0.12), [0, 0, 1], V(-0.98, 0.031, 0.0), [0, 1, 0], P.outUp, 23.8, 24.8, 26.3, 26.8, V(0.14, 0.004, -0.40))),
+    b: plug(barrel(), trip(inBox(0.165, 0.02, 0.15), [0, 0, -1], V(-0.97, 0.005, 0.10), [1, 0, 0], P.routerPwr, 23.8, 24.6, 25.0, 25.6, 0.10)),
+    wp: [[0.10, -0.50], [0.10, -0.20], [0.0, -0.02], [-0.17, 0.01]] },
+];
+for (const c of cables) { c.mesh = new THREE.Mesh(new THREE.BufferGeometry(), c.m); c.mesh.castShadow = true; scene.add(c.mesh); }
+const _a = V(0, 0, 0), _b = V(0, 0, 0), _oa = V(0, 0, 0), _ob = V(0, 0, 0);
+function end(p, tail, out) { tail.copy(p.tail).applyMatrix4(p.obj.matrixWorld); out.copy(p.out).transformDirection(p.obj.matrixWorld); }
+function drawCable(c, t) {
+  end(c.a, _a, _oa); end(c.b, _b, _ob);
+  const a2 = _a.clone().addScaledVector(_oa, 0.03), b2 = _b.clone().addScaledVector(_ob, 0.03);
+  a2.y = Math.max(a2.y, c.r); b2.y = Math.max(b2.y, c.r);
+  const w = ease((t - c.w[0]) / (c.w[1] - c.w[0])), n = c.wp.length, sag = 0.05 + 0.3 * a2.distanceTo(b2);
+  const pts = [_a.clone(), a2];
+  c.wp.forEach(([x, z], i) => { const u = (i + 1) / (n + 1), h = a2.clone().lerp(b2, u); h.y = Math.max(c.r, h.y - sag * Math.sin(PI * u));
+    pts.push(h.lerp(V(x, c.r, z), w)); });
+  pts.push(b2, _b.clone());
+  c.mesh.geometry.dispose();
+  const lay = new THREE.CatmullRomCurve3(pts, false, "centripetal").getPoints(90); for (const q of lay) q.y = Math.max(q.y, c.r);
+  c.mesh.geometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(lay, false, "centripetal"), 180, c.r, 8, false);
+}
+
+/* ---------- lights ---------- */
+const _gw = V(0, 0, 0), _gn = V(0, 0, 0);
+function drive({ lights, glow, s }, st, t) {
+  const [, col, mode, col2] = st; let lv = level(mode, t), c = col;
+  if (mode === "alt") { c = (t % 1) < 0.5 ? col : col2; lv = 1; }
+  glow.getWorldPosition(_gw); _gn.set(0, 0, 1).transformDirection(s.matrixWorld);
+  glow.material.depthTest = false; glow.visible = _gn.dot(camera.position.clone().sub(_gw)) > 0;
+  glow.material.opacity = lv * 0.8; if (lv) glow.material.color.set(c);
+  for (const { m, base } of lights) {
+    if (!lv) { m.color.copy(base).multiplyScalar(0.25); m.emissive.set(0); m.emissiveIntensity = 0; }
+    else { m.color.set(c); m.emissive.set(c); m.emissiveIntensity = 1.1 * lv; }
+  }
+  return lv ? c : 0;
+}
+function chip(el, st, shown) { el.querySelector("span").textContent = st[0];
+  const hex = shown ? "#" + new THREE.Color(shown).getHexString() : "#bbb", i = el.querySelector("i");
+  i.style.background = hex; i.style.boxShadow = shown ? `0 0 8px ${hex}` : "none"; }
+
+/* ---------- pose everything at time t (everything is a function of t, so scrubbing just works) ---------- */
+const _ct = V(0, 0, 0);
+function pose(t) {
+  const fo = ease((t - 2.5) / 0.9), so = ease((t - 3.1) / 0.9);
+  flaps.front.rotation.x = 1.95 * fo; flaps.back.rotation.x = -1.95 * fo;
+  flaps.left.rotation.z = 1.95 * so; flaps.right.rotation.z = -1.95 * so;
+  kit.position.z = BZ + 1.8 * ease((t - 9.9) / 1.1); kit.visible = t < 11.0; /* the empty box slides away */
+  for (const d of devices) sample(d.keys, t, d.obj.position, d.obj.quaternion);
+  for (const c of cables) for (const p of [c.a, c.b]) { sample(p.keys, t, p.obj.position, p.obj.quaternion); p.obj.updateMatrixWorld(true); }
+  const shown = t > UNPACK; /* cables appear as they are lifted out, so they never poke through the box walls */
+  for (const c of cables) { c.mesh.visible = c.a.obj.visible = c.b.obj.visible = shown; drawCable(c, t); }
+  let a = CAM[0], b = a, f = 0;
+  for (let i = 0; i < CAM.length - 1; i++) { if (t < CAM[i + 1].t) { a = CAM[i]; b = CAM[i + 1]; f = ease((t - a.t) / (b.t - a.t)); break; } a = b = CAM[i + 1]; }
+  camera.position.lerpVectors(a.p, b.p, f); _ct.lerpVectors(a.q, b.q, f); camera.lookAt(_ct);
+  const ms = modemLight(t), rs = routerLight(t);
+  chip(chipM, ms, drive(modemLEDs, ms, t)); chip(chipR, rs, drive(routerLEDs, rs, t));
+  let s = STEPS[0]; for (const x of STEPS) if (t >= x[0]) s = x;
+  if (stepEl.dataset.k !== s[0] + "") { stepEl.dataset.k = s[0]; stepEl.textContent = s[1] ? (s[1] === "✓" ? "done" : `step ${s[1]} / 07`) : "the kit"; capEl.textContent = s[2]; }
+  scrub.value = t; timeEl.textContent = t.toFixed(1) + "s";
+}
+
+/* ---------- loop and controls: plays on its own; scroll, swipe or drag the line to scrub ---------- */
+const chipM = document.getElementById("chipM"), chipR = document.getElementById("chipR"), stepEl = document.getElementById("step"),
+  capEl = document.getElementById("capText"), scrub = document.getElementById("scrub"), timeEl = document.getElementById("time"),
+  playBtn = document.getElementById("play");
+scrub.max = END;
+let t = qs.has("t") ? +qs.get("t") : 0, playing = !STILL, last = performance.now(), dragging = false;
+const setT = (v) => { t = Math.max(0, Math.min(END, v)); };
+const setPlaying = (v) => { playing = v; playBtn.textContent = v ? "pause" : "play"; };
+setPlaying(playing);
+playBtn.onclick = () => { if (t >= END) t = 0; setPlaying(!playing); };
+document.getElementById("replay").onclick = () => { t = 0; setPlaying(true); };
+scrub.oninput = () => { setT(+scrub.value); dragging = true; setPlaying(false); };
+scrub.onchange = () => { dragging = false; };
+addEventListener("keydown", (e) => {
+  if (e.code === "Space" && e.target === document.body) { e.preventDefault(); playBtn.click(); }
+  if (e.key === "ArrowRight" || e.key === "ArrowLeft") { setPlaying(false); setT(t + (e.key === "ArrowRight" ? 1 : -1)); }
+});
+addEventListener("wheel", (e) => { if (e.target.closest(".bar")) return; e.preventDefault(); setPlaying(false);
+  setT(t + (e.deltaMode ? e.deltaY * 16 : e.deltaY) * 0.006); }, { passive: false });
+let touchY = null;
+addEventListener("touchstart", (e) => { touchY = e.target.closest(".bar,a") ? null : e.touches[0].clientY; }, { passive: true });
+addEventListener("touchmove", (e) => { if (touchY === null) return; e.preventDefault(); setPlaying(false);
+  const y = e.touches[0].clientY; setT(t + (touchY - y) * 0.03); touchY = y; }, { passive: false });
+addEventListener("touchend", () => { touchY = null; });
+/* lift the picture's centre above the caption panel */
+function resize() { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight;
+  /* keep about the same width of the room in view on tall screens */
+  camera.fov = Math.min(74, Math.max(34, 2 * Math.atan(Math.tan(26 * PI / 180) / camera.aspect) * 180 / PI)); const d = Math.round(innerHeight * 0.09); camera.aspect = innerWidth / (innerHeight + 2 * d);
+  camera.setViewOffset(innerWidth, innerHeight + 2 * d, 0, 2 * d, innerWidth, innerHeight); camera.updateProjectionMatrix(); }
+addEventListener("resize", resize); resize();
+function frame(now) {
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  if (playing && !dragging) { t += dt; if (t >= END) { t = END; setPlaying(false); } }
+  pose(t); renderer.render(scene, camera); requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script></body></html>

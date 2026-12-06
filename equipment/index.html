@@ -866,6 +866,7 @@ function renderPanel(i) {
       `<div class="states ln" style="--i:${n++}" role="radiogroup" aria-label="Status light">` +
         LIGHTS[d.id].map((st, k) => `<button type="button" role="radio" data-light="${k}" aria-checked="${(items[i].lightState || 0) === k}">${esc(st.name)}</button>`).join("") +
       `</div>` + L("lightnote", esc(LIGHTS[d.id][items[i].lightState || 0].note || "")) : "") +
+    (d.id === "modem" || d.id === "wifi6" ? L("sec", "// set it up") + L("src", `<a href="setup/">watch the self-install, box to online &rarr;</a>`) : "") +
     L("nav", `<button type="button" data-go="-1">&lt; prev</button><button type="button" data-go="1">next &gt;</button>` +
       `<button type="button" data-play>${paused ? "&#9654; play" : "&#10074;&#10074; pause"}</button><span class="hint">drag · scroll · ←/→ · esc</span>`) +
     /* the controls fold away until asked for */
