@@ -319,8 +319,8 @@ const CAM = [ // t, position, target
   [30.2, [-0.95, 0.60, -0.06], [-0.18, 0.15, -0.38], 1.65],
   [31.0, [-0.62, 0.30, -0.20], [-0.25, 0.10, -0.25], 1.9], /* both sets of lights, clear of the caption */
   [32.6, [-0.62, 0.30, -0.20], [-0.25, 0.10, -0.25], 1.9],
-  [33.8, [-0.88, 0.59, 0.13], [-0.18, 0.13, -0.32], 1.65], /* the closing view comes round to the cable side of the router */
-  [END, [-0.86, 0.57, 0.12], [-0.18, 0.13, -0.32], 1.65],
+  [33.8, [-0.88, 0.59, 0.13], [-0.18, 0.13, -0.32], 1.8], /* the closing view comes round to the cable side of the router */
+  [END, [-0.86, 0.57, 0.12], [-0.18, 0.13, -0.32], 1.8],
 ].map(([t, p, q, k = 1.3]) => ({ t, q: V(...q), p: V(...q).lerp(V(...p), k) })); /* k pulls each shot back from its subject */
 /* a held shot drifts in a little instead of sitting dead still; the move out of it starts from where the drift ended */
 for (let i = 0; i < CAM.length - 1; i++) {
@@ -365,8 +365,8 @@ const cables = [
   { r: 0.0034, m: M_COAX, w: [10.8, 12.8],
     a: plug(fPlug(M_COAX), trip(inBox(0.165, 0.02, -0.14), [0, 0, 1], V(0.74, 0.0065, -0.05), [-1, 0, 0], P.wallCoax, 10.2, 11.0, 11.6, 12.7, 0.10, 3)),
     b: plug(fPlug(M_COAX), trip(inBox(0.165, 0.02, -0.08), [0, 0, -1], V(0.78, 0.0065, 0.01), [-1, 0, 0], P.modemCoax, 10.2, 11.0, 13.3, 14.5, 0.10, 3)),
-    wp: [[-0.28, -0.52], [-0.20, -0.51], [-0.13, -0.49], [-0.09, -0.46], [-0.072, -0.42]], /* lies flat, round behind the modem */
-    viaB: [V(0.006, -0.066, -0.04), V(0.012, -0.032, -0.01)] }, /* drops on its own side of the power cord, back toward the wall */ /* and bends down and back toward the wall in one curve */ /* and bends down and back toward the wall in one curve */ /* and drops straight from the connector to the floor */
+    wp: [[-0.28, -0.53], [-0.20, -0.53], [-0.12, -0.52], [-0.08, -0.48], [-0.068, -0.42]], /* lies flat, round behind the modem */
+    viaB: [V(0.004, -0.066, -0.022), V(0.012, -0.036, -0.004)] }, /* drops on its own side of the power cord, back toward the wall */ /* and bends down and back toward the wall in one curve */ /* and bends down and back toward the wall in one curve */ /* and drops straight from the connector to the floor */
   { r: 0.0022, m: M_CORD, w: [15.9, 17.6],
     a: plug(brick(false), trip(inBox(0.165, 0.045, 0.02), [0, 0, 1], V(0.88, 0.031, -0.10), [0, 1, 0], P.outLow, 15.2, 16.2, 17.7, 18.2, V(0.03, 0.046, -0.42))),
     b: plug(barrel(), trip(inBox(0.165, 0.02, 0.07), [0, 0, 1], V(0.85, 0.005, -0.01), [-1, 0, 0], P.modemPwr, 15.2, 16.0, 16.5, 17.0, 0.10)),
@@ -375,8 +375,8 @@ const cables = [
     a: plug(rj45(M_ETH), trip(inBox(0.165, 0.02, -0.03), [0, 0, 1], V(0.98, 0.0045, -0.06), [-1, 0, 0], P.modemEth, 19.6, 20.4, 20.9, 21.5, 0.10)),
     b: { ...plug(rj45(M_ETH), trip(inBox(0.165, 0.03, -0.01), [0, 0, -1], V(1.01, 0.0045, 0.01), [-1, 0, 0], P.routerNet, 19.6, 20.5, 22.3, 22.9, 0.10)), lead: 0.035 },
     /* at the router the cable drops to the floor beside the plug, where it can be seen, before it runs round behind */
-    viaB: [V(0.045, -0.062, 0.022), V(0.024, -0.03, 0.014)],
-    wp: [[-0.03, -0.32], [-0.05, -0.20], [-0.08, -0.13], [-0.12, -0.095]] }, /* one sweep: out of the router plug, round to the modem */
+    viaB: [V(0.04, -0.062, -0.006), V(0.023, -0.03, 0.008)],
+    wp: [[-0.03, -0.33], [-0.05, -0.28], [-0.10, -0.22], [-0.165, -0.18]] }, /* turns away behind the router as soon as it reaches the floor */ /* one sweep: out of the router plug, round to the modem */
   { r: 0.0022, m: M_CORD, w: [24.4, 26.4],
     a: plug(brick(true), trip(inBox(0.165, 0.045, 0.12), [0, 0, 1], V(1.10, 0.031, -0.10), [0, 1, 0], P.outUp, 23.8, 24.8, 26.3, 26.8, V(0.14, 0.004, -0.40))),
     b: plug(barrel(), trip(inBox(0.165, 0.02, 0.15), [0, 0, -1], V(1.09, 0.005, 0.00), [-1, 0, 0], P.routerPwr, 23.8, 24.6, 25.0, 25.6, 0.10)),
@@ -478,7 +478,8 @@ function cues(t) {
     twist.quaternion.copy(e.p.q).multiply(_cq.setFromAxisAngle(FWD, -t * 5)); }
   if (on && e.kind === "push") { push.visible = true; const k = ((t * 1.6) % 1);
     /* beside the cord, not inside it: above a device's port, to the side of a wall brick */
-    push.position.copy(e.plug.obj.position).addScaledVector(e.p.dir, -0.05 + 0.014 * k).add(Math.abs(e.p.dir.z) > 0.9 ? _side.set(0.036, 0, 0) : _side.set(0, 0.016, 0));
+    const wall = Math.abs(e.p.dir.z) > 0.9;
+    push.position.copy(e.plug.obj.position).addScaledVector(e.p.dir, (wall ? -0.026 : -0.05) + 0.014 * k).add(wall ? _side.set(-0.03, 0, 0) : _side.set(0, 0.016, 0));
     push.quaternion.setFromUnitVectors(UP, e.p.dir); }
   _cv.copy(e.p.seat).project(camera);
   const vis = _cv.z < 1 && Math.abs(_cv.x) < 1 && Math.abs(_cv.y) < 1;
