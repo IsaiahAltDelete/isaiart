@@ -1,7 +1,8 @@
 # Builds the Spectrum WiFi 5 plug-in pod (Sagemcom MAPV1S) for /equipment.
 #
 #   blender -b --factory-startup -P equipment/tools/build_pod.py -- <out.glb>
-#   then labels/apply_labels.py ("pod") prints the plug-face sticker onto it.
+#   then labels/apply_labels.py ("pod") prints the plug-face sticker onto it, and
+#   npx -y @gltf-transform/cli@4.1.1 optimize in.glb pod.glb --compress meshopt --texture-compress false --palette false
 #
 # Shape, from Spectrum's WiFi Pods user guide (product render, front and back line drawings, and its
 # "~3 3/4 in wide, ~3 3/8 in tall, ~1 1/2 in deep") and the MAPV1S photo the plug face was laid out from:
