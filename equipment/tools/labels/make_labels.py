@@ -599,6 +599,21 @@ def tm1602():
     L.text(148.0, 27.4, "TM1602", 2.3, B, "rs")
     save(L, "tm1602-front", colors=4)
 
+    # the parting line down the front: TM1602 sits in the narrow band between it and the edge
+    # (traced off a close photo of the front; y is mm down from the top edge as drawn lying flat)
+    INK = (6, 6, 7)
+    L = Label(151, 30, bg=INK, ink=INK, radius=0, shape="clear")
+    knots = [(0.0, 17.5), (6.0, 20.5), (18.0, 27.0), (40.0, 27.6), (75.0, 23.2), (115.0, 19.8), (151.0, 17.2)]
+    pts = []
+    for k in range(len(knots) - 1):
+        (x0, y0), (x1, y1) = knots[k], knots[k + 1]
+        for j in range(12):
+            t = j / 12; t = t * t * (3 - 2 * t)
+            pts.append((L.P(x0 + (x1 - x0) * j / 12), L.P(y0 + (y1 - y0) * t)))
+    pts.append((L.P(151.0), L.P(17.2)))
+    L.d.line(pts, fill=INK + (255,), width=max(2, L.P(0.38)), joint="curve")
+    save(L, "tm1602-seam", colors=4)
+
     L = Label(170, 6.2, bg=GREY, ink=GREY, radius=0, shape="clear")
     for s_, x in (("Tel 1", 11.5), ("Tel 2", 22.5), ("Reset", 34.0), ("Cable", 99.0)):
         L.text(x, 2.3, s_, 1.45, SB, "ms")

@@ -3,8 +3,9 @@
 #   blender -b --factory-startup -P equipment/tools/build_tm1602.py -- <out.glb>
 #
 # From photos of a TM1602A and the front and rear panel drawings in Arris's TM1602 user guide.
-# Size from the Arris datasheet: 7.1 x 1.8 x 7.1 in (18.1 x 4.6 x 18.0 cm). It is built lying flat
-# on its four rubber feet, the way the guide draws its panels and the way the photos show it.
+# Size from the Arris datasheet: 7.1 x 1.8 x 7.1 in (H x W x D; 18.1 x 4.6 x 18.0 cm). It is built lying
+# flat, the way the guide draws its panels, then stood up on its left end, the way it sits on a desk:
+# TM1602 at the top of the front, ARRIS reading upward, the wall-mount face on the right.
 #  - A dark, slightly textured case, square in plan, its front edge bowed out a little and rounded
 #    harder at the front corners than the back. Its edges are rounded over top and bottom.
 #  - The top and the bottom are perforated with a square grid of small round holes (one hole cell,
@@ -14,7 +15,7 @@
 #  - Back, from the right seen from behind: Tel 1 and Tel 2 (grey), Reset, Ethernet (yellow, with
 #    its link and activity lights), the Cable F connector and the figure-8 power inlet.
 #  - Bottom: four round rubber feet, two keyhole slots for wall mounting, the rating label and the
-#    911 notice. Two little posts on the left end stand it on edge.
+#    911 notice. Four little posts on the left end are what it stands on.
 # Blender: up +Z, the front faces -Y (glTF +Z after export, like the other models).
 # Every serial and MAC on its labels is made up (tools/labels/make_labels.py).
 
@@ -336,9 +337,11 @@ for x, y in KEYS:
     add("dark", prism_at(P, ZDN, key, 0.00065, 0.0, X1, Y1))
     add("dark", prism_at(P, ZDN, rect(-0.0035, 0.0, 0.0075, 0.0042), 0.00065, 0.0, X1, Y1))
     add("dark", prism_at(P, ZDN, circ(0.0013, 16, du=-0.0072), 0.00065, 0.0, X1, Y1))
-# two posts on the left end, to stand it on edge
+# four posts on the left end: it stands on them, upright
+POST = 0.0022
 for y in (0.061, -0.067):
-    add("body", lathe(Vector((-W / 2 + 0.0004, y, 0.0105)), Vector((-1, 0, 0)), [(0.0035, 0.0), (0.0035, 0.0016), (0.0029, 0.0022)], 32, cap=0.0022))
+    for z in (0.0105, ZF + ZT - 0.0105):
+        add("rubber", lathe(Vector((-W / 2 + 0.0004, y, z)), Vector((-1, 0, 0)), [(0.0035, 0.0), (0.0035, 0.0016), (0.0029, POST)], 32, cap=POST))
 
 for key, bms in parts.items():
     obj(MATS[key][0], merge(bms), [key])
@@ -351,6 +354,7 @@ try:
     man = json.load(open(os.path.join(LABELS, "png", "labels.json"), encoding="utf-8"))
     for name, C, N, U, w, nx, ny, alpha in (
             ("tm1602-front", (0.0, -D / 2 - BOW, ZC), (0, -1, 0), (0, 0, 1), 0.151, 120, 12, True),
+            ("tm1602-seam", (0.0, -D / 2 - BOW, ZC), (0, -1, 0), (0, 0, 1), 0.151, 120, 12, True),
             ("tm1602-rear", (0.0, YB, 0.0115), (0, 1, 0), (0, 0, 1), 0.170, 80, 3, True),
             ("tm1602-label", (0.0015, 0.047, ZF), (0, 0, -1), (0, -1, 0), 0.089, 10, 6, False),
             ("tm1602-911", (-0.041, -0.0495, ZF), (0, 0, -1), (0, -1, 0), 0.041, 6, 8, False)):
@@ -363,8 +367,15 @@ except Exception as e:
     import traceback; traceback.print_exc()
     print("labels failed:", repr(e))
 
-# ───────────── export ─────────────
+# ───────────── stand it up ─────────────
+# Built lying down, the way the guide draws its panels; it really stands on its left end, so the front's
+# right end (TM1602) goes to the top and the wall-mount face (feet, keyholes, labels) becomes the right side.
 objs = [o for o in col.objects if o.type == "MESH"]
+UP = Matrix.Translation((0, 0, W / 2 + POST - 0.0004)) @ Matrix.Rotation(math.radians(-90), 4, "Y")
+for o in objs:
+    o.data.transform(UP @ o.matrix_world); o.matrix_world = Matrix.Identity(4)
+
+# ───────────── export ─────────────
 for o in bpy.context.scene.objects: o.select_set(False)
 for o in objs: o.select_set(True)
 bpy.context.view_layer.objects.active = objs[0]
