@@ -244,5 +244,29 @@
    62,
    23
   ]
+ },
+ "tm1602-front": {
+  "w": 151,
+  "h": 30,
+  "radius": 0,
+  "shape": "clear"
+ },
+ "tm1602-rear": {
+  "w": 170,
+  "h": 6.2,
+  "radius": 0,
+  "shape": "clear"
+ },
+ "tm1602-label": {
+  "w": 89,
+  "h": 44,
+  "radius": 0.8,
+  "shape": "rect"
+ },
+ "tm1602-911": {
+  "w": 41,
+  "h": 65,
+  "radius": 0.6,
+  "shape": "rect"
  }
 }

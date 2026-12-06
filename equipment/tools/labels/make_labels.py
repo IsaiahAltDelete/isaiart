@@ -7,7 +7,7 @@
 # CBE1V1K label (see equipment-reference/photos/<id>/label-spec.md in the dashboard folder).
 # Every serial, MAC, IMEI, network name and password is made up.
 
-import json, os, sys
+import json, math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from labelkit import Label
 
@@ -545,6 +545,106 @@ def wall_modem_side():
         labelkit.PX = px
 
 
+# ── Arris TM1602A voice modem (photos of the user's unit, Arris's TM1602 user guide) ──
+def tm1602():
+    """Front and rear pad print, the bottom rating label and the 911 notice. Every serial and MAC is made up."""
+    from PIL import Image, ImageDraw
+    from labelkit import font, PX
+    GREY = (206, 209, 213)
+    L = Label(151, 30, bg=GREY, ink=GREY, radius=0, shape="clear")
+    d, c = L.d, GREY + (255,)
+    P = L.P
+    leds = [("Tel 2", 102.0, "tel"), ("Tel 1", 110.5, "tel"), ("Online", 119.0, "online"), ("US/DS", 127.5, "usds"), ("Power", 136.0, "power")]
+    for name, x, icon in leds:
+        f = font("sb", 1.75)
+        tw = d.textlength(name, font=f)
+        im = Image.new("RGBA", (int(tw) + 8, P(2.6)), (0, 0, 0, 0))
+        ImageDraw.Draw(im).text((4, P(2.0)), name, font=f, fill=c, anchor="ls")
+        im = im.rotate(52, expand=True, resample=Image.BICUBIC)
+        L.im.paste(im, (P(x - 1.0) - im.width, P(2.2)), im)
+        cx, cy, r = x, 11.0, 1.05
+        lw = max(1, P(0.32))
+        if icon == "power":
+            d.arc([P(cx - r), P(cy - r), P(cx + r), P(cy + r)], -55, 235, fill=c, width=lw)
+            d.line([P(cx), P(cy - r - 0.25), P(cx), P(cy - 0.1)], fill=c, width=lw)
+        elif icon == "online":
+            d.arc([P(cx - r), P(cy - r), P(cx + r), P(cy + r)], 200, 340, fill=c, width=lw)
+            d.arc([P(cx - r), P(cy - r), P(cx + r), P(cy + r)], 20, 160, fill=c, width=lw)
+            for ax, ay, s in ((cx + r, cy, -1), (cx - r, cy, 1)):
+                d.polygon([(P(ax - 0.45), P(ay + 0.05 * s)), (P(ax + 0.45), P(ay + 0.05 * s)), (P(ax), P(ay - 0.55 * s))], fill=c)
+        elif icon == "usds":
+            for dy in (-0.55, 0.55):
+                pts = [(P(cx - 1.1 + 2.2 * k / 16), P(cy + dy + 0.35 * math.sin(k / 16 * 2 * math.pi))) for k in range(17)]
+                d.line(pts, fill=c, width=lw)
+        else:
+            d.arc([P(cx - r), P(cy - r * 1.15), P(cx + r), P(cy + r * 1.15)], 105, 255, fill=c, width=P(0.5))
+            for a in (105, 255):
+                ex, ey = cx + r * math.cos(math.radians(a)), cy + r * 1.15 * math.sin(math.radians(a))
+                d.ellipse([P(ex - 0.1), P(ey - 0.35), P(ex + 0.6), P(ey + 0.35)], fill=c)
+    # ARRIS with its arrow swoosh, wide-spaced like the moulded logo
+    em = 5.0
+    track = (36.0 - L.width("ARRIS", em, "segoe")) / 4
+    L.text(17.0, 20.5, "ARRIS", em, "segoe", "ls", track=track)
+    def bez(t, p0, p1, p2):
+        return tuple((1 - t) ** 2 * a + 2 * (1 - t) * t * b + t * t * e for a, b, e in zip(p0, p1, p2))
+    p0, p1, p2 = (19.0, 15.6), (32.0, 14.6), (45.5, 9.6)
+    up, dn = [], []
+    for k in range(25):
+        t = k / 24
+        x, y = bez(t, p0, p1, p2)
+        w = 0.08 + 0.42 * t
+        up.append((P(x), P(y - w))); dn.append((P(x), P(y + w)))
+    d.polygon(up + dn[::-1], fill=c)
+    d.polygon([(P(44.0), P(9.4)), (P(50.5), P(7.6)), (P(45.6), P(11.6)), (P(45.6), P(10.2))], fill=c)
+    L.text(148.0, 27.4, "TM1602", 2.3, B, "rs")
+    save(L, "tm1602-front", colors=4)
+
+    L = Label(170, 6.2, bg=GREY, ink=GREY, radius=0, shape="clear")
+    for s_, x in (("Tel 1", 11.5), ("Tel 2", 22.5), ("Reset", 34.0), ("Cable", 99.0)):
+        L.text(x, 2.3, s_, 1.45, SB, "ms")
+    L.text(46.5, 2.3, "Ethernet", 1.45, SB, "ms")
+    L.text(46.5, 4.4, "10/100/1000", 1.3, SB, "ms")
+    save(L, "tm1602-rear", colors=4)
+
+    # the rating label, read along the modem's width with its tops toward the front
+    L = Label(89, 44, bg=WHITE, ink=INK, radius=0.8)
+    L.text(2.2, 5.4, "ARRIS", 3.4, "segoe", "ls", track=1.3)
+    L.text(L.width("ARRIS", 3.4, "segoe") + 4 * 1.3 + 2.5, 3.2, "®", 1.2, R, "ls")
+    L.text(24.0, 4.0, "Model: TM1602A", 1.75, R, "ls")
+    L.text(26.0, 6.2, "P/N: TM02DLD1602P2", 1.55, R, "ls")
+    tri = [(P(2.3), P(10.0)), (P(4.5), P(10.0)), (P(3.4), P(8.1))]
+    L.d.polygon(tri, outline=INK, width=P(0.22))
+    L.text(3.4, 9.75, "!", 1.2, B, "ms")
+    L.text(5.0, 10.0, "DANGER", 1.7, R, "ls")
+    lines(L, 2.2, 12.4, ["Mains voltages inside this unit.", "No user serviceable parts inside.", "Refer service to qualified", "personnel only!"], 1.45, R, lead=1.2)
+    L.fcc(2.3, 19.6, 3.6)
+    L.ul(9.6, 19.2, 4.2, "UL", "LISTED")
+    L.weee(15.8, 19.2, 4.6)
+    L.box(20.6, 19.8, 3.4, 3.4, 0.25); L.box(21.5, 20.7, 1.6, 1.6, 0.25)
+    L.box(25.6, 19.6, 6.4, 3.8, 0.5, radius=0.5)
+    L.text(28.8, 22.6, "D3.0", 2.3, B, "ms")
+    lines(L, 2.2, 28.2, ["115V ~ 0.6A 50-60 Hz", "US Pat. www.arris.com/legal. Other patents pend-",
+                         "ing. © ARRIS 2015 - 2016. All rights reserved.", "Made in China."], 1.3, R, lead=1.22)
+    code_rows(L, 41.5, 87.0, 9.0, [("SN:", "6193XB284710562", "6193XB284710562"), ("CMAC:", "3C36E4A1D27B", "3C36E4A1D27B"),
+                                   ("MTA MAC:", "3C36E4A1D27C", "3C36E4A1D27C"), ("", "TM1602AP2/NA", "TM1602AP2NA")],
+              3.4, 1.75, lead=8.6, fname="monob", fval="monob")
+    save(L, "tm1602-label")
+
+    L = Label(41, 65, bg=WHITE, ink=INK, radius=0.6)
+    y = lines(L, 2.2, 4.4, ["For Questions or Service", "Please Dial 611 from Your", "Digital Phone"], 2.0, R, lead=1.22)
+    L.text(2.2, y + 4.6, "Important Message", 2.3, B, "ls")
+    body = [("This cable modem needs electrical power. During a power outage or a cable network "
+             "failure, 9-1-1 calling may not be available."),
+            ("Your Digital Phone terms of service do not allow moving this modem to a new address. "
+             "If it is moved, 9-1-1 calling may not work properly and operators may not be able to "
+             "find your location. To set up service at a new address, please call your cable company.")]
+    y += 8.8
+    for para in body:
+        rows = wrap(L, para, 1.95, R, 36.6)
+        y = lines(L, 2.2, y, rows, 1.95, R, lead=1.25) + 4.0
+    save(L, "tm1602-911")
+
+
 def main():
     # the CBE1V1K drawing's sticker is a navy-black; the SBE1V1K and SAX2V1S ones are black
     tower_cred("router-cred", "WiFi 7 Router\nwith Backup", "SpectrumSetup-6F3A", "LanternOrchardSilver57124", "CBE1V1K",
@@ -585,6 +685,7 @@ def main():
     modem_rear()
     tower_print("hitron-print", "EN2251", "12V 2.5A", DARK, maker="Hitron Technologies", ul_file="E302427")
     case_print("fiber-print", "SONUV1H", "12V 2A", DARK, maker="Humax", ul_file="E246417")
+    tm1602()
     with open(os.path.join(OUT, "labels.json"), "w") as f:
         json.dump(MANIFEST, f, indent=1)
     print(len(MANIFEST), "labels")

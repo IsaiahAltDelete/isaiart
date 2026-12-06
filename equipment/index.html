@@ -255,6 +255,8 @@ const SRC = {
   mduFcc: ["FCC ID H8NMAX2V1K (WiFi 6E MDU Router)", "https://fccid.io/H8NMAX2V1K"],
   mduRouter: ["Spectrum MAX2V1K WiFi 6E MDU Router User Guide", "https://manuals.plus/spectrum/max2v1k-wifi-6e-mdu-router-manual"],
   cablelabs: ["Charter equipment energy table (CableLabs)", "https://energy.cablelabs.com/?p=544"],
+  tm1602: ["ARRIS Touchstone TM1602 Telephony Modem User's Guide", "https://www.speedguide.net/images/hardware/arris/tm1602_ug.pdf"],
+  tm1602ds: ["ARRIS Touchstone TM1602 datasheet", "https://www.speedguide.net/images/hardware/arris/tm1602_ds.pdf"],
   ready: ["Spectrum Ready for MDU and bulk access (Lightwave)", "https://www.lightwaveonline.com/home/article/55236223/spectrums-spectrum-ready-enables-instant-mdu-bulk-single-family-broadband-access"],
 };
 
@@ -283,6 +285,11 @@ const DEVICES = [
     lit: "An optical network unit, which Spectrum calls the SONU. It sits at the end of a fiber line and converts the optical signal to Ethernet. Spectrum also lists it as a modem and voice combo. At about 6 W idle, it draws the least power of any modem in Spectrum's table.",
     specs: [["Models", "SONUV1H (Humax), SONUV1S (Sagemcom), SONUV1N (Hitron)"], ["Type", "Optical network unit"], ["Idle power", "6 W"], ["Also serves as", "Modem / voice combo"]],
     src: [SRC.energy, SRC.cablelabs, SRC.manuals] },
+  {
+    id: "tm1602", name: "Arris TM1602 Voice Modem", group: "modems", faced: true,
+    lit: "An older Arris Touchstone DOCSIS 3.0 cable modem with two phone lines built in, still common in homes with Spectrum Voice. It can lie flat, stand on edge, or hang on a wall from the two keyhole slots underneath. The coax and the phone lines plug in at the back, beside one gigabit Ethernet port. The TM1602G adds a battery bay that keeps the phone lines up in a power cut; the TM1602A has none.",
+    specs: [["Models", "TM1602A, TM1602G (with battery bay)"], ["Maker", "Arris"], ["Standard", "DOCSIS 3.0, up to 16 x 4 channels"], ["Phone lines", "2"], ["Ethernet", "1 gigabit port"], ["Size", "7.1 x 7.1 x 1.8 in"]],
+    src: [SRC.tm1602, SRC.tm1602ds] },
   {
     id: "router", name: "Invincible WiFi Router", group: "routers",
     lit: "A WiFi 7 router with built-in 5G cellular, paired with an external battery. It monitors both the primary internet connection and household power. If either drops, it switches to cellular automatically and can stay online for up to eight hours. It switches back on its own when service returns, with no need to reconnect devices. It must stay connected to the home's cable modem at the service address.",
@@ -429,7 +436,7 @@ scene.add(new THREE.HemisphereLight(0xffffff, 0x666666, 0.9));
 /* ───────────────────────── devices ───────────────────────── */
 
 /* Relative footprint in the grid, so a plug-in pod does not look as big as a tower router. */
-const MASS = { modem: 1, hitron: 1, "wall-modem": 0.95, fiber: 0.9, router: 1.05, wifi7: 1, wifi6e: 1, "wifi6e-wall": 0.95, wifi6: 1, wifi5: 1,
+const MASS = { modem: 1, hitron: 1, "wall-modem": 0.95, fiber: 0.9, tm1602: 0.95, router: 1.05, wifi7: 1, wifi6e: 1, "wifi6e-wall": 0.95, wifi6: 1, wifi5: 1,
   extender: 0.92, pod: 0.72, backup: 0.85, "voice-backup": 0.85, "xumo-round": 0.78, "xumo-square": 0.78, "stb-101": 0.95, "stb-201": 1.15,
   "remote-sr002": 1.1, "remote-1060bc": 1.1, "remote-clikr5": 1.1, "remote-urc2060": 1.1, "remote-ur3": 1.1, "remote-rc122": 1.1,
   "remote-xumo-pr1": 1.1, "remote-xumo-pr3": 1.1, "remote-xumo-large": 1.1 };
@@ -474,7 +481,9 @@ function prepare(it, gltf) {
     o.userData.item = items.indexOf(it);
     const n = (o.material && o.material.name) || "";
     /* the same status-light treatment the dashboard viewer uses; a device with a light chart drives them */
-    let role = /activity/i.test(n) ? "act" : /link light/i.test(n) ? "link" : /badge|frosted lens/i.test(n) ? "badge"
+    /* a light of its own: "<name> • front lamp" takes the role of its name (the TM1602's Power, US/DS, ...) */
+    const lamp = n.match(/^(.+?) • front lamp/);
+    let role = lamp ? lamp[1].toLowerCase().replace(/[^a-z0-9]/g, "") : /activity/i.test(n) ? "act" : /link light/i.test(n) ? "link" : /badge|frosted lens/i.test(n) ? "badge"
       : /LED|status light/i.test(n) ? "status" : /base trim/i.test(n) ? "paint" : null;
     /* the blue band round a router's base is painted plastic, never a light; a device can also say
        which of its other parts really light up (lightRoles), and which are only paint */
@@ -487,7 +496,7 @@ function prepare(it, gltf) {
     }
     if (role) {
       o.material = o.material.clone();
-      if (role !== "act" && role !== "link") { o.material.emissive = new THREE.Color(0x2d6bff); o.material.emissiveIntensity = 3; }
+      if (role !== "act" && role !== "link" && !lamp) { o.material.emissive = new THREE.Color(0x2d6bff); o.material.emissiveIntensity = 3; }
       if (LIGHTS[it.d.id] && role !== "badge") (it.lights || (it.lights = [])).push({ o, role, base: o.material.color.clone() });
     }
     if (!front && /Reset|embossed logo|lettering|LED|status light/i.test(n)) front = o;
@@ -522,7 +531,7 @@ function prepare(it, gltf) {
 const C = { blue: 0x2d6bff, white: 0xf4f6ff, red: 0xff2a1a, amber: 0xffa010, green: 0x30e060, purple: 0x9a3cff };
 const S = (name, status, note, more) => ({ name, status, note, ...more });
 const OFF = [0, "off"], ON = [C.blue, "solid"], BOOT = [C.blue, "fast"], WAIT = [C.blue, "pulse"];
-const FW = [C.red, "alt", C.blue], NONET = [C.red, "pulse"];
+const FW = [C.red, "alt", C.blue], NONET = [C.red, "pulse"], GR = [C.green, "solid"];
 /* the common Spectrum router chart: solid blue online, fast blue starting up, pulsing blue connecting,
    pulsing red no internet, red and blue taking turns while the firmware updates */
 const ROUTER = [
@@ -587,6 +596,25 @@ const LIGHTS = {
     ...ROUTER.slice(0, 5),
     S("Overheating", [C.red, "alt", C.white], "Red and white in turn: overheating."),
     ROUTER[5],
+  ],
+  /* the five front lights (Power, US/DS, Online, Tel 1, Tel 2) and the Ethernet jack's, after the indicator
+     tables in the Arris guide. Its lights are green; the guide says the colour does not matter, only on or flashing. */
+  tm1602: [
+    S("Online", OFF, "Power, US/DS and Online solid: online. Tel 1 solid: line 1 is on-hook and ready; Tel 2 is off because only one line is set up. The Ethernet jack's green light flickers with traffic from a gigabit computer.",
+      { power: GR, usds: GR, online: GR, tel1: GR, tel2: OFF, link: [C.green, "blink"], act: OFF }),
+    S("Phone in use", OFF, "Tel 1 flashing: the phone on line 1 is off the hook.",
+      { power: GR, usds: GR, online: GR, tel1: [C.green, "blink"], tel2: OFF, link: [C.green, "solid"], act: OFF }),
+    S("Self test", OFF, "Every light flashing: the power-on self test.",
+      { power: [C.green, "fast"], usds: [C.green, "fast"], online: [C.green, "fast"], tel1: [C.green, "fast"], tel2: [C.green, "fast"], link: OFF, act: OFF }),
+    S("Connecting", OFF, "US/DS flashing, Online off: looking for the cable signal.",
+      { power: GR, usds: [C.green, "blink"], online: OFF, tel1: OFF, tel2: OFF, link: [C.green, "solid"], act: OFF }),
+    S("No internet", OFF, "US/DS solid, Online off: connected to the cable network, but internet is not available.",
+      { power: GR, usds: GR, online: OFF, tel1: GR, tel2: OFF, link: [C.green, "solid"], act: OFF }),
+    S("Updating", OFF, "US/DS flashing with Power and Online on: updating firmware. Do not unplug it.",
+      { power: GR, usds: [C.green, "blink"], online: GR, tel1: GR, tel2: OFF, link: [C.green, "solid"], act: OFF }),
+    S("100 Mb computer", OFF, "Amber light on the Ethernet jack: the computer's port runs at 100 or 10 Mbps, not gigabit.",
+      { power: GR, usds: GR, online: GR, tel1: GR, tel2: OFF, link: OFF, act: [C.amber, "blink"] }),
+    S("Off", OFF, "No lights: no power.", { power: OFF, usds: OFF, online: OFF, tel1: OFF, tel2: OFF, link: OFF, act: OFF }),
   ],
   /* the Wave 2 guide lists only these three */
   wifi5: [ROUTER[0], S("Connecting", [C.blue, "blink"], "Blinking blue: connecting."), S("No internet", [C.red, "blink"], "Blinking red: no internet connection.")],
