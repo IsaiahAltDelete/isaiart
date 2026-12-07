@@ -162,7 +162,7 @@ for k in range(120):
     w = 0.00028
     pts = [(c * r - s * q, s * r + c * q) for r, q in ((RD + 0.0009, -w), (RF - 0.0003, -w), (RF - 0.0003, w), (RD + 0.0009, w))]
     prism(BACK, pts, 0.0, 0.0009, "fins")
-# the blades: 12.7 mm apart, 6.4 mm wide, 15.9 mm long, in the disc's upper half
+# the blades: 12.7 mm apart, 6.4 mm wide, 15.9 mm long, in the disc's upper half  (their tip holes: fix_pod_blade_holes.py)
 for x in (-0.00635, 0.00635):
     prism(BACK, [(x + u, 0.0115 + v) for u, v in rr(0.0015, 0.0064, 0.0003, 2)], 0.0005, 0.0168, "nickel")
     prism(BACK, [(x + u, 0.0115 + v) for u, v in circle(0.0011, 12)], 0.0009, 0.0016, "nickel", smooth=True)  # the rivet root
