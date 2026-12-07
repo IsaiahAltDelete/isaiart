@@ -164,8 +164,8 @@ for k in range(120):
     prism(BACK, pts, 0.0, 0.0009, "fins")
 # the blades: 12.7 mm apart, 6.4 mm wide, 15.9 mm long, in the disc's upper half
 for x in (-0.00635, 0.00635):
-    prism(BACK, [(x + u, 0.0095 + v) for u, v in rr(0.0015, 0.0064, 0.0003, 2)], 0.0005, 0.0168, "nickel")
-    prism(BACK, [(x + u, 0.0095 + v) for u, v in circle(0.0011, 12)], 0.0009, 0.0016, "nickel", smooth=True)  # the rivet root
+    prism(BACK, [(x + u, 0.0115 + v) for u, v in rr(0.0015, 0.0064, 0.0003, 2)], 0.0005, 0.0168, "nickel")
+    prism(BACK, [(x + u, 0.0115 + v) for u, v in circle(0.0011, 12)], 0.0009, 0.0016, "nickel", smooth=True)  # the rivet root
 
 # ── the bottom edge: two Gigabit Ethernet jacks, vent slots in front of them ──
 zb = lambda y: ZC - (H / 2 - d_at(y))
