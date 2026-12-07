@@ -1,0 +1,24 @@
+<!doctype html>
+<!-- item page: made by tools/make_item_pages.py -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Invincible WiFi Battery · Equipment</title>
+<meta name="description" content="The external battery that comes with Invincible WiFi. During a power outage it runs the router for up to eight hours, and a blinking bright white light means it is in use. If it runs out before power returns, the router shuts down until power is restored or the battery recharges.">
+<meta property="og:title" content="Invincible WiFi Battery">
+<meta property="og:description" content="The external battery that comes with Invincible WiFi. During a power outage it runs the router for up to eight hours, and a blinking bright white light means it is in use. If it runs out before power returns, the router shuts down until power is restored or the battery recharges.">
+<meta property="og:url" content="https://isaiart.com/equipment/backup/">
+<link rel="canonical" href="https://isaiart.com/equipment/backup/">
+<link rel="icon" href="../../assets/icon.svg" type="image/svg+xml">
+<script>
+/* load the equipment page here, keeping this address; it opens backup from the address */
+fetch("../").then(function (r) { if (!r.ok) throw r; return r.text(); }).then(function (h) {
+  h = h.replace(/<head>/i, '<head><base href="' + new URL("../", location.href).href + '">');
+  document.open(); document.write(h); document.close();
+}).catch(function () { location.replace("../?item=backup"); });
+</script>
+<noscript><meta http-equiv="refresh" content="0; url=../?item=backup"></noscript>
+</head>
+<body></body>
+</html>

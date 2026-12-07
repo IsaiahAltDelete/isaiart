@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>/* device links change the address (equipment/<item id>/), so pin relative paths to this folder */
+if (!document.querySelector("base")) { const b = document.createElement("base"); b.href = new URL(".", location.href).href; document.head.prepend(b); }</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Equipment</title>
 <meta name="description" content="Twenty-nine spinning 3D models of Spectrum home equipment: modems, WiFi routers, extenders, battery backups, Xumo Stream Boxes, cable boxes and TV remotes. Click one for what it is and its specs.">
@@ -812,8 +814,11 @@ function updateStrap(it, dt) {
 /* a queue, four downloads at a time in grid order (a linked ?item= device first), so the first models
    arrive and settle while the rest download, rather than 22 files sharing the line and landing together */
 const queue = DEVICES.map((d, i) => i);
-{ const want = new URLSearchParams(location.search).get("item"), j = DEVICES.findIndex((d) => d.id === want);
-  if (j > 0) queue.unshift(...queue.splice(j, 1)); }
+/* a device link is equipment/<item id>/ (or the older ?item=<item id>); the address follows the open device */
+const HOME = new URL(".", document.baseURI);
+const LINKED = DEVICES.findIndex((d) => d.id === (new URLSearchParams(location.search).get("item")
+  || location.pathname.split("/").filter(Boolean).pop()));
+if (LINKED > 0) queue.unshift(...queue.splice(LINKED, 1));
 function next() {
   const i = queue.shift(); if (i === undefined) return;
   const d = DEVICES[i];
@@ -942,6 +947,8 @@ function focus(i) {
     items[i].vel = Math.max(items[i].vel, 3);
     document.title = `${DEVICES[i].name} · Equipment`;
   }
+  if (!still && location.protocol !== "file:")
+    history.replaceState(null, "", i < 0 ? HOME.href : new URL(DEVICES[i].id + "/", HOME).href);
   applyTargets();
 }
 /* prev / next walk the search results when there is a search, otherwise every device */
@@ -1209,11 +1216,8 @@ function frame(now) {
 addEventListener("resize", layout);
 layout();
 items.forEach((it) => { it.pos.copy(it.tPos); });
-if (params.has("item")) {
-  const want = DEVICES.findIndex((d) => d.id === params.get("item"));
-  if (want >= 0) {
-    const wait = setInterval(() => { if (items[want].ready) { clearInterval(wait); focus(want); } }, 100);
-  }
+if (LINKED >= 0) {
+  const wait = setInterval(() => { if (items[LINKED].ready) { clearInterval(wait); focus(LINKED); } }, 100);
 }
 requestAnimationFrame(frame);
 </script>
