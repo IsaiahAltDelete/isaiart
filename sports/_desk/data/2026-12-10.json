@@ -1,0 +1,176 @@
+{
+ "date": "2026-12-10",
+ "updated": "2026-12-10T07:56:00-05:00",
+ "dst_note": "Eastern, Central, Mountain and Pacific are on standard time. Arizona matches Mountain time; Hawaii is five hours behind Eastern. Venue timezones are listed on every card.",
+ "light_day_note": "Light Thursday: Thursday Night Football, an NHL doubleheader on ESPN and one ranked women’s basketball game.",
+ "headlines": [
+  "Vikings at Patriots, Thursday Night Football (8:15 PM ET, Prime Video)",
+  "Penguins at Panthers (7:00 PM ET, ESPN)",
+  "Capitals at Kraken (9:30 PM ET, ESPN)"
+ ],
+ "leagues": [
+  {
+   "key": "NFL",
+   "name": "NFL",
+   "subtitle": "Week 14",
+   "note": "Thursday Night Football"
+  },
+  {
+   "key": "NHL",
+   "name": "NHL",
+   "subtitle": "Regular season",
+   "note": "ESPN doubleheader"
+  },
+  {
+   "key": "NCAAW",
+   "name": "Women's College Basketball",
+   "subtitle": "Regular season",
+   "note": "AP Top 25 teams on national TV"
+  }
+ ],
+ "footer_note": "Four qualifying events fall inside Thursday’s Eastern calendar day. Regional NHL and NBA games, and ranked college basketball games streaming only on ESPN+, SECN+, ACCNX or B1G+ are excluded; no NBA game has a national broadcast listed today.",
+ "sources": [
+  {
+   "label": "ESPN NFL scoreboard",
+   "url": "https://www.espn.com/nfl/scoreboard/_/week/14/year/2026/seasontype/2"
+  },
+  {
+   "label": "NHL schedule API",
+   "url": "https://api-web.nhle.com/v1/schedule/2026-12-10"
+  },
+  {
+   "label": "ESPN women's college basketball scoreboard",
+   "url": "https://www.espn.com/womens-college-basketball/scoreboard/_/date/20261210"
+  },
+  {
+   "label": "ESPN NBA scoreboard",
+   "url": "https://www.espn.com/nba/scoreboard/_/date/20261210"
+  }
+ ],
+ "events": [
+  {
+   "id": "nhl-pit-fla",
+   "league": "NHL",
+   "label": "NHL • Regular season",
+   "flags": [
+    "ESPN doubleheader"
+   ],
+   "competitors": [
+    {
+     "name": "Pittsburgh Penguins",
+     "abbr": "PIT",
+     "detail": "",
+     "logo": "nhl/pit"
+    },
+    {
+     "name": "Florida Panthers",
+     "abbr": "FLA",
+     "detail": "",
+     "logo": "nhl/fla"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-10T19:00:00-05:00",
+   "watch": "ESPN",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National ESPN window in the U.S.",
+   "venue": "Amerant Bank Arena, Sunrise, Fla.",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "First game of the ESPN doubleheader.",
+   "blackout": "No territorial blackout is expected for the ESPN telecast. Local team-network availability varies by market."
+  },
+  {
+   "id": "ncaaw-miz-ill",
+   "league": "NCAAW",
+   "label": "NCAAW • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Missouri Tigers",
+     "abbr": "MIZ",
+     "detail": "8–3"
+    },
+    {
+     "name": "Illinois Fighting Illini",
+     "abbr": "ILL",
+     "detail": "No. 19 • 8–0"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-10T20:00:00-05:00",
+   "watch": "Big Ten Network",
+   "streaming": "TBD",
+   "coverage_type": "National",
+   "coverage": "National Big Ten Network window.",
+   "venue": "State Farm Center, Champaign, Ill.",
+   "venue_tz": "Central Standard Time",
+   "notes": "Unbeaten No. 19 Illinois at home; 7 p.m. local tip.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "nfl-min-ne",
+   "league": "NFL",
+   "label": "NFL • Week 14",
+   "flags": [
+    "Thursday Night Football"
+   ],
+   "competitors": [
+    {
+     "name": "Minnesota Vikings",
+     "abbr": "MIN",
+     "detail": "9–3",
+     "logo": "nfl/min"
+    },
+    {
+     "name": "New England Patriots",
+     "abbr": "NE",
+     "detail": "7–5",
+     "logo": "nfl/ne"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-10T20:15:00-05:00",
+   "watch": "Prime Video",
+   "streaming": "Prime Video",
+   "coverage_type": "Streaming exclusive",
+   "coverage": "National Prime Video window.",
+   "venue": "Gillette Stadium, Foxborough, Mass.",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "Minnesota, 9–3, opens Week 14 in New England.",
+   "blackout": "Prime Video subscription required; local broadcast availability in the team markets may vary. NFL+ restrictions may apply."
+  },
+  {
+   "id": "nhl-wsh-sea",
+   "league": "NHL",
+   "label": "NHL • Regular season",
+   "flags": [
+    "ESPN doubleheader"
+   ],
+   "competitors": [
+    {
+     "name": "Washington Capitals",
+     "abbr": "WSH",
+     "detail": "",
+     "logo": "nhl/wsh"
+    },
+    {
+     "name": "Seattle Kraken",
+     "abbr": "SEA",
+     "detail": "",
+     "logo": "nhl/sea"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-10T21:30:00-05:00",
+   "watch": "ESPN",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National ESPN window in the U.S.",
+   "venue": "Climate Pledge Arena, Seattle",
+   "venue_tz": "Pacific Standard Time",
+   "notes": "Late game of the ESPN doubleheader; 6:30 p.m. local puck drop.",
+   "blackout": "No territorial blackout is expected for the ESPN telecast. Local team-network availability varies by market."
+  }
+ ]
+}
