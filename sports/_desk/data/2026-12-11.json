@@ -1,0 +1,180 @@
+{
+ "date": "2026-12-11",
+ "updated": "2026-12-11T07:56:00-05:00",
+ "dst_note": "Eastern, Central, Mountain and Pacific are on standard time. Arizona matches Mountain time; Hawaii is five hours behind Eastern. Venue timezones are listed on every card.",
+ "light_day_note": "",
+ "headlines": [
+  "Spurs vs. Celtics, NBA Cup Championship in Indianapolis (8:00 PM ET, Prime Video)",
+  "No. 2 Michigan at No. 16 Maryland, women’s basketball (7:00 PM ET, NBCSN)",
+  "No. 17 Tennessee at Purdue (8:00 PM ET, FOX)"
+ ],
+ "leagues": [
+  {
+   "key": "NBA",
+   "name": "NBA",
+   "subtitle": "NBA Cup",
+   "note": "Championship at Hinkle Fieldhouse"
+  },
+  {
+   "key": "NCAAW",
+   "name": "Women's College Basketball",
+   "subtitle": "Regular season",
+   "note": "AP Top 25 teams on national TV"
+  },
+  {
+   "key": "NCAAM",
+   "name": "Men's College Basketball",
+   "subtitle": "Regular season",
+   "note": "AP Top 25 teams on national TV"
+  },
+  {
+   "key": "NCAAF",
+   "name": "College Football",
+   "subtitle": "FCS Playoffs",
+   "note": "Quarterfinal on national TV"
+  }
+ ],
+ "footer_note": "Four qualifying events fall inside Friday’s Eastern calendar day. Regional NHL and NBA games, NHL Network games, and ranked college basketball games streaming only on ESPN+, SECN+, ACCNX or B1G+ are excluded.",
+ "sources": [
+  {
+   "label": "ESPN NBA scoreboard",
+   "url": "https://www.espn.com/nba/scoreboard/_/date/20261211"
+  },
+  {
+   "label": "ESPN women's college basketball scoreboard",
+   "url": "https://www.espn.com/womens-college-basketball/scoreboard/_/date/20261211"
+  },
+  {
+   "label": "ESPN men's college basketball scoreboard",
+   "url": "https://www.espn.com/mens-college-basketball/scoreboard/_/date/20261211"
+  },
+  {
+   "label": "ESPN FCS scoreboard",
+   "url": "https://www.espn.com/college-football/scoreboard/_/group/81/date/20261211"
+  },
+  {
+   "label": "NHL schedule API",
+   "url": "https://api-web.nhle.com/v1/schedule/2026-12-11"
+  }
+ ],
+ "events": [
+  {
+   "id": "ncaaw-mich-md",
+   "league": "NCAAW",
+   "label": "NCAAW • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Michigan Wolverines",
+     "abbr": "MICH",
+     "detail": "No. 2 • 10–0"
+    },
+    {
+     "name": "Maryland Terrapins",
+     "abbr": "MD",
+     "detail": "No. 16 • 8–2"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-11T19:00:00-05:00",
+   "watch": "NBCSN",
+   "streaming": "Peacock",
+   "coverage_type": "National",
+   "coverage": "National NBCSN window.",
+   "venue": "Xfinity Center, College Park, Md.",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "Ranked Big Ten matchup; unbeaten No. 2 Michigan on the road.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "nba-cup-final",
+   "league": "NBA",
+   "label": "NBA • NBA Cup",
+   "flags": [
+    "NBA Cup Championship"
+   ],
+   "competitors": [
+    {
+     "name": "San Antonio Spurs",
+     "abbr": "SA",
+     "detail": "",
+     "logo": "nba/sa"
+    },
+    {
+     "name": "Boston Celtics",
+     "abbr": "BOS",
+     "detail": "",
+     "logo": "nba/bos"
+    }
+   ],
+   "separator": "vs.",
+   "start": "2026-12-11T20:00:00-05:00",
+   "watch": "Prime Video",
+   "streaming": "Prime Video",
+   "coverage_type": "Streaming exclusive",
+   "coverage": "National Prime Video window; Boston is the designated home team.",
+   "venue": "Hinkle Fieldhouse, Indianapolis",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "The NBA Cup title game at a neutral site.",
+   "blackout": "Prime Video subscription required; local team-network availability varies by market."
+  },
+  {
+   "id": "ncaam-tenn-pur",
+   "league": "NCAAM",
+   "label": "NCAAM • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Tennessee Volunteers",
+     "abbr": "TENN",
+     "detail": "No. 17 • 8–2"
+    },
+    {
+     "name": "Purdue Boilermakers",
+     "abbr": "PUR",
+     "detail": "5–6"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-11T20:00:00-05:00",
+   "watch": "FOX",
+   "streaming": "FOX One",
+   "coverage_type": "National",
+   "coverage": "National FOX window.",
+   "venue": "Mackey Arena, West Lafayette, Ind.",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "No. 17 Tennessee on the road.",
+   "blackout": "No territorial blackout is expected. Local FOX carriage varies by affiliate and provider."
+  },
+  {
+   "id": "ncaaf-mer-mtst",
+   "league": "NCAAF",
+   "label": "NCAAF • FCS",
+   "flags": [
+    "FCS Playoffs • Quarterfinal"
+   ],
+   "competitors": [
+    {
+     "name": "Mercer Bears",
+     "abbr": "MER",
+     "detail": ""
+    },
+    {
+     "name": "Montana State Bobcats",
+     "abbr": "MTST",
+     "detail": ""
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-11T21:00:00-05:00",
+   "watch": "ESPN",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National ESPN window.",
+   "venue": "Bobcat Stadium, Bozeman, Mont.",
+   "venue_tz": "Mountain Standard Time",
+   "notes": "FCS playoff quarterfinal in prime time; 7 p.m. local kickoff.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  }
+ ]
+}
