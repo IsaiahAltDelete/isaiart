@@ -1,0 +1,769 @@
+{
+ "date": "2026-12-12",
+ "updated": "2026-12-12T07:56:00-05:00",
+ "dst_note": "Eastern, Central, Mountain and Pacific are on standard time. Arizona matches Mountain time; Hawaii is five hours behind Eastern. Venue timezones are listed on every card.",
+ "light_day_note": "",
+ "headlines": [
+  "Navy vs. Army, the Army-Navy Game (3:00 PM ET, CBS)",
+  "No. 5 Kansas at No. 20 UConn, men’s basketball (8:00 PM ET, FOX)",
+  "UFC 335: Oliveira vs. Lopes (5:00 PM ET, Paramount+)"
+ ],
+ "leagues": [
+  {
+   "key": "NCAAF",
+   "name": "College Football",
+   "subtitle": "Army-Navy and FCS postseason",
+   "note": "Army-Navy Game, Celebration Bowl and FCS quarterfinals on national TV"
+  },
+  {
+   "key": "UFC",
+   "name": "UFC",
+   "subtitle": "UFC 335",
+   "note": "T-Mobile Arena"
+  },
+  {
+   "key": "MLS",
+   "name": "MLS",
+   "subtitle": "Playoffs",
+   "note": "Conference finals"
+  },
+  {
+   "key": "NBA",
+   "name": "NBA",
+   "subtitle": "Regular season",
+   "note": "ABC Saturday"
+  },
+  {
+   "key": "NCAAM",
+   "name": "Men's College Basketball",
+   "subtitle": "Regular season",
+   "note": "AP Top 25 teams on national TV"
+  },
+  {
+   "key": "NCAAW",
+   "name": "Women's College Basketball",
+   "subtitle": "Regular season",
+   "note": "AP Top 25 teams on national TV"
+  }
+ ],
+ "footer_note": "Twenty-four qualifying events fall inside Saturday’s Eastern calendar day. Regional NHL and NBA games, NBA TV and NHL Network games, an FCS quarterfinal streaming only on ESPN+, and ranked college basketball games streaming only on ESPN+, SECN+, ACCNX or B1G+ are excluded. Sunday brings the NFL slate.",
+ "sources": [
+  {
+   "label": "ESPN college football scoreboard",
+   "url": "https://www.espn.com/college-football/scoreboard/_/date/20261212"
+  },
+  {
+   "label": "ESPN UFC schedule",
+   "url": "https://www.espn.com/mma/schedule/_/league/ufc"
+  },
+  {
+   "label": "ESPN MLS scoreboard",
+   "url": "https://www.espn.com/soccer/scoreboard/_/league/usa.1/date/20261212"
+  },
+  {
+   "label": "ESPN NBA scoreboard",
+   "url": "https://www.espn.com/nba/scoreboard/_/date/20261212"
+  },
+  {
+   "label": "ESPN men's college basketball scoreboard",
+   "url": "https://www.espn.com/mens-college-basketball/scoreboard/_/date/20261212"
+  },
+  {
+   "label": "ESPN women's college basketball scoreboard",
+   "url": "https://www.espn.com/womens-college-basketball/scoreboard/_/date/20261212"
+  },
+  {
+   "label": "NHL schedule API",
+   "url": "https://api-web.nhle.com/v1/schedule/2026-12-12"
+  }
+ ],
+ "events": [
+  {
+   "id": "ncaaf-pv-scst",
+   "league": "NCAAF",
+   "label": "NCAAF • FCS",
+   "flags": [
+    "Celebration Bowl"
+   ],
+   "competitors": [
+    {
+     "name": "Prairie View A&M Panthers",
+     "abbr": "PV",
+     "detail": "8–5"
+    },
+    {
+     "name": "South Carolina State Bulldogs",
+     "abbr": "SCST",
+     "detail": "10–2"
+    }
+   ],
+   "separator": "vs.",
+   "start": "2026-12-12T12:00:00-05:00",
+   "watch": "ABC",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National ABC window.",
+   "venue": "Mercedes-Benz Stadium, Atlanta",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "HBCU national championship game; South Carolina State is the designated home team.",
+   "blackout": "No territorial blackout is expected. Local ABC carriage varies by affiliate and provider."
+  },
+  {
+   "id": "ncaaf-ysu-sdst",
+   "league": "NCAAF",
+   "label": "NCAAF • FCS",
+   "flags": [
+    "FCS Playoffs • Quarterfinal"
+   ],
+   "competitors": [
+    {
+     "name": "Youngstown State Penguins",
+     "abbr": "YSU",
+     "detail": "9–3"
+    },
+    {
+     "name": "South Dakota State Jackrabbits",
+     "abbr": "SDST",
+     "detail": "11–2"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-12T12:00:00-05:00",
+   "watch": "ESPN",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National ESPN window.",
+   "venue": "Dana J. Dykhouse Stadium, Brookings, S.D.",
+   "venue_tz": "Central Standard Time",
+   "notes": "FCS playoff quarterfinal; 11 a.m. local kickoff.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaam-gt-fla",
+   "league": "NCAAM",
+   "label": "NCAAM • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Georgia Tech Yellow Jackets",
+     "abbr": "GT",
+     "detail": "7–4"
+    },
+    {
+     "name": "Florida Gators",
+     "abbr": "FLA",
+     "detail": "No. 9 • 8–2"
+    }
+   ],
+   "separator": "vs.",
+   "start": "2026-12-12T12:00:00-05:00",
+   "watch": "ESPNU",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National ESPNU window.",
+   "venue": "Kia Center, Orlando, Fla.",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "Neutral-site game; Florida is the designated home team.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaam-ucf-iu",
+   "league": "NCAAM",
+   "label": "NCAAM • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "UCF Knights",
+     "abbr": "UCF",
+     "detail": "7–3"
+    },
+    {
+     "name": "Indiana Hoosiers",
+     "abbr": "IU",
+     "detail": "No. 15 • 11–0"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-12T12:00:00-05:00",
+   "watch": "FS1",
+   "streaming": "FOX One",
+   "coverage_type": "National",
+   "coverage": "National FS1 window.",
+   "venue": "Simon Skjodt Assembly Hall, Bloomington, Ind.",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "Unbeaten No. 15 Indiana at home.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaaw-okst-ou",
+   "league": "NCAAW",
+   "label": "NCAAW • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Oklahoma State Cowgirls",
+     "abbr": "OKST",
+     "detail": "9–3"
+    },
+    {
+     "name": "Oklahoma Sooners",
+     "abbr": "OU",
+     "detail": "No. 21 • 9–2"
+    }
+   ],
+   "separator": "vs.",
+   "start": "2026-12-12T12:00:00-05:00",
+   "watch": "ESPN2",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National ESPN2 window.",
+   "venue": "Paycom Center, Oklahoma City",
+   "venue_tz": "Central Standard Time",
+   "notes": "In-state rivalry at a neutral site; 11 a.m. local tip.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaaw-tamu-neb",
+   "league": "NCAAW",
+   "label": "NCAAW • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Texas A&M Aggies",
+     "abbr": "TA&M",
+     "detail": "9–1"
+    },
+    {
+     "name": "Nebraska Cornhuskers",
+     "abbr": "NEB",
+     "detail": "No. 25 • 9–1"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-12T12:00:00-05:00",
+   "watch": "Big Ten Network",
+   "streaming": "TBD",
+   "coverage_type": "National",
+   "coverage": "National Big Ten Network window.",
+   "venue": "Pinnacle Bank Arena, Lincoln, Neb.",
+   "venue_tz": "Central Standard Time",
+   "notes": "No. 25 Nebraska at home; 11 a.m. local tip.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaam-psu-ill",
+   "league": "NCAAM",
+   "label": "NCAAM • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Penn State Nittany Lions",
+     "abbr": "PSU",
+     "detail": "7–3"
+    },
+    {
+     "name": "Illinois Fighting Illini",
+     "abbr": "ILL",
+     "detail": "No. 2 • 9–1"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-12T14:00:00-05:00",
+   "watch": "FS1",
+   "streaming": "FOX One",
+   "coverage_type": "National",
+   "coverage": "National FS1 window.",
+   "venue": "State Farm Center, Champaign, Ill.",
+   "venue_tz": "Central Standard Time",
+   "notes": "No. 2 Illinois at home; 1 p.m. local tip.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaam-mrmk-msu",
+   "league": "NCAAM",
+   "label": "NCAAM • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Merrimack Warriors",
+     "abbr": "MRMK",
+     "detail": "4–7"
+    },
+    {
+     "name": "Michigan State Spartans",
+     "abbr": "MSU",
+     "detail": "No. 4 • 9–1"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-12T14:00:00-05:00",
+   "watch": "Big Ten Network",
+   "streaming": "TBD",
+   "coverage_type": "National",
+   "coverage": "National Big Ten Network window.",
+   "venue": "Breslin Center, East Lansing, Mich.",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "No. 4 Michigan State at home.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaam-wga-van",
+   "league": "NCAAM",
+   "label": "NCAAM • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "West Georgia Wolves",
+     "abbr": "WGA",
+     "detail": "4–6"
+    },
+    {
+     "name": "Vanderbilt Commodores",
+     "abbr": "VAN",
+     "detail": "No. 10 • 10–0"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-12T14:00:00-05:00",
+   "watch": "SEC Network",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National SEC Network window.",
+   "venue": "Memorial Gymnasium, Nashville, Tenn.",
+   "venue_tz": "Central Standard Time",
+   "notes": "Unbeaten No. 10 Vanderbilt at home; 1 p.m. local tip.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaam-tntc-ariz",
+   "league": "NCAAM",
+   "label": "NCAAM • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Tennessee Tech Golden Eagles",
+     "abbr": "TNTC",
+     "detail": "10–2"
+    },
+    {
+     "name": "Arizona Wildcats",
+     "abbr": "ARIZ",
+     "detail": "No. 13 • 8–2"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-12T14:30:00-05:00",
+   "watch": "CBSSN",
+   "streaming": "TBD",
+   "coverage_type": "National",
+   "coverage": "National CBSSN window.",
+   "venue": "McKale Center, Tucson, Ariz.",
+   "venue_tz": "Mountain Standard Time (Arizona)",
+   "notes": "No. 13 Arizona at home; 12:30 p.m. local tip.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaaw-tenn-conn",
+   "league": "NCAAW",
+   "label": "NCAAW • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Tennessee Lady Volunteers",
+     "abbr": "TENN",
+     "detail": "10–2"
+    },
+    {
+     "name": "UConn Huskies",
+     "abbr": "CONN",
+     "detail": "No. 6 • 7–4"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-12T14:30:00-05:00",
+   "watch": "FOX",
+   "streaming": "FOX One",
+   "coverage_type": "National",
+   "coverage": "National FOX window.",
+   "venue": "PeoplesBank Arena, Hartford, Conn.",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "No. 6 UConn hosts Tennessee in Hartford.",
+   "blackout": "No territorial blackout is expected. Local FOX carriage varies by affiliate and provider."
+  },
+  {
+   "id": "ncaaf-navy-army",
+   "league": "NCAAF",
+   "label": "NCAAF • FBS",
+   "flags": [
+    "Army-Navy Game"
+   ],
+   "competitors": [
+    {
+     "name": "Navy Midshipmen",
+     "abbr": "NAVY",
+     "detail": "5–6"
+    },
+    {
+     "name": "Army Black Knights",
+     "abbr": "ARMY",
+     "detail": "6–5"
+    }
+   ],
+   "separator": "vs.",
+   "start": "2026-12-12T15:00:00-05:00",
+   "watch": "CBS",
+   "streaming": "Paramount+",
+   "coverage_type": "National",
+   "coverage": "National CBS window.",
+   "venue": "MetLife Stadium, East Rutherford, N.J.",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "The Army-Navy Game; Army is the designated home team.",
+   "blackout": "No territorial blackout is expected. Local CBS carriage varies by affiliate and provider."
+  },
+  {
+   "id": "ncaam-sju-ala",
+   "league": "NCAAM",
+   "label": "NCAAM • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "St. John's Red Storm",
+     "abbr": "SJU",
+     "detail": "No. 7 • 10–1"
+    },
+    {
+     "name": "Alabama Crimson Tide",
+     "abbr": "ALA",
+     "detail": "6–4"
+    }
+   ],
+   "separator": "vs.",
+   "start": "2026-12-12T15:30:00-05:00",
+   "watch": "ESPN",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National ESPN window.",
+   "venue": "Legacy Arena at the BJCC, Birmingham, Ala.",
+   "venue_tz": "Central Standard Time",
+   "notes": "Neutral-site game; No. 7 St. John's. 2:30 p.m. local tip.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaam-lou-uk",
+   "league": "NCAAM",
+   "label": "NCAAM • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Louisville Cardinals",
+     "abbr": "LOU",
+     "detail": "No. 18 • 7–3"
+    },
+    {
+     "name": "Kentucky Wildcats",
+     "abbr": "UK",
+     "detail": "7–3"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-12T16:00:00-05:00",
+   "watch": "ABC",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National ABC window.",
+   "venue": "Rupp Arena, Lexington, Ky.",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "In-state rivalry; No. 18 Louisville on the road.",
+   "blackout": "No territorial blackout is expected. Local ABC carriage varies by affiliate and provider."
+  },
+  {
+   "id": "ncaam-csuf-byu",
+   "league": "NCAAM",
+   "label": "NCAAM • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Cal State Fullerton Titans",
+     "abbr": "CSUF",
+     "detail": "6–3"
+    },
+    {
+     "name": "BYU Cougars",
+     "abbr": "BYU",
+     "detail": "No. 19 • 8–2"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-12T16:30:00-05:00",
+   "watch": "CBSSN",
+   "streaming": "TBD",
+   "coverage_type": "National",
+   "coverage": "National CBSSN window.",
+   "venue": "Marriott Center, Provo, Utah",
+   "venue_tz": "Mountain Standard Time",
+   "notes": "No. 19 BYU at home; 2:30 p.m. local tip.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ufc-335",
+   "league": "UFC",
+   "label": "UFC • UFC 335",
+   "flags": [
+    "Numbered event"
+   ],
+   "competitors": [
+    {
+     "name": "UFC 335: Oliveira vs. Lopes",
+     "abbr": "335",
+     "detail": ""
+    }
+   ],
+   "separator": "",
+   "start": "2026-12-12T17:00:00-05:00",
+   "watch": "Paramount+",
+   "streaming": "Paramount+",
+   "coverage_type": "Streaming exclusive",
+   "coverage": "U.S. coverage is on Paramount+; the card begins at 5:00 PM ET and the final bouts are listed for 9:00 PM ET.",
+   "venue": "T-Mobile Arena, Las Vegas",
+   "venue_tz": "Pacific Standard Time",
+   "notes": "Charles Oliveira faces Diego Lopes at lightweight. Alex Pereira vs. Sergei Pavlovich at heavyweight is also on the card.",
+   "blackout": "Paramount+ subscription required."
+  },
+  {
+   "id": "ncaam-mia-tex",
+   "league": "NCAAM",
+   "label": "NCAAM • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Miami Hurricanes",
+     "abbr": "MIA",
+     "detail": "No. 16 • 9–2"
+    },
+    {
+     "name": "Texas Longhorns",
+     "abbr": "TEX",
+     "detail": "No. 3 • 10–0"
+    }
+   ],
+   "separator": "vs.",
+   "start": "2026-12-12T17:30:00-05:00",
+   "watch": "ESPN",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National ESPN window.",
+   "venue": "Toyota Center, Houston",
+   "venue_tz": "Central Standard Time",
+   "notes": "Ranked neutral-site matchup; unbeaten No. 3 Texas. 4:30 p.m. local tip.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "mls-clt-ne",
+   "league": "MLS",
+   "label": "MLS • Playoffs",
+   "flags": [
+    "Eastern Conference Final",
+    "Apple TV"
+   ],
+   "competitors": [
+    {
+     "name": "Charlotte FC",
+     "abbr": "CLT",
+     "detail": ""
+    },
+    {
+     "name": "New England Revolution",
+     "abbr": "NE",
+     "detail": ""
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-12T18:30:00-05:00",
+   "watch": "Apple TV",
+   "streaming": "Apple TV",
+   "coverage_type": "Streaming exclusive",
+   "coverage": "Apple TV streaming window.",
+   "venue": "Gillette Stadium, Foxborough, Mass.",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "Eastern Conference final; the winner reaches MLS Cup.",
+   "blackout": "Apple TV subscription required."
+  },
+  {
+   "id": "ncaam-miz-neb",
+   "league": "NCAAM",
+   "label": "NCAAM • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Missouri Tigers",
+     "abbr": "MIZ",
+     "detail": "7–3"
+    },
+    {
+     "name": "Nebraska Cornhuskers",
+     "abbr": "NEB",
+     "detail": "No. 24 • 9–1"
+    }
+   ],
+   "separator": "vs.",
+   "start": "2026-12-12T19:00:00-05:00",
+   "watch": "ESPNU",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National ESPNU window.",
+   "venue": "T-Mobile Center, Kansas City, Mo.",
+   "venue_tz": "Central Standard Time",
+   "notes": "Neutral-site game; No. 24 Nebraska is the designated home team. 6 p.m. local tip.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaaf-sdak-tar",
+   "league": "NCAAF",
+   "label": "NCAAF • FCS",
+   "flags": [
+    "FCS Playoffs • Quarterfinal"
+   ],
+   "competitors": [
+    {
+     "name": "South Dakota Coyotes",
+     "abbr": "SDAK",
+     "detail": "10–3"
+    },
+    {
+     "name": "Tarleton State Texans",
+     "abbr": "TAR",
+     "detail": "13–0"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-12T19:45:00-05:00",
+   "watch": "ESPN",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National ESPN window.",
+   "venue": "Tarleton Memorial Stadium, Stephenville, Texas",
+   "venue_tz": "Central Standard Time",
+   "notes": "FCS playoff quarterfinal; unbeaten Tarleton State at home. 6:45 p.m. local kickoff.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaam-ku-conn",
+   "league": "NCAAM",
+   "label": "NCAAM • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Kansas Jayhawks",
+     "abbr": "KU",
+     "detail": "No. 5 • 9–1"
+    },
+    {
+     "name": "UConn Huskies",
+     "abbr": "CONN",
+     "detail": "No. 20 • 6–3"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-12T20:00:00-05:00",
+   "watch": "FOX",
+   "streaming": "FOX One",
+   "coverage_type": "National",
+   "coverage": "National FOX window.",
+   "venue": "Gampel Pavilion, Storrs, Conn.",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "Ranked matchup; No. 5 Kansas visits No. 20 UConn.",
+   "blackout": "No territorial blackout is expected. Local FOX carriage varies by affiliate and provider."
+  },
+  {
+   "id": "nba-ny-mia",
+   "league": "NBA",
+   "label": "NBA • Regular season",
+   "flags": [
+    "ABC Saturday"
+   ],
+   "competitors": [
+    {
+     "name": "New York Knicks",
+     "abbr": "NY",
+     "detail": "13–11",
+     "logo": "nba/ny"
+    },
+    {
+     "name": "Miami Heat",
+     "abbr": "MIA",
+     "detail": "15–8",
+     "logo": "nba/mia"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-12T20:30:00-05:00",
+   "watch": "ABC",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National ABC window.",
+   "venue": "Kaseya Center, Miami",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "Saturday prime-time game on ABC.",
+   "blackout": "Local ABC carriage varies by affiliate and provider; NBA League Pass restrictions may apply to national games."
+  },
+  {
+   "id": "mls-stl-van",
+   "league": "MLS",
+   "label": "MLS • Playoffs",
+   "flags": [
+    "Western Conference Final",
+    "Apple TV"
+   ],
+   "competitors": [
+    {
+     "name": "St. Louis CITY SC",
+     "abbr": "STL",
+     "detail": ""
+    },
+    {
+     "name": "Vancouver Whitecaps",
+     "abbr": "VAN",
+     "detail": ""
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-12T21:00:00-05:00",
+   "watch": "Apple TV",
+   "streaming": "Apple TV",
+   "coverage_type": "Streaming exclusive",
+   "coverage": "Apple TV streaming window.",
+   "venue": "BC Place, Vancouver",
+   "venue_tz": "Pacific Standard Time",
+   "notes": "Western Conference final; the winner reaches MLS Cup.",
+   "blackout": "Apple TV subscription required."
+  },
+  {
+   "id": "ncaam-win-usu",
+   "league": "NCAAM",
+   "label": "NCAAM • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Winthrop Eagles",
+     "abbr": "WIN",
+     "detail": "3–8"
+    },
+    {
+     "name": "Utah State Aggies",
+     "abbr": "USU",
+     "detail": "No. 25 • 9–1"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-12T22:00:00-05:00",
+   "watch": "The CW",
+   "streaming": "TBD",
+   "coverage_type": "National",
+   "coverage": "National The CW window.",
+   "venue": "Dee Glen Smith Spectrum, Logan, Utah",
+   "venue_tz": "Mountain Standard Time",
+   "notes": "No. 25 Utah State at home; 8 p.m. local tip.",
+   "blackout": "No territorial blackout is expected. Local CW carriage varies by affiliate and provider."
+  }
+ ]
+}
