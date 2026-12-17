@@ -1,0 +1,204 @@
+{
+ "date": "2026-12-17",
+ "updated": "2026-12-17T07:56:00-05:00",
+ "dst_note": "Eastern, Central, Mountain and Pacific are on standard time. Arizona matches Mountain time; Hawaii is five hours behind Eastern. Venue timezones are listed on every card.",
+ "light_day_note": "Light Thursday: Thursday Night Football, one NHL national stream and three ranked men’s basketball home games.",
+ "headlines": [
+  "49ers at Chargers, Thursday Night Football (8:15 PM ET, Prime Video)",
+  "Maple Leafs at Devils (7:30 PM ET, ESPN+)",
+  "Grambling at No. 6 Duke (8:00 PM ET, ACC Network)"
+ ],
+ "leagues": [
+  {
+   "key": "NFL",
+   "name": "NFL",
+   "subtitle": "Week 15",
+   "note": "Thursday Night Football"
+  },
+  {
+   "key": "NHL",
+   "name": "NHL",
+   "subtitle": "Regular season",
+   "note": "ESPN+ national stream"
+  },
+  {
+   "key": "NCAAM",
+   "name": "Men's College Basketball",
+   "subtitle": "Regular season",
+   "note": "AP Top 25 teams on national TV"
+  }
+ ],
+ "footer_note": "Five qualifying events fall inside Thursday’s Eastern calendar day. Regional NHL and NBA games, NBA TV games, and ranked college basketball games streaming only on ESPN+, SECN+, ACCNX or B1G+ are excluded.",
+ "sources": [
+  {
+   "label": "ESPN NFL scoreboard",
+   "url": "https://www.espn.com/nfl/scoreboard/_/week/15/year/2026/seasontype/2"
+  },
+  {
+   "label": "NHL schedule API",
+   "url": "https://api-web.nhle.com/v1/schedule/2026-12-17"
+  },
+  {
+   "label": "ESPN men's college basketball scoreboard",
+   "url": "https://www.espn.com/mens-college-basketball/scoreboard/_/date/20261217"
+  },
+  {
+   "label": "ESPN women's college basketball scoreboard",
+   "url": "https://www.espn.com/womens-college-basketball/scoreboard/_/date/20261217"
+  },
+  {
+   "label": "ESPN NBA scoreboard",
+   "url": "https://www.espn.com/nba/scoreboard/_/date/20261217"
+  }
+ ],
+ "events": [
+  {
+   "id": "ncaam-msm-neb",
+   "league": "NCAAM",
+   "label": "NCAAM • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Mount St. Mary's Mountaineers",
+     "abbr": "MSM",
+     "detail": "3–8"
+    },
+    {
+     "name": "Nebraska Cornhuskers",
+     "abbr": "NEB",
+     "detail": "No. 21 • 10–1"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-17T19:00:00-05:00",
+   "watch": "BTN",
+   "streaming": "FOX One",
+   "coverage_type": "National",
+   "coverage": "National BTN window.",
+   "venue": "Pinnacle Bank Arena, Lincoln, Neb.",
+   "venue_tz": "Central Standard Time",
+   "notes": "No. 21 Nebraska at home; 6 p.m. local tip.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaam-hc-tam",
+   "league": "NCAAM",
+   "label": "NCAAM • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Holy Cross Crusaders",
+     "abbr": "HC",
+     "detail": "3–9"
+    },
+    {
+     "name": "Texas A&M Aggies",
+     "abbr": "TA&M",
+     "detail": "No. 23 • 10–1"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-17T19:00:00-05:00",
+   "watch": "SEC Network",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National SEC Network window.",
+   "venue": "Reed Arena, College Station, Texas",
+   "venue_tz": "Central Standard Time",
+   "notes": "No. 23 Texas A&M at home; 6 p.m. local tip.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "nhl-tor-nj",
+   "league": "NHL",
+   "label": "NHL • Regular season",
+   "flags": [
+    "ESPN+ • Hulu"
+   ],
+   "competitors": [
+    {
+     "name": "Toronto Maple Leafs",
+     "abbr": "TOR",
+     "detail": "12–17–6",
+     "logo": "nhl/tor"
+    },
+    {
+     "name": "New Jersey Devils",
+     "abbr": "NJ",
+     "detail": "25–9–0",
+     "logo": "nhl/nj"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-17T19:30:00-05:00",
+   "watch": "ESPN+ • Hulu • Disney+",
+   "streaming": "ESPN+",
+   "coverage_type": "Streaming exclusive",
+   "coverage": "National U.S. streaming window; no national TV broadcast is listed.",
+   "venue": "Prudential Center, Newark, N.J.",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "New Jersey brings a 25–9–0 record into the night.",
+   "blackout": "Streaming subscription required. Local team-network availability varies by market."
+  },
+  {
+   "id": "ncaam-gram-duke",
+   "league": "NCAAM",
+   "label": "NCAAM • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Grambling Tigers",
+     "abbr": "GRAM",
+     "detail": "6–5"
+    },
+    {
+     "name": "Duke Blue Devils",
+     "abbr": "DUKE",
+     "detail": "No. 6 • 9–2"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-17T20:00:00-05:00",
+   "watch": "ACC Network",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National ACC Network window.",
+   "venue": "Cameron Indoor Stadium, Durham, N.C.",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "No. 6 Duke at home.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "nfl-sf-lac",
+   "league": "NFL",
+   "label": "NFL • Week 15",
+   "flags": [
+    "Thursday Night Football"
+   ],
+   "competitors": [
+    {
+     "name": "San Francisco 49ers",
+     "abbr": "SF",
+     "detail": "12–1",
+     "logo": "nfl/sf"
+    },
+    {
+     "name": "Los Angeles Chargers",
+     "abbr": "LAC",
+     "detail": "2–11",
+     "logo": "nfl/lac"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-17T20:15:00-05:00",
+   "watch": "Prime Video",
+   "streaming": "Prime Video",
+   "coverage_type": "Streaming exclusive",
+   "coverage": "National Prime Video window.",
+   "venue": "SoFi Stadium, Inglewood, Calif.",
+   "venue_tz": "Pacific Standard Time",
+   "notes": "San Francisco, 12–1, opens Week 15; 5:15 p.m. local kickoff.",
+   "blackout": "Prime Video subscription required; local broadcast availability in the team markets may vary. NFL+ restrictions may apply."
+  }
+ ]
+}

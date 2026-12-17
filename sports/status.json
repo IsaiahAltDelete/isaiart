@@ -1,10 +1,11 @@
 {
-  "date": "2026-12-14",
-  "updated": "2026-12-14T07:55:00-05:00",
-  "events": 2,
+  "date": "2026-12-17",
+  "updated": "2026-12-17T07:56:00-05:00",
+  "events": 5,
   "headlines": [
-    "Steelers at Jaguars, Monday Night Football (8:15 PM ET, ESPN)",
-    "76ers at Magic (7:00 PM ET, NBCSN)"
+    "49ers at Chargers, Thursday Night Football (8:15 PM ET, Prime Video)",
+    "Maple Leafs at Devils (7:30 PM ET, ESPN+)",
+    "Grambling at No. 6 Duke (8:00 PM ET, ACC Network)"
   ],
   "template": "2026-09-29.1"
 }
