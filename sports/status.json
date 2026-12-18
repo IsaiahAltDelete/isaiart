@@ -1,11 +1,11 @@
 {
-  "date": "2026-12-17",
-  "updated": "2026-12-17T07:56:00-05:00",
-  "events": 5,
+  "date": "2026-12-18",
+  "updated": "2026-12-18T07:56:00-05:00",
+  "events": 10,
   "headlines": [
-    "49ers at Chargers, Thursday Night Football (8:15 PM ET, Prime Video)",
-    "Maple Leafs at Devils (7:30 PM ET, ESPN+)",
-    "Grambling at No. 6 Duke (8:00 PM ET, ACC Network)"
+    "Indiana at BYU, College Football Playoff first round (8:00 PM ET, ESPN)",
+    "New England at Vancouver, MLS Cup (9:00 PM ET, FOX)",
+    "Cincinnati vs. No. 13 Alabama, Gasparilla Bowl (2:30 PM ET, ESPN)"
   ],
   "template": "2026-09-29.1"
 }

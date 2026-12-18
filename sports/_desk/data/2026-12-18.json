@@ -1,0 +1,374 @@
+{
+ "date": "2026-12-18",
+ "updated": "2026-12-18T07:56:00-05:00",
+ "dst_note": "Eastern, Central, Mountain and Pacific are on standard time. Arizona matches Mountain time; Hawaii is five hours behind Eastern. Venue timezones are listed on every card.",
+ "light_day_note": "",
+ "headlines": [
+  "Indiana at BYU, College Football Playoff first round (8:00 PM ET, ESPN)",
+  "New England at Vancouver, MLS Cup (9:00 PM ET, FOX)",
+  "Cincinnati vs. No. 13 Alabama, Gasparilla Bowl (2:30 PM ET, ESPN)"
+ ],
+ "leagues": [
+  {
+   "key": "NCAAF",
+   "name": "College Football",
+   "subtitle": "Postseason",
+   "note": "CFP first round and two bowl games"
+  },
+  {
+   "key": "MLS",
+   "name": "MLS",
+   "subtitle": "MLS Cup",
+   "note": "Final at BC Place"
+  },
+  {
+   "key": "NBA",
+   "name": "NBA",
+   "subtitle": "Regular season",
+   "note": "Prime Video"
+  },
+  {
+   "key": "NHL",
+   "name": "NHL",
+   "subtitle": "Regular season",
+   "note": "ESPN+ national stream"
+  },
+  {
+   "key": "NCAAM",
+   "name": "Men's College Basketball",
+   "subtitle": "Regular season",
+   "note": "AP Top 25 teams on national TV"
+  },
+  {
+   "key": "NCAAW",
+   "name": "Women's College Basketball",
+   "subtitle": "Regular season",
+   "note": "AP Top 25 teams on national TV"
+  }
+ ],
+ "footer_note": "Ten qualifying events fall inside Friday’s Eastern calendar day. Regional NHL and NBA games, NHL Network games, and ranked college basketball games streaming only on ESPN+, SECN+, ACCNX or B1G+ are excluded. College football ranks are AP ranks; CFP seeds are in the notes.",
+ "sources": [
+  {
+   "label": "ESPN college football scoreboard",
+   "url": "https://www.espn.com/college-football/scoreboard/_/date/20261218"
+  },
+  {
+   "label": "ESPN MLS scoreboard",
+   "url": "https://www.espn.com/soccer/scoreboard/_/league/usa.1/date/20261218"
+  },
+  {
+   "label": "ESPN NBA scoreboard",
+   "url": "https://www.espn.com/nba/scoreboard/_/date/20261218"
+  },
+  {
+   "label": "NHL schedule API",
+   "url": "https://api-web.nhle.com/v1/schedule/2026-12-18"
+  },
+  {
+   "label": "ESPN men's college basketball scoreboard",
+   "url": "https://www.espn.com/mens-college-basketball/scoreboard/_/date/20261218"
+  },
+  {
+   "label": "ESPN women's college basketball scoreboard",
+   "url": "https://www.espn.com/womens-college-basketball/scoreboard/_/date/20261218"
+  }
+ ],
+ "events": [
+  {
+   "id": "ncaaf-conn-fau",
+   "league": "NCAAF",
+   "label": "NCAAF • Bowl season",
+   "flags": [
+    "Boca Raton Bowl"
+   ],
+   "competitors": [
+    {
+     "name": "UConn Huskies",
+     "abbr": "CONN",
+     "detail": "7–5"
+    },
+    {
+     "name": "Florida Atlantic Owls",
+     "abbr": "FAU",
+     "detail": "8–4"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-18T11:00:00-05:00",
+   "watch": "ESPN",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National ESPN window.",
+   "venue": "Flagler Credit Union Stadium, Boca Raton, Fla.",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "Bowl game on Florida Atlantic’s home field.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaaf-cin-ala",
+   "league": "NCAAF",
+   "label": "NCAAF • Bowl season",
+   "flags": [
+    "Gasparilla Bowl"
+   ],
+   "competitors": [
+    {
+     "name": "Cincinnati Bearcats",
+     "abbr": "CIN",
+     "detail": "6–6"
+    },
+    {
+     "name": "Alabama Crimson Tide",
+     "abbr": "ALA",
+     "detail": "No. 13 • 9–3"
+    }
+   ],
+   "separator": "vs.",
+   "start": "2026-12-18T14:30:00-05:00",
+   "watch": "ESPN",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National ESPN window.",
+   "venue": "Raymond James Stadium, Tampa, Fla.",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "Neutral site; Alabama is the designated home team. AP rank shown.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaam-miz-iu",
+   "league": "NCAAM",
+   "label": "NCAAM • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Missouri Tigers",
+     "abbr": "MIZ",
+     "detail": "7–4"
+    },
+    {
+     "name": "Indiana Hoosiers",
+     "abbr": "IU",
+     "detail": "No. 13 • 12–0"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-18T17:30:00-05:00",
+   "watch": "FS1",
+   "streaming": "FOX One",
+   "coverage_type": "National",
+   "coverage": "National FS1 window.",
+   "venue": "Simon Skjodt Assembly Hall, Bloomington, Ind.",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "Unbeaten No. 13 Indiana at home.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaam-gcu-fla",
+   "league": "NCAAM",
+   "label": "NCAAM • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Grand Canyon Lopes",
+     "abbr": "GCU",
+     "detail": "10–1"
+    },
+    {
+     "name": "Florida Gators",
+     "abbr": "FLA",
+     "detail": "No. 7 • 9–2"
+    }
+   ],
+   "separator": "vs.",
+   "start": "2026-12-18T18:00:00-05:00",
+   "watch": "ESPNU",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National ESPNU window.",
+   "venue": "VyStar Veterans Memorial Arena, Jacksonville, Fla.",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "Neutral site; Florida is the designated home team.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaaw-bay-tenn",
+   "league": "NCAAW",
+   "label": "NCAAW • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Baylor Bears",
+     "abbr": "BAY",
+     "detail": "No. 24 • 11–1"
+    },
+    {
+     "name": "Tennessee Lady Volunteers",
+     "abbr": "TENN",
+     "detail": "11–3"
+    }
+   ],
+   "separator": "vs.",
+   "start": "2026-12-18T18:00:00-05:00",
+   "watch": "ESPN2",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National ESPN2 window.",
+   "venue": "Bridgestone Arena, Nashville",
+   "venue_tz": "Central Standard Time",
+   "notes": "Neutral site; Tennessee is the designated home team. 5 p.m. local tip.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "nba-gs-tor",
+   "league": "NBA",
+   "label": "NBA • Regular season",
+   "flags": [
+    "Prime Video"
+   ],
+   "competitors": [
+    {
+     "name": "Golden State Warriors",
+     "abbr": "GS",
+     "detail": "14–12",
+     "logo": "nba/gs"
+    },
+    {
+     "name": "Toronto Raptors",
+     "abbr": "TOR",
+     "detail": "10–16",
+     "logo": "nba/tor"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-18T19:00:00-05:00",
+   "watch": "Prime Video",
+   "streaming": "Prime Video",
+   "coverage_type": "Streaming exclusive",
+   "coverage": "National Prime Video window.",
+   "venue": "Scotiabank Arena, Toronto",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "Golden State brings a 14–12 record to Toronto.",
+   "blackout": "Prime Video subscription required; local team-network availability varies by market."
+  },
+  {
+   "id": "nhl-mtl-buf",
+   "league": "NHL",
+   "label": "NHL • Regular season",
+   "flags": [
+    "ESPN+ • Hulu"
+   ],
+   "competitors": [
+    {
+     "name": "Montreal Canadiens",
+     "abbr": "MTL",
+     "detail": "17–12–6",
+     "logo": "nhl/mtl"
+    },
+    {
+     "name": "Buffalo Sabres",
+     "abbr": "BUF",
+     "detail": "16–13–5",
+     "logo": "nhl/buf"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-18T19:30:00-05:00",
+   "watch": "ESPN+ • Hulu • Disney+",
+   "streaming": "ESPN+",
+   "coverage_type": "Streaming exclusive",
+   "coverage": "National U.S. streaming window; no national TV broadcast is listed.",
+   "venue": "KeyBank Center, Buffalo, N.Y.",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "Atlantic Division rivals.",
+   "blackout": "Streaming subscription required. Local team-network availability varies by market."
+  },
+  {
+   "id": "ncaaf-iu-byu",
+   "league": "NCAAF",
+   "label": "NCAAF • Postseason",
+   "flags": [
+    "College Football Playoff • First Round"
+   ],
+   "competitors": [
+    {
+     "name": "Indiana Hoosiers",
+     "abbr": "IU",
+     "detail": "No. 8 • 11–2"
+    },
+    {
+     "name": "BYU Cougars",
+     "abbr": "BYU",
+     "detail": "No. 10 • 10–2"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-18T20:00:00-05:00",
+   "watch": "ESPN",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National ESPN window.",
+   "venue": "LaVell Edwards Stadium, Provo, Utah",
+   "venue_tz": "Mountain Standard Time",
+   "notes": "CFP first-round game on campus: No. 8 seed BYU hosts No. 9 seed Indiana. AP ranks shown; 6 p.m. local kickoff.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaaw-bel-van",
+   "league": "NCAAW",
+   "label": "NCAAW • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Belmont Bruins",
+     "abbr": "BEL",
+     "detail": "4–7"
+    },
+    {
+     "name": "Vanderbilt Commodores",
+     "abbr": "VAN",
+     "detail": "No. 14 • 10–2"
+    }
+   ],
+   "separator": "vs.",
+   "start": "2026-12-18T20:30:00-05:00",
+   "watch": "ESPNU",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National ESPNU window.",
+   "venue": "Bridgestone Arena, Nashville",
+   "venue_tz": "Central Standard Time",
+   "notes": "Neutral site; Vanderbilt is the designated home team. 7:30 p.m. local tip.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "mls-ne-van",
+   "league": "MLS",
+   "label": "MLS • MLS Cup",
+   "flags": [
+    "MLS Cup"
+   ],
+   "competitors": [
+    {
+     "name": "New England Revolution",
+     "abbr": "NE",
+     "detail": ""
+    },
+    {
+     "name": "Vancouver Whitecaps",
+     "abbr": "VAN",
+     "detail": ""
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-18T21:00:00-05:00",
+   "watch": "FOX • Apple TV",
+   "streaming": "Apple TV",
+   "coverage_type": "National",
+   "coverage": "National FOX window; also on Apple TV.",
+   "venue": "BC Place, Vancouver",
+   "venue_tz": "Pacific Standard Time",
+   "notes": "MLS Cup final; 6 p.m. local kickoff.",
+   "blackout": "No territorial blackout is expected. Local FOX carriage varies by affiliate and provider; Apple TV subscription required for streaming."
+  }
+ ]
+}
