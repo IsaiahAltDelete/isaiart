@@ -1,11 +1,11 @@
 {
-  "date": "2026-12-18",
-  "updated": "2026-12-18T07:56:00-05:00",
-  "events": 10,
+  "date": "2026-12-19",
+  "updated": "2026-12-19T07:56:00-05:00",
+  "events": 20,
   "headlines": [
-    "Indiana at BYU, College Football Playoff first round (8:00 PM ET, ESPN)",
-    "New England at Vancouver, MLS Cup (9:00 PM ET, FOX)",
-    "Cincinnati vs. No. 13 Alabama, Gasparilla Bowl (2:30 PM ET, ESPN)"
+    "Bears at Bills (8:20 PM ET, CBS)",
+    "Texas Tech at Miami, College Football Playoff first round (7:30 PM ET, TNT)",
+    "No. 1 South Carolina vs. No. 10 UCLA, women\u2019s basketball (8:30 PM ET, ESPN)"
   ],
   "template": "2026-09-29.1"
 }

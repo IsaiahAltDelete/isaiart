@@ -1,0 +1,648 @@
+{
+ "date": "2026-12-19",
+ "updated": "2026-12-19T07:56:00-05:00",
+ "dst_note": "Eastern, Central, Mountain and Pacific are on standard time. Arizona matches Mountain time; Hawaii is five hours behind Eastern. Venue timezones are listed on every card.",
+ "light_day_note": "",
+ "headlines": [
+  "Bears at Bills (8:20 PM ET, CBS)",
+  "Texas Tech at Miami, College Football Playoff first round (7:30 PM ET, TNT)",
+  "No. 1 South Carolina vs. No. 10 UCLA, women’s basketball (8:30 PM ET, ESPN)"
+ ],
+ "leagues": [
+  {
+   "key": "NCAAF",
+   "name": "College Football",
+   "subtitle": "Postseason",
+   "note": "Three CFP first-round games and two FCS semifinals"
+  },
+  {
+   "key": "NFL",
+   "name": "NFL",
+   "subtitle": "Week 16",
+   "note": "Saturday doubleheader"
+  },
+  {
+   "key": "NCAAM",
+   "name": "Men's College Basketball",
+   "subtitle": "Regular season",
+   "note": "AP Top 25 teams on national TV and Peacock"
+  },
+  {
+   "key": "NCAAW",
+   "name": "Women's College Basketball",
+   "subtitle": "Regular season",
+   "note": "AP Top 25 teams on national TV"
+  }
+ ],
+ "footer_note": "Twenty qualifying events fall inside Saturday’s Eastern calendar day. Regional NHL and NBA games, NBA TV and NHL Network games, and ranked college basketball games streaming only on ESPN+, SECN+, ACCNX or B1G+ are excluded. College football ranks are AP ranks; CFP seeds are in the notes.",
+ "sources": [
+  {
+   "label": "ESPN NFL scoreboard",
+   "url": "https://www.espn.com/nfl/scoreboard/_/week/16/year/2026/seasontype/2"
+  },
+  {
+   "label": "ESPN college football scoreboard",
+   "url": "https://www.espn.com/college-football/scoreboard/_/date/20261219"
+  },
+  {
+   "label": "ESPN men's college basketball scoreboard",
+   "url": "https://www.espn.com/mens-college-basketball/scoreboard/_/date/20261219"
+  },
+  {
+   "label": "ESPN women's college basketball scoreboard",
+   "url": "https://www.espn.com/womens-college-basketball/scoreboard/_/date/20261219"
+  },
+  {
+   "label": "ESPN NBA scoreboard",
+   "url": "https://www.espn.com/nba/scoreboard/_/date/20261219"
+  },
+  {
+   "label": "NHL schedule API",
+   "url": "https://api-web.nhle.com/v1/schedule/2026-12-19"
+  }
+ ],
+ "events": [
+  {
+   "id": "ncaaf-iowa-tenn",
+   "league": "NCAAF",
+   "label": "NCAAF • Postseason",
+   "flags": [
+    "College Football Playoff • First Round"
+   ],
+   "competitors": [
+    {
+     "name": "Iowa Hawkeyes",
+     "abbr": "IOWA",
+     "detail": "No. 11 • 10–2"
+    },
+    {
+     "name": "Tennessee Volunteers",
+     "abbr": "TENN",
+     "detail": "No. 7 • 10–2"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-19T12:00:00-05:00",
+   "watch": "ABC • ESPN",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National ABC and ESPN window.",
+   "venue": "Neyland Stadium, Knoxville, Tenn.",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "No. 6 seed Tennessee hosts No. 11 seed Iowa. AP ranks shown.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaam-ku-osu",
+   "league": "NCAAM",
+   "label": "NCAAM • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Kansas Jayhawks",
+     "abbr": "KU",
+     "detail": "No. 12 • 9–2"
+    },
+    {
+     "name": "Ohio State Buckeyes",
+     "abbr": "OSU",
+     "detail": "7–5"
+    }
+   ],
+   "separator": "vs.",
+   "start": "2026-12-19T12:00:00-05:00",
+   "watch": "CBS",
+   "streaming": "Paramount+",
+   "coverage_type": "National",
+   "coverage": "National CBS window.",
+   "venue": "Madison Square Garden, New York",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "Neutral site; Ohio State is the designated home team.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaaf-bois-tex",
+   "league": "NCAAF",
+   "label": "NCAAF • Postseason",
+   "flags": [
+    "College Football Playoff • First Round"
+   ],
+   "competitors": [
+    {
+     "name": "Boise State Broncos",
+     "abbr": "BOIS",
+     "detail": "No. 21 • 11–2"
+    },
+    {
+     "name": "Texas Longhorns",
+     "abbr": "TEX",
+     "detail": "No. 5 • 10–3"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-19T15:30:00-05:00",
+   "watch": "TNT",
+   "streaming": "HBO Max",
+   "coverage_type": "National",
+   "coverage": "National TNT window.",
+   "venue": "DKR-Texas Memorial Stadium, Austin, Texas",
+   "venue_tz": "Central Standard Time",
+   "notes": "No. 5 seed Texas hosts No. 12 seed Boise State. AP ranks shown; 2:30 p.m. local kickoff.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaam-wvu-wake",
+   "league": "NCAAM",
+   "label": "NCAAM • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "West Virginia Mountaineers",
+     "abbr": "WVU",
+     "detail": "No. 22 • 10–2"
+    },
+    {
+     "name": "Wake Forest Demon Deacons",
+     "abbr": "WAKE",
+     "detail": "9–3"
+    }
+   ],
+   "separator": "vs.",
+   "start": "2026-12-19T15:45:00-05:00",
+   "watch": "ESPN2",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National ESPN2 window.",
+   "venue": "First Horizon Coliseum, Greensboro, N.C.",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "Neutral site; Wake Forest is the designated home team.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaaf-sdak-sdst",
+   "league": "NCAAF",
+   "label": "NCAAF • FCS",
+   "flags": [
+    "FCS Playoffs • Semifinal"
+   ],
+   "competitors": [
+    {
+     "name": "South Dakota Coyotes",
+     "abbr": "SDAK",
+     "detail": "11–3"
+    },
+    {
+     "name": "South Dakota State Jackrabbits",
+     "abbr": "SDST",
+     "detail": "12–2"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-19T16:00:00-05:00",
+   "watch": "ABC",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National ABC window.",
+   "venue": "Dana J. Dykhouse Stadium, Brookings, S.D.",
+   "venue_tz": "Central Standard Time",
+   "notes": "In-state rivals in the FCS semifinals; 3 p.m. local kickoff.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaam-quin-ucla",
+   "league": "NCAAM",
+   "label": "NCAAM • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Quinnipiac Bobcats",
+     "abbr": "QUIN",
+     "detail": "4–7"
+    },
+    {
+     "name": "UCLA Bruins",
+     "abbr": "UCLA",
+     "detail": "No. 9 • 10–1"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-19T16:30:00-05:00",
+   "watch": "NBCSN",
+   "streaming": "Peacock",
+   "coverage_type": "National",
+   "coverage": "National NBCSN window.",
+   "venue": "Pauley Pavilion, Los Angeles",
+   "venue_tz": "Pacific Standard Time",
+   "notes": "No. 9 UCLA at home; 1:30 p.m. local tip.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaam-jax-usc",
+   "league": "NCAAM",
+   "label": "NCAAM • Regular season",
+   "flags": [
+    "Peacock"
+   ],
+   "competitors": [
+    {
+     "name": "Jacksonville Dolphins",
+     "abbr": "JAX",
+     "detail": "4–9"
+    },
+    {
+     "name": "USC Trojans",
+     "abbr": "USC",
+     "detail": "No. 15 • 11–1"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-19T16:30:00-05:00",
+   "watch": "Peacock",
+   "streaming": "Peacock",
+   "coverage_type": "Streaming exclusive",
+   "coverage": "Peacock streaming window; no TV broadcast is listed.",
+   "venue": "Galen Center, Los Angeles",
+   "venue_tz": "Pacific Standard Time",
+   "notes": "No. 15 USC at home; 1:30 p.m. local tip.",
+   "blackout": "Peacock subscription required."
+  },
+  {
+   "id": "nfl-sea-phi",
+   "league": "NFL",
+   "label": "NFL • Week 16",
+   "flags": [
+    "Saturday"
+   ],
+   "competitors": [
+    {
+     "name": "Seattle Seahawks",
+     "abbr": "SEA",
+     "detail": "8–5",
+     "logo": "nfl/sea"
+    },
+    {
+     "name": "Philadelphia Eagles",
+     "abbr": "PHI",
+     "detail": "4–9",
+     "logo": "nfl/phi"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-19T17:00:00-05:00",
+   "watch": "FOX",
+   "streaming": "FOX One",
+   "coverage_type": "National",
+   "coverage": "National FOX Saturday window.",
+   "venue": "Lincoln Financial Field, Philadelphia",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "First of two NFL Saturday games.",
+   "blackout": "No territorial blackout expected for a national window. Local carriage varies by affiliate and provider; NFL+ restrictions may apply."
+  },
+  {
+   "id": "ncaam-gonz-msu",
+   "league": "NCAAM",
+   "label": "NCAAM • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Gonzaga Bulldogs",
+     "abbr": "GONZ",
+     "detail": "7–4"
+    },
+    {
+     "name": "Michigan State Spartans",
+     "abbr": "MSU",
+     "detail": "No. 4 • 10–1"
+    }
+   ],
+   "separator": "vs.",
+   "start": "2026-12-19T17:00:00-05:00",
+   "watch": "CBS",
+   "streaming": "Paramount+",
+   "coverage_type": "National",
+   "coverage": "National CBS window.",
+   "venue": "Acrisure Arena, Palm Springs, Calif.",
+   "venue_tz": "Pacific Standard Time",
+   "notes": "Neutral site; Michigan State is the designated home team. 2 p.m. local tip.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaaw-tex-duke",
+   "league": "NCAAW",
+   "label": "NCAAW • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Texas Longhorns",
+     "abbr": "TEX",
+     "detail": "No. 3 • 13–0"
+    },
+    {
+     "name": "Duke Blue Devils",
+     "abbr": "DUKE",
+     "detail": "No. 16 • 7–3"
+    }
+   ],
+   "separator": "vs.",
+   "start": "2026-12-19T18:00:00-05:00",
+   "watch": "ESPN2",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National ESPN2 window.",
+   "venue": "Michelob ULTRA Arena, Las Vegas",
+   "venue_tz": "Pacific Standard Time",
+   "notes": "Neutral site; Duke is the designated home team. 3 p.m. local tip.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaam-ark-ariz",
+   "league": "NCAAM",
+   "label": "NCAAM • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Arkansas Razorbacks",
+     "abbr": "ARK",
+     "detail": "8–3"
+    },
+    {
+     "name": "Arizona Wildcats",
+     "abbr": "ARIZ",
+     "detail": "No. 11 • 9–2"
+    }
+   ],
+   "separator": "vs.",
+   "start": "2026-12-19T18:30:00-05:00",
+   "watch": "ESPN",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National ESPN window.",
+   "venue": "Mortgage Matchup Center, Phoenix",
+   "venue_tz": "Mountain Standard Time (Arizona)",
+   "notes": "Neutral site; Arizona is the designated home team. 4:30 p.m. local tip.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaam-ncsu-miss",
+   "league": "NCAAM",
+   "label": "NCAAM • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "NC State Wolfpack",
+     "abbr": "NCSU",
+     "detail": "9–3"
+    },
+    {
+     "name": "Ole Miss Rebels",
+     "abbr": "MISS",
+     "detail": "No. 20 • 10–1"
+    }
+   ],
+   "separator": "vs.",
+   "start": "2026-12-19T19:00:00-05:00",
+   "watch": "ESPNU",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National ESPNU window.",
+   "venue": "Mississippi Coliseum, Jackson, Miss.",
+   "venue_tz": "Central Standard Time",
+   "notes": "Neutral site; Ole Miss is the designated home team. 6 p.m. local tip.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaaf-ttu-mia",
+   "league": "NCAAF",
+   "label": "NCAAF • Postseason",
+   "flags": [
+    "College Football Playoff • First Round"
+   ],
+   "competitors": [
+    {
+     "name": "Texas Tech Red Raiders",
+     "abbr": "TTU",
+     "detail": "No. 9 • 11–2"
+    },
+    {
+     "name": "Miami Hurricanes",
+     "abbr": "MIA",
+     "detail": "No. 6 • 11–2"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-19T19:30:00-05:00",
+   "watch": "TNT",
+   "streaming": "HBO Max",
+   "coverage_type": "National",
+   "coverage": "National TNT window.",
+   "venue": "Hard Rock Stadium, Miami Gardens, Fla.",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "No. 7 seed Miami hosts No. 10 seed Texas Tech. AP ranks shown.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaaf-sfa-mtst",
+   "league": "NCAAF",
+   "label": "NCAAF • FCS",
+   "flags": [
+    "FCS Playoffs • Semifinal"
+   ],
+   "competitors": [
+    {
+     "name": "Stephen F. Austin Lumberjacks",
+     "abbr": "SFA",
+     "detail": "13–1"
+    },
+    {
+     "name": "Montana State Bobcats",
+     "abbr": "MTST",
+     "detail": "13–1"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-19T20:00:00-05:00",
+   "watch": "ESPN2",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National ESPN2 window.",
+   "venue": "Bobcat Stadium, Bozeman, Mont.",
+   "venue_tz": "Mountain Standard Time",
+   "notes": "Two 13–1 teams in the FCS semifinals; 6 p.m. local kickoff.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "nfl-chi-buf",
+   "league": "NFL",
+   "label": "NFL • Week 16",
+   "flags": [
+    "Saturday night"
+   ],
+   "competitors": [
+    {
+     "name": "Chicago Bears",
+     "abbr": "CHI",
+     "detail": "11–2",
+     "logo": "nfl/chi"
+    },
+    {
+     "name": "Buffalo Bills",
+     "abbr": "BUF",
+     "detail": "11–2",
+     "logo": "nfl/buf"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-19T20:20:00-05:00",
+   "watch": "CBS",
+   "streaming": "Paramount+",
+   "coverage_type": "National",
+   "coverage": "National CBS Saturday window.",
+   "venue": "Highmark Stadium, Orchard Park, N.Y.",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "Two 11–2 teams meet in prime time.",
+   "blackout": "No territorial blackout expected for a national window. Local carriage varies by affiliate and provider; NFL+ restrictions may apply."
+  },
+  {
+   "id": "ncaam-dep-sju",
+   "league": "NCAAM",
+   "label": "NCAAM • Regular season",
+   "flags": [
+    "Peacock"
+   ],
+   "competitors": [
+    {
+     "name": "DePaul Blue Demons",
+     "abbr": "DEP",
+     "detail": "8–3"
+    },
+    {
+     "name": "St. John's Red Storm",
+     "abbr": "SJU",
+     "detail": "No. 14 • 10–2"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-19T20:30:00-05:00",
+   "watch": "Peacock",
+   "streaming": "Peacock",
+   "coverage_type": "Streaming exclusive",
+   "coverage": "Peacock streaming window; no TV broadcast is listed.",
+   "venue": "Madison Square Garden, New York",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "No. 14 St. John’s hosts DePaul at the Garden.",
+   "blackout": "Peacock subscription required."
+  },
+  {
+   "id": "ncaam-usu-tlsa",
+   "league": "NCAAM",
+   "label": "NCAAM • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Utah State Aggies",
+     "abbr": "USU",
+     "detail": "No. 18 • 10–1"
+    },
+    {
+     "name": "Tulsa Golden Hurricane",
+     "abbr": "TLSA",
+     "detail": "9–3"
+    }
+   ],
+   "separator": "vs.",
+   "start": "2026-12-19T20:30:00-05:00",
+   "watch": "CBSSN",
+   "streaming": "TBD",
+   "coverage_type": "National",
+   "coverage": "National CBS Sports Network window.",
+   "venue": "Fifth Third Arena, Frisco, Texas",
+   "venue_tz": "Central Standard Time",
+   "notes": "Neutral site; Tulsa is the designated home team. 7:30 p.m. local tip.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaaw-sc-ucla",
+   "league": "NCAAW",
+   "label": "NCAAW • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "South Carolina Gamecocks",
+     "abbr": "SC",
+     "detail": "No. 1 • 13–0"
+    },
+    {
+     "name": "UCLA Bruins",
+     "abbr": "UCLA",
+     "detail": "No. 10 • 10–1"
+    }
+   ],
+   "separator": "vs.",
+   "start": "2026-12-19T20:30:00-05:00",
+   "watch": "ESPN",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National ESPN window.",
+   "venue": "Michelob ULTRA Arena, Las Vegas",
+   "venue_tz": "Pacific Standard Time",
+   "notes": "Neutral site; UCLA is the designated home team. 5:30 p.m. local tip.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaam-byu-sdsu",
+   "league": "NCAAM",
+   "label": "NCAAM • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "BYU Cougars",
+     "abbr": "BYU",
+     "detail": "No. 24 • 10–2"
+    },
+    {
+     "name": "San Diego State Aztecs",
+     "abbr": "SDSU",
+     "detail": "8–2"
+    }
+   ],
+   "separator": "vs.",
+   "start": "2026-12-19T22:00:00-05:00",
+   "watch": "USA Net",
+   "streaming": "TBD",
+   "coverage_type": "National",
+   "coverage": "National USA Network window.",
+   "venue": "Acrisure Arena, Palm Springs, Calif.",
+   "venue_tz": "Pacific Standard Time",
+   "notes": "Neutral site; San Diego State is the designated home team. 7 p.m. local tip.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaaw-usc-nd",
+   "league": "NCAAW",
+   "label": "NCAAW • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "USC Trojans",
+     "abbr": "USC",
+     "detail": "No. 4 • 11–1"
+    },
+    {
+     "name": "Notre Dame Fighting Irish",
+     "abbr": "ND",
+     "detail": "No. 5 • 11–0"
+    }
+   ],
+   "separator": "vs.",
+   "start": "2026-12-19T23:00:00-05:00",
+   "watch": "ESPN",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National ESPN window.",
+   "venue": "Michelob ULTRA Arena, Las Vegas",
+   "venue_tz": "Pacific Standard Time",
+   "notes": "Neutral site; Notre Dame is the designated home team. 8 p.m. local tip.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  }
+ ]
+}
