@@ -1,11 +1,11 @@
 {
-  "date": "2026-12-19",
-  "updated": "2026-12-19T07:56:00-05:00",
-  "events": 20,
+  "date": "2026-12-20",
+  "updated": "2026-12-20T07:56:00-05:00",
+  "events": 25,
   "headlines": [
-    "Bears at Bills (8:20 PM ET, CBS)",
-    "Texas Tech at Miami, College Football Playoff first round (7:30 PM ET, TNT)",
-    "No. 1 South Carolina vs. No. 10 UCLA, women\u2019s basketball (8:30 PM ET, ESPN)"
+    "Lions at Vikings, Sunday Night Football (8:20 PM ET, NBC)",
+    "No. 5 Notre Dame vs. No. 1 South Carolina, women\u2019s basketball (7:30 PM ET, ESPN)",
+    "No. 16 UConn vs. No. 10 Virginia, men\u2019s basketball (3:00 PM ET, ESPN)"
   ],
   "template": "2026-09-29.1"
 }
