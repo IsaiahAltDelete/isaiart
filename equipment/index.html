@@ -78,18 +78,20 @@ canvas#stage.drag { cursor: grabbing; }
 .empty { position: fixed; z-index: 3; top: 50%; left: 0; right: 0; text-align: center; color: var(--ink-2); font-size: 14px; display: none; }
 .empty.on { display: block; }
 
-/* Hover label: pops out under the device the pointer is on. */
-.tag {
-  position: fixed; z-index: 3; left: 0; top: 0; pointer-events: none;
-  font-size: 13px; line-height: 1.3; color: var(--paper); background: var(--ink);
-  padding: 5px 9px; white-space: nowrap; text-align: center;
-  opacity: 0; transform: translate(-50%, -4px); transition: opacity .15s var(--ease), transform .15s var(--ease);
+/* Names under the devices, one line of them per row of the grid. The one being pointed at turns black. */
+.names { transition: opacity .2s var(--ease), visibility 0s; }
+.names.off { opacity: 0; visibility: hidden; transition: opacity .12s var(--ease), visibility 0s linear .12s; }
+.names span {
+  position: fixed; z-index: 3; left: 0; top: 0; text-align: center; text-wrap: balance; cursor: pointer;
+  font-size: 13px; line-height: 1.25; color: var(--ink-2); opacity: 0; visibility: hidden;
+  -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
 }
-.tag small { display: block; font-size: 11px; color: rgba(255,255,255,.62); letter-spacing: .04em; }
-.tag.on { opacity: 1; transform: translate(-50%, 0); }
+.names span.on { opacity: 1; visibility: visible; transition: opacity .3s var(--ease); }
+.names b { font-weight: 400; padding: 1px 4px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.names span.hot b { color: var(--paper); background: var(--ink); }
 
-/* Loading line, bottom left; it fades once every model is in. */
-.status { position: fixed; z-index: 3; left: 16px; bottom: 14px; font-size: 12px; color: var(--ink-3); letter-spacing: .04em; transition: opacity .4s; pointer-events: none; }
+/* Loading line, bottom right; it fades once every model is in. */
+.status { position: fixed; z-index: 3; right: 16px; bottom: 14px; font-size: 12px; color: var(--ink-3); letter-spacing: .04em; transition: opacity .4s; pointer-events: none; }
 .status.done { opacity: 0; }
 
 /* The readout. */
@@ -187,8 +189,28 @@ p { margin: 0; }
   .spec .row { grid-template-columns: 8em 1fr; font-size: 13px; }
   .nav .hint { display: none; }
   .play.lift { top: 16px; bottom: auto; }
+  .names span { font-size: 11px; line-height: 1.2; }
+  .names b { padding: 0 2px; }
+  /* the type chips stay on one row and swipe sideways, fading at the edges */
+  .cats {
+    left: 0; right: 0; transform: none; width: auto; max-width: none; padding: 2px 32px 2px 16px;
+    flex-wrap: nowrap; justify-content: safe center; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 16px, #000 calc(100% - 32px), transparent);
+    mask-image: linear-gradient(to right, transparent, #000 16px, #000 calc(100% - 32px), transparent);
+  }
+  .cats::-webkit-scrollbar { display: none; }
+  .cats button { flex: none; padding: 10px 11px; }
+  .x, .play { padding: 12px 14px; }
   .keys { grid-template-columns: 8em 1fr; }
 }
+/* a phone on its side: small names, and pause moves up beside the search so the rows get the height */
+@media (max-height: 500px) {
+  .names span { font-size: 11px; line-height: 1.2; }
+  .names b { padding: 0 2px; }
+  .play { top: 16px; bottom: auto; }
+}
+/* no keyboard, no key names */
+@media (hover: none), (pointer: coarse), (max-width: 760px) { .key { display: none !important; } }
 @media (prefers-reduced-motion: reduce) {
   .panel.open .ln { animation: none; opacity: 1; transform: none; }
   .prompt .cur { animation: none; }
@@ -206,10 +228,10 @@ p { margin: 0; }
 <body>
 <canvas id="stage" tabindex="-1" aria-label="Twenty-nine spinning pieces of Spectrum home equipment. Select one to inspect it."></canvas>
 <nav class="picker" id="picker" aria-label="Inspect a device"></nav>
-<button class="x" id="close" type="button" aria-label="Close readout">[esc] close</button>
-<button class="play" id="play" type="button" aria-pressed="false">[space] pause</button>
+<button class="x" id="close" type="button" aria-label="Close readout"><span class="key">[esc] </span>close</button>
+<button class="play" id="play" type="button" aria-pressed="false"><span class="key">[space] </span><span id="playword">pause</span></button>
 <aside class="panel" id="panel" aria-live="polite"></aside>
-<div class="status" id="status" aria-hidden="true">loading 0/25</div>
+<div class="status" id="status" aria-hidden="true">loading 0/29</div>
 <form class="search" id="search" role="search" onsubmit="return false">
   <label for="q">&gt; find</label>
   <input type="search" id="q" placeholder="modem, remote, SAX2V1S…" autocomplete="off" spellcheck="false" aria-label="Search equipment">
@@ -218,7 +240,7 @@ p { margin: 0; }
 </form>
 <div class="cats" id="cats" role="group" aria-label="Show one type of equipment"></div>
 <div class="empty" id="empty" aria-live="polite">no matches</div>
-<div class="tag" id="tag" aria-hidden="true"></div>
+<div class="names" id="names" aria-hidden="true"></div>
 
 <script type="module">
 import * as THREE from "three";
@@ -838,6 +860,17 @@ for (let k = 0; k < 4; k++) next();
 
 /* ───────────────────────── layout ───────────────────────── */
 
+/* the names open their device too: on a phone they are an easier target than a slim remote */
+const namesEl = document.getElementById("names");
+items.forEach((it, i) => {
+  const el = it.nameEl = document.createElement("span");
+  el.innerHTML = `<b>${it.d.name.replace(/&/g, "&amp;")}</b>`;
+  el.addEventListener("click", () => focus(i));
+  el.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse" && !down) hovered = i; });
+  el.addEventListener("pointerleave", () => { if (!down && hovered === i) hovered = -1; });
+  namesEl.appendChild(el);
+});
+
 let W = 1, H = 1, viewH = 1, viewW = 1, focused = -1, narrow = false;
 function screenToWorld(fx, fy) { return new THREE.Vector3((fx - 0.5) * viewW, (0.5 - fy) * viewH, 0); }
 
@@ -851,27 +884,35 @@ function layout() {
   /* Columns follow the screen's shape: six across a wide screen, fewer as it gets squarer, four on tall phones,
      so 22 devices keep cells close to square. A search re-flows the matches into a smaller grid,
      capped so one result does not fill the screen. */
-  const tall = H / W > 1.5;
-  const maxCols = tall ? 4 : Math.max(4, Math.min(6, Math.round(Math.sqrt(items.length * (W / H) * 0.9))));
+  const tall = H / W > 1.5, short = H <= 500;
+  const maxCols = tall ? 4 : short ? Math.max(4, Math.min(10, Math.floor(W * 0.94 / 76))) : Math.max(4, Math.min(6, Math.round(Math.sqrt(items.length * (W / H) * 0.9))));
   const shown = items.filter((it) => it.match), n = Math.max(1, shown.length);
   const cols = Math.min(maxCols, n), rows = Math.ceil(n / cols);
   const fullRows = Math.ceil(items.length / maxCols);
-  const padX = narrow ? 0.03 : 0.08, padBottom = narrow ? 0.03 : 0.05;
-  const padTop = Math.min(0.24, (catsEl.offsetTop + catsEl.offsetHeight + 12) / H);   // room for the search bar and type chips
+  const padX = narrow || short ? 0.03 : 0.08;
+  /* the pause button sits bottom left: keep clear of it when the last row reaches that far across */
+  const lastLeft = padX + (cols - (n - (rows - 1) * cols)) * (1 - padX * 2) / cols / 2;
+  const padBottom = !short && lastLeft * W < (narrow ? 90 : 150) ? 64 / H : narrow || short ? 0.015 : 0.03;
+  const padTop = Math.min(short ? 0.36 : 0.24, (catsEl.offsetTop + catsEl.offsetHeight + 12) / H);   // room for the search bar and type chips
   const span = (f, k) => (1 - f) / k;
-  const fill = narrow ? 0.72 : 0.62;
+  const fill = narrow ? 0.72 : 0.62, fillH = narrow || short ? 0.92 : 0.86;
   /* cell size of the full grid; search results never get bigger than 1.6x that */
   const fullCw = span(padX * 2, maxCols), fullCh = span(padTop + padBottom, fullRows);
   const cw = span(padX * 2, cols), chh = Math.min(span(padTop + padBottom, rows), fullCh * 1.6);
   const top = padTop + (1 - padTop - padBottom - chh * rows) / 2;
+  /* the names take a strip along the bottom of every cell, as deep as the longest one needs */
+  shown.forEach((it) => { it.nameEl.style.width = cw * W - 4 + "px"; });
+  const nameH = Math.max(0, ...shown.map((it) => it.nameEl.offsetHeight)) / H;
+  const boxH = chh - nameH, fullBoxH = fullCh - nameH;
   shown.forEach((it, i) => {
     const c = i % cols, r = Math.floor(i / cols);
     /* center a short last row */
     const inRow = r === rows - 1 ? n - r * cols : cols, offset = (cols - inRow) * cw / 2;
-    const fx = padX + offset + cw * (c + 0.5), fy = top + chh * (r + 0.5);
-    it.gridPos = screenToWorld(fx, fy);
-    const cap = Math.min((fullCw * 1.6 * viewW * fill) / it.fitW, (fullCh * 1.6 * viewH * fill) / it.fitH);
-    it.gridScl = MASS[it.d.id] * Math.min(cap, (cw * viewW * fill) / it.fitW, (chh * viewH * fill) / it.fitH);
+    const fx = padX + offset + cw * (c + 0.5), y0 = top + chh * r;
+    it.gridPos = screenToWorld(fx, y0 + boxH / 2);
+    it.nameEl.style.transform = `translate(${Math.round((fx - cw / 2) * W + 2)}px, ${Math.round((y0 + boxH) * H)}px)`;
+    const cap = Math.min((fullCw * 1.6 * viewW * fill) / it.fitW, (fullBoxH * 1.6 * viewH * fillH) / it.fitH);
+    it.gridScl = MASS[it.d.id] * Math.min(cap, (cw * viewW * fill) / it.fitW, (boxH * viewH * fillH) / it.fitH);
   });
   items.forEach((it) => { if (!it.match) { it.gridPos = it.gridPos || screenToWorld(0.5, 0.5); it.gridScl = 0.0001; } });
   const focusPos = narrow ? screenToWorld(0.5, 0.2) : screenToWorld(0.3, 0.5);
@@ -881,7 +922,9 @@ function layout() {
 }
 
 function applyTargets() {
+  namesEl.classList.toggle("off", focused >= 0);
   items.forEach((it, i) => {
+    it.nameEl.classList.toggle("on", !!it.ready && it.match);
     if (focused < 0) { it.tPos.copy(it.gridPos); it.tScl = it.ready && it.match ? it.gridScl : 0.0001; }
     else if (i === focused) { it.tPos.copy(it.focusPos).add(pan); it.tScl = it.focusScl * zoom; }
     else { it.tPos.copy(it.gridPos); it.tScl = 0.0001; }
@@ -922,7 +965,7 @@ function renderPanel(i) {
       `<span>drag</span><span>rotate it any way, underneath included</span>` +
       `<span>scroll · pinch</span><span>zoom in on the spot under the pointer</span>` +
       `<span>double-click</span><span>reset the view</span>` +
-      `<span>space</span><span>pause or play the turntable</span>` +
+      `<span class="key">space</span><span class="key">pause or play the turntable</span>` +
     `</div></details>` +
     L("note", "Specs from Spectrum's public support pages. Not affiliated with Spectrum.");
   panel.scrollTop = 0;
@@ -1013,6 +1056,7 @@ CATS.forEach(([k, label]) => {
   b.addEventListener("click", () => {
     cat = k;
     catsEl.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.cat === k)));
+    b.scrollIntoView({ inline: "center", block: "nearest", behavior: reduced ? "auto" : "smooth" });
     setQuery(qEl.value);
   });
   catsEl.appendChild(b);
@@ -1133,7 +1177,7 @@ let paused = false;
 const playEl = document.getElementById("play");
 function setPaused(p) {
   paused = p;
-  playEl.textContent = p ? "[space] play" : "[space] pause";
+  document.getElementById("playword").textContent = p ? "play" : "pause";
   playEl.setAttribute("aria-pressed", String(p));
   const b = panel.querySelector("[data-play]");
   if (b) b.innerHTML = p ? "&#9654; play" : "&#10074;&#10074; pause";
@@ -1142,23 +1186,14 @@ playEl.addEventListener("click", () => setPaused(!paused));
 
 /* ───────────────────────── loop ───────────────────────── */
 
-/* The hover label sits just under the device's footprint, centered on it. */
-const tagEl = document.getElementById("tag"), tagPt = new THREE.Vector3();
+/* the name of the device under the pointer turns black */
 let tagFor = -1;
-function placeTag() {
-  const show = focused < 0 && hovered >= 0 && items[hovered].match && !down;
-  tagEl.classList.toggle("on", show);
-  if (!show) return;
-  const it = items[hovered];
-  if (tagFor !== hovered) {
-    tagFor = hovered;
-    tagEl.innerHTML = `${esc(it.d.name)}<small>${esc(GROUPS[it.d.group])}</small>`;
-  }
-  tagPt.set(it.pos.x, it.pos.y - (it.fitH * it.root.scale.x) / 2, 0).project(camera);
-  const x = (tagPt.x + 1) / 2 * W, y = (1 - tagPt.y) / 2 * H + 10;
-  const half = tagEl.offsetWidth / 2 + 8;
-  tagEl.style.left = Math.min(W - half, Math.max(half, x)) + "px";
-  tagEl.style.top = y + "px";
+function markName() {
+  const h = focused < 0 && !down ? hovered : -1;
+  if (h === tagFor) return;
+  if (tagFor >= 0) items[tagFor].nameEl.classList.remove("hot");
+  if (h >= 0) items[h].nameEl.classList.add("hot");
+  tagFor = h;
 }
 
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1208,12 +1243,13 @@ function frame(now) {
     if (it.strap && it.root.visible) updateStrap(it, dt);
     driveLights(it, now);
   });
-  placeTag();
+  markName();
   renderer.render(scene, camera);
   requestAnimationFrame(frame);
 }
 
 addEventListener("resize", layout);
+document.fonts?.ready.then(layout);   // the names wrap differently once the web font is in
 layout();
 items.forEach((it) => { it.pos.copy(it.tPos); });
 if (LINKED >= 0) {
