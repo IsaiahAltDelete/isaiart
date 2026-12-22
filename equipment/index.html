@@ -90,6 +90,19 @@ canvas#stage.drag { cursor: grabbing; }
 .names b { font-weight: 400; padding: 1px 4px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .names span.hot b { color: var(--paper); background: var(--ink); }
 
+/* The box round a port that has been picked in the readout, with its name beside it. */
+.mark {
+  position: fixed; z-index: 3; left: 0; top: 0; pointer-events: none; opacity: 0; transition: opacity .15s var(--ease);
+  border: 2px solid #2d6bff; border-radius: 5px; box-shadow: 0 0 0 1.5px #fff, inset 0 0 0 1px rgba(255,255,255,.7);
+}
+.mark.round { border-radius: 50%; }
+.mark.on { opacity: 1; transition-duration: .3s; }
+.mark b {
+  position: absolute; left: calc(100% + 7px); top: 50%; transform: translateY(-50%); white-space: nowrap;
+  font: 12px/1 var(--mono); color: var(--paper); background: var(--ink); padding: 4px 6px; box-shadow: 0 0 0 1px #fff;
+}
+.mark.up b { left: 50%; top: auto; bottom: calc(100% + 6px); transform: translateX(-50%); }
+
 /* Loading line, bottom right; it fades once every model is in. */
 .status { position: fixed; z-index: 3; right: 16px; bottom: 14px; font-size: 12px; color: var(--ink-3); letter-spacing: .04em; transition: opacity .4s; pointer-events: none; }
 .status.done { opacity: 0; }
@@ -151,6 +164,8 @@ p { margin: 0; }
 .states button:hover { border-color: var(--ink); }
 .states button[aria-checked="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 .states button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.states button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.portnote { margin-top: 8px; font-size: 12px; color: var(--ink-2); min-height: 1.4em; }
 .lightnote { margin-top: 8px; font-size: 12px; color: var(--ink-2); min-height: 1.4em; }
 .note { margin-top: 22px; font-size: 12px; color: var(--ink-3); }
 .x {
@@ -241,6 +256,7 @@ p { margin: 0; }
 <div class="cats" id="cats" role="group" aria-label="Show one type of equipment"></div>
 <div class="empty" id="empty" aria-live="polite">no matches</div>
 <div class="names" id="names" aria-hidden="true"></div>
+<div id="marks" aria-hidden="true"></div>
 
 <script type="module">
 import * as THREE from "three";
@@ -289,10 +305,90 @@ const GROUPS = { modems: "Modem", routers: "WiFi router", extenders: "Extender",
 /* extra words a group answers to in search, so "> find clicker" finds the remotes */
 const ALIASES = { remotes: "remote control clicker", boxes: "set-top box stb receiver dvr cable tv" };
 
+/* Where each port is, measured off the models. `at` lists the sockets as [x, y, z, half-width, label, half-height] in millimetres,
+   in Blender's axes (z up, the front faces -y); `dir` is the way the port faces, straight out of the back unless given;
+   `o` marks round ones, `up` puts the name above instead of beside. */
+const ETH = "Wired connection for a computer, TV or game console.", COAX = "Coax cable from the wall outlet.";
+const PWR = "The power adapter plugs in here.", PHONE = "Phone jacks for home phone service.", RST = "The reset button.";
+const TO_MODEM = "Takes the Ethernet cable from the modem.", TO_ROUTER = "Goes to the router's Internet port.";
+const UNDER = [0, -0.05, -1], RECESS = [-1, 0.5, 0], SCOOP = [1, 0.8, 0];
+const TOWER7 = [
+  { n: "Internet", at: [[16, 36, 66, 8]], note: "10 gigabit. " + TO_MODEM },
+  { n: "Ethernet", at: [[-17, 36, 86, 8, "3 · 1G"], [-17, 36, 65.4, 8, "2 · 1G"], [-17, 36, 43.8, 8, "1 · 2.5G"]], note: ETH + " Port 1 is the fastest, at 2.5 gigabits." },
+  { n: "Power", o: 1, at: [[16, 36, 42, 5]], note: PWR },
+  { n: "Reset", o: 1, at: [[16, 37, 87.3, 5]], note: RST },
+];
+const PORTS = {
+  modem: [
+    { n: "Cable", o: 1, at: [[0, 86, 73, 7.5]], note: COAX },
+    { n: "Ethernet", at: [[0, 78, 51, 9]], note: TO_ROUTER },
+    { n: "Voice", at: [[0, 78, 168.2, 7, "2"], [0, 78, 154.2, 7, "1"]], note: PHONE },
+    { n: "Power", at: [[0, 78, 33.5, 6.5]], note: PWR },
+    { n: "Battery", o: 1, at: [[0, 78, 21, 4.5]], note: "For a voice battery backup. The power cord does not go here." },
+    { n: "Reset", o: 1, at: [[0, -78, 38, 9.5]], dir: [0, -1, 0], note: "The reset button, inside the red ring on the front." },
+  ],
+  hitron: [
+    { n: "Cable", o: 1, at: [[0, 95, 94.5, 7.5]], note: COAX },
+    { n: "Ethernet", at: [[0, 89, 67.3, 8]], note: TO_ROUTER },
+    { n: "Voice", at: [[0, 89, 173.5, 7, "2"], [0, 89, 154.5, 7, "1"]], note: PHONE },
+    { n: "Power", o: 1, at: [[0, 89, 43.3, 6]], note: PWR },
+    { n: "Battery", o: 1, at: [[0, 89, 24.3, 4.8]], note: "For a voice battery backup. The power cord does not go here." },
+  ],
+  "wall-modem": [
+    { n: "Internet", at: [[-32, 20.5, 150, 9]], dir: RECESS, note: "2.5 gigabit, and it sends power down the same cable (PoE out)." },
+    { n: "Coax", o: 1, at: [[19.2, 3.3, 4, 6.5]], dir: UNDER, note: COAX },
+    { n: "Voice", up: 1, at: [[-25.4, 3.3, 13, 6.3, "2"], [-40.4, 3.3, 13, 6.3, "1"]], dir: UNDER, note: PHONE },
+    { n: "Power", o: 1, at: [[58, 3.3, 13, 7.8]], dir: UNDER, note: PWR },
+    { n: "Reset", o: 1, at: [[35, 7.2, 181, 6.8]], dir: [0, -0.1, 1], note: "The reset button, on the top edge." },
+  ],
+  fiber: [
+    { n: "Internet", up: 1, at: [[-5.5, 64, 29.2, 8]], note: "10 gigabit. " + TO_ROUTER },
+    { n: "ATA", up: 1, at: [[15, 64, 29.2, 8]], note: "1 gigabit, for a phone adapter (analog telephone adapter)." },
+    { n: "Voice", up: 1, at: [[-42.4, 64, 29.2, 12.5, "", 7]], note: PHONE },
+    { n: "Power", o: 1, at: [[61.5, 64, 29.2, 5.5]], note: PWR },
+  ],
+  tm1602: [
+    { n: "Cable", o: 1, at: [[-24.2, 98, 78.3, 7.5]], note: COAX },
+    { n: "Ethernet", at: [[-24.2, 91, 130.8, 9]], note: "1 gigabit. " + TO_ROUTER },
+    { n: "Tel", at: [[-24.2, 91, 166, 6.3, "1", 5], [-24.2, 91, 155, 6.3, "2", 5]], note: PHONE },
+    { n: "Power", at: [[-24.2, 91, 42, 6.4, "", 9]], note: "The power cord plugs in here." },
+    { n: "Reset", o: 1, at: [[-24.2, 91, 143.3, 3.2]], note: "The reset pinhole: it takes a paperclip or pin." },
+  ],
+  router: TOWER7,
+  wifi7: TOWER7,
+  wifi6e: [
+    { n: "Internet", at: [[13.5, 31, 60, 8]], note: TO_MODEM },
+    { n: "Ethernet", at: [[-12.5, 31, 80, 8], [-12.5, 31, 60, 8], [-12.5, 31, 40, 8]], note: ETH },
+    { n: "Power", o: 1, at: [[14, 31, 40, 5.5]], note: PWR },
+    { n: "Reset", o: 1, at: [[14, 31, 80, 5.5]], note: RST },
+  ],
+  "wifi6e-wall": [
+    { n: "Internet", at: [[-75, 17, 79, 8.5]], dir: RECESS, note: "2.5 gigabit. It takes the cable from the modem or ONU, and can power the router over it (PoE in)." },
+    { n: "Ethernet", at: [[-75, 17, 103, 8.5]], dir: RECESS, note: "2.5 gigabit. " + ETH },
+    { n: "Ethernet (bottom)", at: [[16, 12.4, 5, 8.5]], dir: UNDER, note: "The second Ethernet port, on the bottom edge." },
+    { n: "Power", o: 1, at: [[-75, 17, 55, 6]], dir: RECESS, note: PWR },
+    { n: "Reset", o: 1, at: [[-9.9, 12.2, 5, 6.8]], dir: UNDER, note: "The reset button, on the bottom edge." },
+  ],
+  wifi6: [
+    { n: "Internet", at: [[42, 22, 58.1, 8.5]], dir: SCOOP, note: TO_MODEM },
+    { n: "Ethernet", at: [[42, 22, 114.6, 8, "3"], [42, 22, 97.6, 8, "2"], [42, 22, 80.6, 8, "1"]], dir: SCOOP, note: ETH },
+    { n: "Power", o: 1, at: [[42, 22, 37, 6]], dir: SCOOP, note: PWR },
+    { n: "Reset", o: 1, at: [[42, 22, 134, 6]], dir: SCOOP, note: RST },
+  ],
+  wifi5: [
+    { n: "Internet", at: [[4.1, 38, 59.8, 9]], note: TO_MODEM },
+    { n: "Ethernet", at: [[5.5, 38, 130, 7.6, "4"], [5.5, 38, 114, 7.6, "3"], [5.5, 38, 98, 7.6, "2"], [5.5, 38, 82, 7.6, "1"]], note: ETH },
+    { n: "USB", at: [[8.5, 37, 34.5, 7, "", 3.6]], note: "USB port." },
+    { n: "Power", o: 1, at: [[8.5, 37, 15.7, 4.5]], note: PWR },
+    { n: "WPS", o: 1, at: [[0, 38, 152.4, 5.5]], note: "The WPS button, for joining a device to the WiFi without typing the password." },
+    { n: "Reset", o: 1, at: [[0, 38, 165, 2.5]], note: "The reset pinhole: it takes a paperclip or pin." },
+  ],
+};
+
 const DEVICES = [
   {
     id: "modem", name: "DOCSIS 3.1 Modem", group: "modems",
-    lit: "Spectrum's standard DOCSIS 3.1 cable modem, with leaf-pattern vents. Several manufacturers build it to the same design. It connects to the coax line and passes internet to the router over Ethernet. The red ring on the back is the reset button.",
+    lit: "Spectrum's standard DOCSIS 3.1 cable modem, with leaf-pattern vents. Several manufacturers build it to the same design. It connects to the coax line and passes internet to the router over Ethernet. The red ring on the front is the reset button.",
     specs: [["Models", "ES2251 (Sercomm), ET2251 (Vantiva), EU2251 (Ubee)"], ["Standard", "DOCSIS 3.1"], ["Idle power", "9 – 11.2 W, by manufacturer"]],
     src: [SRC.energy, SRC.manuals] },
   {
@@ -505,6 +601,7 @@ function prepare(it, gltf) {
   const box = new THREE.Box3().setFromObject(content);
   const size = box.getSize(new THREE.Vector3()), center = box.getCenter(new THREE.Vector3());
   content.position.sub(center);
+  it.center = center;
   let front = null;
   content.traverse((o) => {
     if (!o.isMesh) return;
@@ -918,7 +1015,7 @@ function layout() {
   const focusPos = narrow ? screenToWorld(0.5, 0.2) : screenToWorld(0.3, 0.5);
   const fw = narrow ? viewW * 0.66 : viewW * 0.42, fh = narrow ? viewH * 0.28 : viewH * 0.6;
   items.forEach((it) => { it.focusPos = focusPos; it.focusScl = Math.min(fw / it.fitW, fh / it.fitH); });
-  applyTargets();
+  if (port) framePort(); else applyTargets();
 }
 
 function applyTargets() {
@@ -947,6 +1044,10 @@ function renderPanel(i) {
     L("sig", esc(GROUPS[d.group])) +
     L("sec", "// overview") +
     L("lit", esc(d.lit), "p") +
+    (PORTS[d.id] ? L("sec", "// find a port") +
+      `<div class="states ln" style="--i:${n++}" role="group" aria-label="Find a port">` +
+        PORTS[d.id].map((q, k) => `<button type="button" data-port="${k}" aria-pressed="false">${esc(q.n)}</button>`).join("") +
+      `</div>` + L("portnote", "Pick one and the device turns to show it.") : "") +
     L("sec", "// specs") +
     `<div class="spec ln" style="--i:${n++}">` +
       d.specs.map(([a, b]) => `<div class="row"><span>${esc(a)}</span><span>${esc(b)}</span></div>`).join("") +
@@ -975,6 +1076,7 @@ function renderPanel(i) {
 function focus(i) {
   if (i === focused) return;
   if (i >= 0 && !items[i].ready) return;
+  dropPort();
   focused = i;
   zoom = 1; pan.set(0, 0, 0);
   playEl.classList.toggle("lift", i >= 0);
@@ -994,12 +1096,92 @@ function focus(i) {
     history.replaceState(null, "", i < 0 ? HOME.href : new URL(DEVICES[i].id + "/", HOME).href);
   applyTargets();
 }
+/* ───────────────────────── ports ───────────────────────── */
+
+/* Picking a port turns the device until that port faces you, brings it to the middle of the stage and boxes it.
+   Dragging afterwards moves the device as usual; the box stays on the port while it is in sight. */
+let port = null;
+const marksEl = document.getElementById("marks"), _v = new THREE.Vector3(), _n = new THREE.Vector3(), _e = new THREE.Euler();
+const ease = (from, to, k) => from + Math.atan2(Math.sin(to - from), Math.cos(to - from)) * k;   // the short way round
+/* a point (mm, Blender's axes) in the device's own space, before it is turned */
+const portPoint = (it, a, v) => v.set(a[0] / 1000, a[2] / 1000, -a[1] / 1000).sub(it.center).applyEuler(it.face.rotation);
+
+function dropPort() {
+  if (!port) return;
+  port = null; marksEl.textContent = "";
+  panel.querySelectorAll("[data-port]").forEach((b) => b.setAttribute("aria-pressed", "false"));
+  const note = panel.querySelector(".portnote");
+  if (note) note.textContent = "Pick one and the device turns to show it.";
+}
+function showPort(k) {
+  const it = items[focused], q = (PORTS[it.d.id] || [])[k];
+  dropPort();
+  if (!q) { it.pitch = Math.atan2(Math.sin(it.pitch), Math.cos(it.pitch)); homeFor = it; zoom = 1; pan.set(0, 0, 0); applyTargets(); return; }
+  homeFor = null;
+  const [x, y, z] = q.dir || [0, 1, 0];
+  const normal = new THREE.Vector3(x, z, -y).normalize().applyEuler(it.face.rotation);
+  /* the open device stands left of the middle on a wide screen: turn it to the camera, not just straight ahead */
+  const yaw = -Math.atan2(normal.x, normal.z) - (Math.abs(normal.y) < 0.5 ? Math.atan2(it.focusPos.x, CAM_Z) : 0), tip = Math.atan2(normal.y, Math.hypot(normal.x, normal.z));
+  port = { it, q, normal, yaw, pitch: tip - TILT + (Math.abs(normal.y) < 0.5 ? 0.05 : 0), aiming: true, els: [] };
+  if (reduced) { it.angle = yaw; it.pitch = port.pitch; }
+  it.vel = 0;
+  q.at.forEach((a) => {
+    const el = document.createElement("div");
+    el.className = "mark" + (q.o ? " round" : "") + (q.up ? " up" : "");
+    if (q.at.length === 1 || a[4]) el.innerHTML = `<b>${esc(q.at.length === 1 ? q.n : a[4])}</b>`;
+    marksEl.appendChild(el); port.els.push(el);
+  });
+  framePort();
+  panel.querySelectorAll("[data-port]").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.port === k)));
+  const note = panel.querySelector(".portnote");
+  if (note) note.textContent = q.note;
+}
+/* zoom and place the device so the port, or the whole row of them, sits mid-stage */
+function framePort() {
+  const { it, q, yaw, pitch } = port;
+  const lo = new THREE.Vector3(Infinity, Infinity, Infinity), hi = lo.clone().negate();
+  _e.set(TILT + pitch, yaw, 0, "XYZ");
+  q.at.forEach((a) => {
+    portPoint(it, a, _v).applyEuler(_e);
+    _n.set(a[3], a[5] || a[3], 0).divideScalar(1000);
+    lo.min(_v.clone().sub(_n)); hi.max(_v.clone().add(_n));
+  });
+  const mid = lo.clone().add(hi).multiplyScalar(0.5);
+  const room = narrow ? 0.3 : 0.55, single = narrow ? 0.12 : 0.16;   // share of the screen's height for a row, for one port
+  const tall = Math.max(hi.y - lo.y, (hi.x - lo.x) * (narrow ? 0.5 : 0.8));
+  zoom = Math.min(ZOOM_MAX, Math.max(1, Math.min(q.at.length > 1 ? room : single, room) * viewH / (tall * it.focusScl)));
+  const s = it.focusScl * zoom;
+  mid.multiplyScalar(s);
+  /* nearer the camera means farther from the middle of the picture; allow for it */
+  pan.copy(it.focusPos).multiplyScalar((CAM_Z - mid.z) / CAM_Z).sub(it.focusPos).sub(mid); pan.z = 0;
+  applyTargets();
+}
+function placeMarks() {
+  if (!port) return;
+  const { it, q, els, normal } = port;
+  const settled = !port.aiming;
+  const facing = _n.copy(normal).applyQuaternion(it.spin.getWorldQuaternion(_q0)).z > 0.35;
+  q.at.forEach((a, i) => {
+    it.spin.localToWorld(portPoint(it, a, _v));
+    const px = 0.001 * it.root.scale.x * (H / viewH) * CAM_Z / (CAM_Z - _v.z);
+    _v.project(camera);
+    const w = Math.max(7, a[3] * px + 2), h = Math.max(7, (a[5] || a[3]) * px + 2), x = (_v.x + 1) / 2 * W, y = (1 - _v.y) / 2 * H, el = els[i];
+    el.style.width = 2 * w + "px"; el.style.height = 2 * h + "px";
+    el.style.transform = `translate(${(x - w).toFixed(1)}px, ${(y - h).toFixed(1)}px)`;
+    el.classList.toggle("on", settled && facing);
+  });
+}
+const _q0 = new THREE.Quaternion();
+let homeFor = null;   // a device easing level again after its port was let go
+
 /* prev / next walk the search results when there is a search, otherwise every device */
 const step = (dir) => { let j = focused; do { j = (j + dir + DEVICES.length) % DEVICES.length; } while ((!items[j].ready || !items[j].match) && j !== focused); focus(j); };
 
 panel.addEventListener("click", (e) => {
   const b = e.target.closest("[data-go]"); if (b) step(+b.dataset.go);
   if (e.target.closest("[data-play]")) setPaused(!paused);
+  const ps = e.target.closest("[data-port]");
+  if (ps && focused >= 0) showPort(ps.getAttribute("aria-pressed") === "true" ? -1 : +ps.dataset.port);
   const ls = e.target.closest("[data-light]");
   if (ls && focused >= 0) {
     const it = items[focused], k = +ls.dataset.light;
@@ -1103,6 +1285,8 @@ canvas.addEventListener("pointermove", (e) => {
   if (down) {
     if (Math.abs(e.clientX - down.x) + Math.abs(e.clientY - down.y) > 6) { down.moved = true; canvas.classList.add("drag"); }
     if (down.moved && down.item >= 0) {
+      if (port) port.aiming = false;
+      homeFor = null;
       const it = items[down.item], dx = e.clientX - down.lx, dy = e.clientY - down.ly;
       it.angle += dx * 0.012; it.vel = dx * 0.6;
       it.pitch += dy * 0.012;
@@ -1148,7 +1332,7 @@ function setZoom(z, cx, cy) {
       pan.copy(c).sub(it.focusPos);
     }
     /* never let it slide out of view; back at normal size it is centred again */
-    const room = Math.max(0, z - 1) * it.focusScl * 0.5;
+    const room = (Math.max(0, z - 1) + (port ? 1 : 0)) * it.focusScl * 0.5;
     pan.x = Math.max(-room * it.fitW, Math.min(room * it.fitW, pan.x));
     pan.y = Math.max(-room * it.fitH, Math.min(room * it.fitH, pan.y));
     hold(focused);
@@ -1167,7 +1351,7 @@ canvas.addEventListener("wheel", (e) => {
   const dy = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY;
   setZoom(zoom * Math.exp(-dy * 0.0015), e.clientX, e.clientY);
 }, { passive: false });
-canvas.addEventListener("dblclick", () => { if (focused >= 0) { items[focused].pitch = 0; pan.set(0, 0, 0); setZoom(1); } });
+canvas.addEventListener("dblclick", () => { if (focused >= 0) { dropPort(); items[focused].pitch = 0; pan.set(0, 0, 0); setZoom(1); } });
 
 /* Touching a device (drag, zoom, pinch, tap) holds its turntable still for a while so it can be looked at;
    the pause button stops every turntable until it is pressed again. */
@@ -1220,7 +1404,7 @@ function frame(now) {
     it.root.visible = s > 0.002;
     // a slow, steady turntable: about one turn every 16 s in the grid, a little slower when inspected
     const held = paused || now < (it.holdUntil || 0);
-    const base = still || held ? 0 : reduced ? 0.2 : i === focused ? 0.3 : 0.4;
+    const base = still || held || (port && port.it === it) ? 0 : reduced ? 0.2 : i === focused ? 0.3 : 0.4;
     /* a flick coasts to a stop when held, then the turntable eases back up to speed */
     if (hot) {
       /* ease to the nearest front-facing turn and hold there while the pointer stays on it */
@@ -1231,6 +1415,13 @@ function frame(now) {
       if (still) it.vel = 0;
       it.angle += it.vel * dt;
     }
+    if (port && port.it === it && port.aiming) {
+      const e = 1 - Math.exp(-dt * 6);
+      it.vel = 0;
+      it.angle = ease(it.angle, port.yaw, e); it.pitch = ease(it.pitch, port.pitch, e);
+      if (Math.abs(ease(it.angle, port.yaw, 1) - it.angle) + Math.abs(ease(it.pitch, port.pitch, 1) - it.pitch) < 0.02) port.aiming = false;
+    }
+    if (homeFor === it) { it.pitch *= Math.exp(-dt * 5); if (Math.abs(it.pitch) < 1e-3) { it.pitch = 0; homeFor = null; } }
     it.spin.rotation.y = it.angle;
     /* flip: held while open, eased back home (the short way round) once it is back in the grid */
     const dragging = down && down.item === i && down.moved;
@@ -1245,6 +1436,7 @@ function frame(now) {
   });
   markName();
   renderer.render(scene, camera);
+  placeMarks();
   requestAnimationFrame(frame);
 }
 
