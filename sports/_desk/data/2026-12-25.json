@@ -1,0 +1,302 @@
+{
+ "date": "2026-12-25",
+ "updated": "2026-12-25T07:56:00-05:00",
+ "dst_note": "Eastern, Central, Mountain and Pacific are on standard time. Arizona matches Mountain time; Hawaii is five hours behind Eastern. Venue timezones are listed on every card.",
+ "light_day_note": "",
+ "headlines": [
+  "Bills at Broncos (4:30 PM ET, Netflix)",
+  "Packers at Bears (1:00 PM ET, Netflix)",
+  "Rams at Seahawks (8:15 PM ET, FOX)"
+ ],
+ "leagues": [
+  {
+   "key": "NFL",
+   "name": "NFL",
+   "subtitle": "Week 17",
+   "note": "Christmas tripleheader"
+  },
+  {
+   "key": "NBA",
+   "name": "NBA",
+   "subtitle": "Regular season",
+   "note": "Christmas Day on ABC and ESPN"
+  }
+ ],
+ "footer_note": "Eight qualifying events fall inside Friday’s Eastern calendar day. No NHL or ranked college basketball games are scheduled on Christmas Day.",
+ "sources": [
+  {
+   "label": "ESPN NFL scoreboard",
+   "url": "https://www.espn.com/nfl/scoreboard/_/week/17/year/2026/seasontype/2"
+  },
+  {
+   "label": "ESPN NBA scoreboard",
+   "url": "https://www.espn.com/nba/scoreboard/_/date/20261225"
+  },
+  {
+   "label": "NHL schedule API",
+   "url": "https://api-web.nhle.com/v1/schedule/2026-12-25"
+  },
+  {
+   "label": "ESPN men's college basketball scoreboard",
+   "url": "https://www.espn.com/mens-college-basketball/scoreboard/_/date/20261225"
+  }
+ ],
+ "events": [
+  {
+   "id": "nba-sa-ny",
+   "league": "NBA",
+   "label": "NBA • Regular season",
+   "flags": [
+    "Christmas Day"
+   ],
+   "competitors": [
+    {
+     "name": "San Antonio Spurs",
+     "abbr": "SA",
+     "detail": "26–6",
+     "logo": "nba/sa"
+    },
+    {
+     "name": "New York Knicks",
+     "abbr": "NY",
+     "detail": "15–15",
+     "logo": "nba/ny"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-25T12:00:00-05:00",
+   "watch": "ABC • ESPN",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National ABC and ESPN Christmas window.",
+   "venue": "Madison Square Garden, New York",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "San Antonio brings a 26–6 record to the Garden.",
+   "blackout": "Local ABC carriage varies by affiliate and provider; NBA League Pass restrictions may apply to national games."
+  },
+  {
+   "id": "nfl-gb-chi",
+   "league": "NFL",
+   "label": "NFL • Week 17",
+   "flags": [
+    "Christmas Day"
+   ],
+   "competitors": [
+    {
+     "name": "Green Bay Packers",
+     "abbr": "GB",
+     "detail": "8–6",
+     "logo": "nfl/gb"
+    },
+    {
+     "name": "Chicago Bears",
+     "abbr": "CHI",
+     "detail": "11–3",
+     "logo": "nfl/chi"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-25T13:00:00-05:00",
+   "watch": "Netflix",
+   "streaming": "Netflix",
+   "coverage_type": "Streaming exclusive",
+   "coverage": "National Netflix window.",
+   "venue": "Soldier Field, Chicago",
+   "venue_tz": "Central Standard Time",
+   "notes": "NFC North rivals; noon local kickoff.",
+   "blackout": "Netflix subscription required; local broadcast availability in the team markets may vary. NFL+ restrictions may apply."
+  },
+  {
+   "id": "nba-mia-bos",
+   "league": "NBA",
+   "label": "NBA • Regular season",
+   "flags": [
+    "Christmas Day"
+   ],
+   "competitors": [
+    {
+     "name": "Miami Heat",
+     "abbr": "MIA",
+     "detail": "20–10",
+     "logo": "nba/mia"
+    },
+    {
+     "name": "Boston Celtics",
+     "abbr": "BOS",
+     "detail": "22–8",
+     "logo": "nba/bos"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-25T14:30:00-05:00",
+   "watch": "ABC • ESPN",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National ABC and ESPN Christmas window.",
+   "venue": "TD Garden, Boston",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "Two winning Eastern Conference teams.",
+   "blackout": "Local ABC carriage varies by affiliate and provider; NBA League Pass restrictions may apply to national games."
+  },
+  {
+   "id": "nfl-buf-den",
+   "league": "NFL",
+   "label": "NFL • Week 17",
+   "flags": [
+    "Christmas Day"
+   ],
+   "competitors": [
+    {
+     "name": "Buffalo Bills",
+     "abbr": "BUF",
+     "detail": "12–2",
+     "logo": "nfl/buf"
+    },
+    {
+     "name": "Denver Broncos",
+     "abbr": "DEN",
+     "detail": "11–3",
+     "logo": "nfl/den"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-25T16:30:00-05:00",
+   "watch": "Netflix",
+   "streaming": "Netflix",
+   "coverage_type": "Streaming exclusive",
+   "coverage": "National Netflix window.",
+   "venue": "Empower Field at Mile High, Denver",
+   "venue_tz": "Mountain Standard Time",
+   "notes": "Two of the AFC’s top records meet; 2:30 p.m. local kickoff.",
+   "blackout": "Netflix subscription required; local broadcast availability in the team markets may vary. NFL+ restrictions may apply."
+  },
+  {
+   "id": "nba-phi-lal",
+   "league": "NBA",
+   "label": "NBA • Regular season",
+   "flags": [
+    "Christmas Day"
+   ],
+   "competitors": [
+    {
+     "name": "Philadelphia 76ers",
+     "abbr": "PHI",
+     "detail": "19–11",
+     "logo": "nba/phi"
+    },
+    {
+     "name": "Los Angeles Lakers",
+     "abbr": "LAL",
+     "detail": "23–7",
+     "logo": "nba/lal"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-25T17:00:00-05:00",
+   "watch": "ABC • ESPN",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National ABC and ESPN Christmas window.",
+   "venue": "crypto.com Arena, Los Angeles",
+   "venue_tz": "Pacific Standard Time",
+   "notes": "2 p.m. local tip.",
+   "blackout": "Local ABC carriage varies by affiliate and provider; NBA League Pass restrictions may apply to national games."
+  },
+  {
+   "id": "nba-okc-min",
+   "league": "NBA",
+   "label": "NBA • Regular season",
+   "flags": [
+    "Christmas Day"
+   ],
+   "competitors": [
+    {
+     "name": "Oklahoma City Thunder",
+     "abbr": "OKC",
+     "detail": "16–14",
+     "logo": "nba/okc"
+    },
+    {
+     "name": "Minnesota Timberwolves",
+     "abbr": "MIN",
+     "detail": "21–10",
+     "logo": "nba/min"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-25T20:00:00-05:00",
+   "watch": "ABC • ESPN",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National ABC and ESPN Christmas window.",
+   "venue": "Target Center, Minneapolis",
+   "venue_tz": "Central Standard Time",
+   "notes": "7 p.m. local tip.",
+   "blackout": "Local ABC carriage varies by affiliate and provider; NBA League Pass restrictions may apply to national games."
+  },
+  {
+   "id": "nfl-lar-sea",
+   "league": "NFL",
+   "label": "NFL • Week 17",
+   "flags": [
+    "Christmas Day"
+   ],
+   "competitors": [
+    {
+     "name": "Los Angeles Rams",
+     "abbr": "LAR",
+     "detail": "8–6",
+     "logo": "nfl/lar"
+    },
+    {
+     "name": "Seattle Seahawks",
+     "abbr": "SEA",
+     "detail": "9–5",
+     "logo": "nfl/sea"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-25T20:15:00-05:00",
+   "watch": "FOX",
+   "streaming": "FOX One",
+   "coverage_type": "National",
+   "coverage": "National FOX Christmas night window.",
+   "venue": "Lumen Field, Seattle",
+   "venue_tz": "Pacific Standard Time",
+   "notes": "NFC West rivals; 5:15 p.m. local kickoff.",
+   "blackout": "No territorial blackout. Local FOX carriage varies by affiliate and provider; NFL+ restrictions may apply."
+  },
+  {
+   "id": "nba-den-gs",
+   "league": "NBA",
+   "label": "NBA • Regular season",
+   "flags": [
+    "Christmas Day"
+   ],
+   "competitors": [
+    {
+     "name": "Denver Nuggets",
+     "abbr": "DEN",
+     "detail": "16–12",
+     "logo": "nba/den"
+    },
+    {
+     "name": "Golden State Warriors",
+     "abbr": "GS",
+     "detail": "15–15",
+     "logo": "nba/gs"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-25T22:30:00-05:00",
+   "watch": "ABC • ESPN",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National ABC and ESPN Christmas window.",
+   "venue": "Chase Center, San Francisco",
+   "venue_tz": "Pacific Standard Time",
+   "notes": "Christmas nightcap; 7:30 p.m. local tip.",
+   "blackout": "Local ABC carriage varies by affiliate and provider; NBA League Pass restrictions may apply to national games."
+  }
+ ]
+}

@@ -95,5 +95,6 @@
  "nba/dal": "https://a.espncdn.com/i/teamlogos/nba/500/dal.png",
  "nba/mem": "https://a.espncdn.com/i/teamlogos/nba/500/mem.png",
  "nhl/tor": "https://a.espncdn.com/i/teamlogos/nhl/500/tor.png",
- "nhl/ott": "https://a.espncdn.com/i/teamlogos/nhl/500/ott.png"
+ "nhl/ott": "https://a.espncdn.com/i/teamlogos/nhl/500/ott.png",
+ "nba/min": "https://a.espncdn.com/i/teamlogos/nba/500/min.png"
 }

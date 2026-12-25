@@ -1,11 +1,11 @@
 {
-  "date": "2026-12-24",
-  "updated": "2026-12-24T07:56:00-05:00",
-  "events": 3,
+  "date": "2026-12-25",
+  "updated": "2026-12-25T07:56:00-05:00",
+  "events": 8,
   "headlines": [
-    "Texans at Eagles, Thursday Night Football (8:15 PM ET, Prime Video)",
-    "San Diego State vs. UNLV, Hawai\u02bbi Bowl (7:00 PM ET, ESPN)",
-    "Wyoming vs. Tulane, New Mexico Bowl (2:30 PM ET, ESPN)"
+    "Bills at Broncos (4:30 PM ET, Netflix)",
+    "Packers at Bears (1:00 PM ET, Netflix)",
+    "Rams at Seahawks (8:15 PM ET, FOX)"
   ],
   "template": "2026-09-29.1"
 }
