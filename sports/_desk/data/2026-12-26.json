@@ -1,0 +1,264 @@
+{
+ "date": "2026-12-26",
+ "updated": "2026-12-26T07:56:00-05:00",
+ "dst_note": "Eastern, Central, Mountain and Pacific are on standard time. Arizona matches Mountain time; Hawaii is five hours behind Eastern. Venue timezones are listed on every card.",
+ "light_day_note": "",
+ "headlines": [
+  "Commanders at Vikings (8:00 PM ET, NFL Network)",
+  "Bengals at Colts (4:30 PM ET, NFL Network)",
+  "James Madison vs. Pittsburgh, Fenway Bowl (2:00 PM ET, ESPN)"
+ ],
+ "leagues": [
+  {
+   "key": "NFL",
+   "name": "NFL",
+   "subtitle": "Week 17",
+   "note": "NFL Network Saturday doubleheader"
+  },
+  {
+   "key": "NCAAF",
+   "name": "College Football",
+   "subtitle": "Bowl season",
+   "note": "Five bowl games on ABC and ESPN"
+  }
+ ],
+ "footer_note": "Seven qualifying events fall inside Saturday’s Eastern calendar day. Regional NHL and NBA games and NBA TV games are excluded; no NHL game has a national broadcast listed and no AP Top 25 college basketball teams play today.",
+ "sources": [
+  {
+   "label": "ESPN NFL scoreboard",
+   "url": "https://www.espn.com/nfl/scoreboard/_/week/17/year/2026/seasontype/2"
+  },
+  {
+   "label": "ESPN college football scoreboard",
+   "url": "https://www.espn.com/college-football/scoreboard/_/date/20261226"
+  },
+  {
+   "label": "ESPN NBA scoreboard",
+   "url": "https://www.espn.com/nba/scoreboard/_/date/20261226"
+  },
+  {
+   "label": "NHL schedule API",
+   "url": "https://api-web.nhle.com/v1/schedule/2026-12-26"
+  },
+  {
+   "label": "ESPN men's college basketball scoreboard",
+   "url": "https://www.espn.com/mens-college-basketball/scoreboard/_/date/20261226"
+  }
+ ],
+ "events": [
+  {
+   "id": "ncaaf-uva-nu",
+   "league": "NCAAF",
+   "label": "NCAAF • Bowl season",
+   "flags": [
+    "Pinstripe Bowl"
+   ],
+   "competitors": [
+    {
+     "name": "Virginia Cavaliers",
+     "abbr": "UVA",
+     "detail": "7–5"
+    },
+    {
+     "name": "Northwestern Wildcats",
+     "abbr": "NU",
+     "detail": "7–5"
+    }
+   ],
+   "separator": "vs.",
+   "start": "2026-12-26T12:00:00-05:00",
+   "watch": "ABC",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National ABC window.",
+   "venue": "Yankee Stadium, Bronx, N.Y.",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "Neutral site; Northwestern is the designated home team.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaaf-jmu-pitt",
+   "league": "NCAAF",
+   "label": "NCAAF • Bowl season",
+   "flags": [
+    "Fenway Bowl"
+   ],
+   "competitors": [
+    {
+     "name": "James Madison Dukes",
+     "abbr": "JMU",
+     "detail": "9–3"
+    },
+    {
+     "name": "Pittsburgh Panthers",
+     "abbr": "PITT",
+     "detail": "6–6"
+    }
+   ],
+   "separator": "vs.",
+   "start": "2026-12-26T14:00:00-05:00",
+   "watch": "ESPN",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National ESPN window.",
+   "venue": "Fenway Park, Boston",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "Neutral site; Pittsburgh is the designated home team.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaaf-ill-unc",
+   "league": "NCAAF",
+   "label": "NCAAF • Bowl season",
+   "flags": [
+    "Duke’s Mayo Bowl"
+   ],
+   "competitors": [
+    {
+     "name": "Illinois Fighting Illini",
+     "abbr": "ILL",
+     "detail": "6–6"
+    },
+    {
+     "name": "North Carolina Tar Heels",
+     "abbr": "UNC",
+     "detail": "6–6"
+    }
+   ],
+   "separator": "vs.",
+   "start": "2026-12-26T15:30:00-05:00",
+   "watch": "ABC",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National ABC window.",
+   "venue": "Bank of America Stadium, Charlotte, N.C.",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "Neutral site; North Carolina is the designated home team.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "nfl-cin-ind",
+   "league": "NFL",
+   "label": "NFL • Week 17",
+   "flags": [
+    "Saturday"
+   ],
+   "competitors": [
+    {
+     "name": "Cincinnati Bengals",
+     "abbr": "CIN",
+     "detail": "9–5",
+     "logo": "nfl/cin"
+    },
+    {
+     "name": "Indianapolis Colts",
+     "abbr": "IND",
+     "detail": "4–10",
+     "logo": "nfl/ind"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-26T16:30:00-05:00",
+   "watch": "NFL Network",
+   "streaming": "NFL+",
+   "coverage_type": "National",
+   "coverage": "National NFL Network window.",
+   "venue": "Lucas Oil Stadium, Indianapolis",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "First of two NFL Network Saturday games.",
+   "blackout": "TV-provider access to NFL Network required; local market availability may vary. NFL+ restrictions may apply."
+  },
+  {
+   "id": "ncaaf-mrsh-cmu",
+   "league": "NCAAF",
+   "label": "NCAAF • Bowl season",
+   "flags": [
+    "68 Ventures Bowl"
+   ],
+   "competitors": [
+    {
+     "name": "Marshall Thundering Herd",
+     "abbr": "MRSH",
+     "detail": "7–5"
+    },
+    {
+     "name": "Central Michigan Chippewas",
+     "abbr": "CMU",
+     "detail": "6–6"
+    }
+   ],
+   "separator": "vs.",
+   "start": "2026-12-26T17:30:00-05:00",
+   "watch": "ESPN",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National ESPN window.",
+   "venue": "Hancock Whitney Stadium, Mobile, Ala.",
+   "venue_tz": "Central Standard Time",
+   "notes": "Neutral site; Central Michigan is the designated home team. 4:30 p.m. local kickoff.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaaf-minn-ucf",
+   "league": "NCAAF",
+   "label": "NCAAF • Bowl season",
+   "flags": [
+    "Cactus Bowl"
+   ],
+   "competitors": [
+    {
+     "name": "Minnesota Golden Gophers",
+     "abbr": "MINN",
+     "detail": "6–6"
+    },
+    {
+     "name": "UCF Knights",
+     "abbr": "UCF",
+     "detail": "6–6"
+    }
+   ],
+   "separator": "vs.",
+   "start": "2026-12-26T19:30:00-05:00",
+   "watch": "ABC",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National ABC window.",
+   "venue": "Mountain America Stadium, Tempe, Ariz.",
+   "venue_tz": "Mountain Standard Time (Arizona)",
+   "notes": "Neutral site; UCF is the designated home team. 5:30 p.m. local kickoff.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "nfl-wsh-min",
+   "league": "NFL",
+   "label": "NFL • Week 17",
+   "flags": [
+    "Saturday night"
+   ],
+   "competitors": [
+    {
+     "name": "Washington Commanders",
+     "abbr": "WSH",
+     "detail": "6–7–1",
+     "logo": "nfl/wsh"
+    },
+    {
+     "name": "Minnesota Vikings",
+     "abbr": "MIN",
+     "detail": "10–4",
+     "logo": "nfl/min"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-26T20:00:00-05:00",
+   "watch": "NFL Network",
+   "streaming": "NFL+",
+   "coverage_type": "National",
+   "coverage": "National NFL Network window.",
+   "venue": "U.S. Bank Stadium, Minneapolis",
+   "venue_tz": "Central Standard Time",
+   "notes": "Minnesota, 10–4, hosts Washington; 7 p.m. local kickoff.",
+   "blackout": "TV-provider access to NFL Network required; local market availability may vary. NFL+ restrictions may apply."
+  }
+ ]
+}

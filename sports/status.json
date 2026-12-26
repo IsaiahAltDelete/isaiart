@@ -1,11 +1,11 @@
 {
-  "date": "2026-12-25",
-  "updated": "2026-12-25T07:56:00-05:00",
-  "events": 8,
+  "date": "2026-12-26",
+  "updated": "2026-12-26T07:56:00-05:00",
+  "events": 7,
   "headlines": [
-    "Bills at Broncos (4:30 PM ET, Netflix)",
-    "Packers at Bears (1:00 PM ET, Netflix)",
-    "Rams at Seahawks (8:15 PM ET, FOX)"
+    "Commanders at Vikings (8:00 PM ET, NFL Network)",
+    "Bengals at Colts (4:30 PM ET, NFL Network)",
+    "James Madison vs. Pittsburgh, Fenway Bowl (2:00 PM ET, ESPN)"
   ],
   "template": "2026-09-29.1"
 }
