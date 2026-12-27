@@ -1,0 +1,316 @@
+{
+ "date": "2026-12-27",
+ "updated": "2026-12-27T07:56:00-05:00",
+ "dst_note": "Eastern, Central, Mountain and Pacific are on standard time. Arizona matches Mountain time; Hawaii is five hours behind Eastern. Venue timezones are listed on every card.",
+ "light_day_note": "NFL-only Sunday: no national NBA, NHL or ranked college basketball TV games today.",
+ "headlines": [
+  "49ers at Chiefs (4:25 PM ET, CBS)",
+  "Jaguars at Cowboys, Sunday Night Football (8:20 PM ET, NBC)",
+  "Panthers at Steelers (1:00 PM ET, FOX)"
+ ],
+ "leagues": [
+  {
+   "key": "NFL",
+   "name": "NFL",
+   "subtitle": "Week 17",
+   "note": "CBS and FOX regional windows • SNF"
+  }
+ ],
+ "footer_note": "Nine qualifying events fall inside Sunday’s Eastern calendar day. Regional NHL and NBA games, NBA TV games, and ranked college basketball games streaming only on SECN+ are excluded; no NHL game has a national broadcast listed. Monday Night Football is Giants at Lions (8:15 PM ET, ESPN and ABC).",
+ "sources": [
+  {
+   "label": "ESPN NFL scoreboard",
+   "url": "https://www.espn.com/nfl/scoreboard/_/week/17/year/2026/seasontype/2"
+  },
+  {
+   "label": "ESPN NBA scoreboard",
+   "url": "https://www.espn.com/nba/scoreboard/_/date/20261227"
+  },
+  {
+   "label": "NHL schedule API",
+   "url": "https://api-web.nhle.com/v1/schedule/2026-12-27"
+  },
+  {
+   "label": "ESPN men's college basketball scoreboard",
+   "url": "https://www.espn.com/mens-college-basketball/scoreboard/_/date/20261227"
+  },
+  {
+   "label": "ESPN women's college basketball scoreboard",
+   "url": "https://www.espn.com/womens-college-basketball/scoreboard/_/date/20261227"
+  }
+ ],
+ "events": [
+  {
+   "id": "nfl-tb-atl",
+   "league": "NFL",
+   "label": "NFL • Week 17",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Tampa Bay Buccaneers",
+     "abbr": "TB",
+     "detail": "5–9",
+     "logo": "nfl/tb"
+    },
+    {
+     "name": "Atlanta Falcons",
+     "abbr": "ATL",
+     "detail": "4–10",
+     "logo": "nfl/atl"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-27T13:00:00-05:00",
+   "watch": "CBS",
+   "streaming": "Paramount+",
+   "coverage_type": "Regional",
+   "coverage": "Regional CBS window. Local assignment varies by ZIP code; Paramount+ follows the local CBS feed.",
+   "venue": "Mercedes-Benz Stadium, Atlanta",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "NFC South rivals in the early window.",
+   "blackout": "Out-of-market: NFL Sunday Ticket. NFL+ shows local and primetime games on mobile only; restrictions may apply."
+  },
+  {
+   "id": "nfl-lac-mia",
+   "league": "NFL",
+   "label": "NFL • Week 17",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Los Angeles Chargers",
+     "abbr": "LAC",
+     "detail": "2–12",
+     "logo": "nfl/lac"
+    },
+    {
+     "name": "Miami Dolphins",
+     "abbr": "MIA",
+     "detail": "1–13",
+     "logo": "nfl/mia"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-27T13:00:00-05:00",
+   "watch": "FOX",
+   "streaming": "FOX One",
+   "coverage_type": "Regional",
+   "coverage": "Regional FOX window. Local assignment varies by ZIP code; FOX One follows the local FOX feed.",
+   "venue": "Hard Rock Stadium, Miami Gardens, Fla.",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "Week 17 early window game.",
+   "blackout": "Out-of-market: NFL Sunday Ticket. NFL+ shows local and primetime games on mobile only; restrictions may apply."
+  },
+  {
+   "id": "nfl-ari-no",
+   "league": "NFL",
+   "label": "NFL • Week 17",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Arizona Cardinals",
+     "abbr": "ARI",
+     "detail": "4–10",
+     "logo": "nfl/ari"
+    },
+    {
+     "name": "New Orleans Saints",
+     "abbr": "NO",
+     "detail": "4–10",
+     "logo": "nfl/no"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-27T13:00:00-05:00",
+   "watch": "FOX",
+   "streaming": "FOX One",
+   "coverage_type": "Regional",
+   "coverage": "Regional FOX window. Local assignment varies by ZIP code; FOX One follows the local FOX feed.",
+   "venue": "Caesars Superdome, New Orleans",
+   "venue_tz": "Central Standard Time",
+   "notes": "Week 17 early window game; noon local kickoff.",
+   "blackout": "Out-of-market: NFL Sunday Ticket. NFL+ shows local and primetime games on mobile only; restrictions may apply."
+  },
+  {
+   "id": "nfl-ne-nyj",
+   "league": "NFL",
+   "label": "NFL • Week 17",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "New England Patriots",
+     "abbr": "NE",
+     "detail": "8–6",
+     "logo": "nfl/ne"
+    },
+    {
+     "name": "New York Jets",
+     "abbr": "NYJ",
+     "detail": "5–9",
+     "logo": "nfl/nyj"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-27T13:00:00-05:00",
+   "watch": "CBS",
+   "streaming": "Paramount+",
+   "coverage_type": "Regional",
+   "coverage": "Regional CBS window. Local assignment varies by ZIP code; Paramount+ follows the local CBS feed.",
+   "venue": "MetLife Stadium, East Rutherford, N.J.",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "AFC East rivals in the early window.",
+   "blackout": "Out-of-market: NFL Sunday Ticket. NFL+ shows local and primetime games on mobile only; restrictions may apply."
+  },
+  {
+   "id": "nfl-car-pit",
+   "league": "NFL",
+   "label": "NFL • Week 17",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Carolina Panthers",
+     "abbr": "CAR",
+     "detail": "8–6",
+     "logo": "nfl/car"
+    },
+    {
+     "name": "Pittsburgh Steelers",
+     "abbr": "PIT",
+     "detail": "8–5–1",
+     "logo": "nfl/pit"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-27T13:00:00-05:00",
+   "watch": "FOX",
+   "streaming": "FOX One",
+   "coverage_type": "Regional",
+   "coverage": "Regional FOX window. Local assignment varies by ZIP code; FOX One follows the local FOX feed.",
+   "venue": "Acrisure Stadium, Pittsburgh",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "Two winning teams in the early window.",
+   "blackout": "Out-of-market: NFL Sunday Ticket. NFL+ shows local and primetime games on mobile only; restrictions may apply."
+  },
+  {
+   "id": "nfl-cle-bal",
+   "league": "NFL",
+   "label": "NFL • Week 17",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Cleveland Browns",
+     "abbr": "CLE",
+     "detail": "8–6",
+     "logo": "nfl/cle"
+    },
+    {
+     "name": "Baltimore Ravens",
+     "abbr": "BAL",
+     "detail": "4–9–1",
+     "logo": "nfl/bal"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-27T13:00:00-05:00",
+   "watch": "CBS",
+   "streaming": "Paramount+",
+   "coverage_type": "Regional",
+   "coverage": "Regional CBS window. Local assignment varies by ZIP code; Paramount+ follows the local CBS feed.",
+   "venue": "M&T Bank Stadium, Baltimore",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "AFC North rivals in the early window.",
+   "blackout": "Out-of-market: NFL Sunday Ticket. NFL+ shows local and primetime games on mobile only; restrictions may apply."
+  },
+  {
+   "id": "nfl-ten-lv",
+   "league": "NFL",
+   "label": "NFL • Week 17",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Tennessee Titans",
+     "abbr": "TEN",
+     "detail": "3–11",
+     "logo": "nfl/ten"
+    },
+    {
+     "name": "Las Vegas Raiders",
+     "abbr": "LV",
+     "detail": "5–9",
+     "logo": "nfl/lv"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-27T16:05:00-05:00",
+   "watch": "FOX",
+   "streaming": "FOX One",
+   "coverage_type": "Regional",
+   "coverage": "Regional FOX window. Local assignment varies by ZIP code; FOX One follows the local FOX feed.",
+   "venue": "Allegiant Stadium, Las Vegas",
+   "venue_tz": "Pacific Standard Time",
+   "notes": "Week 17 late window game; 1:05 p.m. local kickoff.",
+   "blackout": "Out-of-market: NFL Sunday Ticket. NFL+ shows local and primetime games on mobile only; restrictions may apply."
+  },
+  {
+   "id": "nfl-sf-kc",
+   "league": "NFL",
+   "label": "NFL • Week 17",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "San Francisco 49ers",
+     "abbr": "SF",
+     "detail": "13–1",
+     "logo": "nfl/sf"
+    },
+    {
+     "name": "Kansas City Chiefs",
+     "abbr": "KC",
+     "detail": "9–5",
+     "logo": "nfl/kc"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-27T16:25:00-05:00",
+   "watch": "CBS",
+   "streaming": "Paramount+",
+   "coverage_type": "Regional",
+   "coverage": "Regional CBS window. Local assignment varies by ZIP code; Paramount+ follows the local CBS feed.",
+   "venue": "Arrowhead Stadium, Kansas City, Mo.",
+   "venue_tz": "Central Standard Time",
+   "notes": "San Francisco, 13–1, visits Arrowhead; 3:25 p.m. local kickoff.",
+   "blackout": "Out-of-market: NFL Sunday Ticket. NFL+ shows local and primetime games on mobile only; restrictions may apply."
+  },
+  {
+   "id": "nfl-jax-dal",
+   "league": "NFL",
+   "label": "NFL • Week 17",
+   "flags": [
+    "Sunday Night Football"
+   ],
+   "competitors": [
+    {
+     "name": "Jacksonville Jaguars",
+     "abbr": "JAX",
+     "detail": "10–4",
+     "logo": "nfl/jax"
+    },
+    {
+     "name": "Dallas Cowboys",
+     "abbr": "DAL",
+     "detail": "5–9",
+     "logo": "nfl/dal"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-27T20:20:00-05:00",
+   "watch": "NBC",
+   "streaming": "Peacock",
+   "coverage_type": "National",
+   "coverage": "National Sunday Night Football window.",
+   "venue": "AT&T Stadium, Arlington, Texas",
+   "venue_tz": "Central Standard Time",
+   "notes": "Jacksonville, 10–4, visits Dallas in prime time.",
+   "blackout": "No territorial blackout. Local NBC carriage varies by affiliate and provider; NFL+ restrictions may apply."
+  }
+ ]
+}
