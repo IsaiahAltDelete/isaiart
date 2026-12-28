@@ -1,0 +1,350 @@
+{
+ "date": "2026-12-28",
+ "updated": "2026-12-28T07:56:00-05:00",
+ "dst_note": "Eastern, Central, Mountain and Pacific are on standard time. Arizona matches Mountain time; Hawaii is five hours behind Eastern. Venue timezones are listed on every card.",
+ "light_day_note": "",
+ "headlines": [
+  "Giants at Lions, Monday Night Football (8:15 PM ET, ESPN and ABC)",
+  "Cavaliers at Celtics (8:00 PM ET, NBC)",
+  "Duke vs. No. 14 Arizona, Holiday Bowl (5:00 PM ET, CW)"
+ ],
+ "leagues": [
+  {
+   "key": "NFL",
+   "name": "NFL",
+   "subtitle": "Week 17",
+   "note": "Monday Night Football"
+  },
+  {
+   "key": "NCAAF",
+   "name": "College Football",
+   "subtitle": "Bowl season",
+   "note": "Military Bowl and Holiday Bowl"
+  },
+  {
+   "key": "NBA",
+   "name": "NBA",
+   "subtitle": "Regular season",
+   "note": "NBC Monday doubleheader"
+  },
+  {
+   "key": "NHL",
+   "name": "NHL",
+   "subtitle": "Regular season",
+   "note": "ESPN+ national stream"
+  },
+  {
+   "key": "NCAAM",
+   "name": "Men's College Basketball",
+   "subtitle": "Regular season",
+   "note": "AP Top 25 teams on national TV"
+  },
+  {
+   "key": "NCAAW",
+   "name": "Women's College Basketball",
+   "subtitle": "Regular season",
+   "note": "AP Top 25 teams on national TV"
+  }
+ ],
+ "footer_note": "Nine qualifying events fall inside Monday’s Eastern calendar day. Regional NHL and NBA games, and ranked college basketball games streaming only on ESPN+, SECN+ or ACCNX are excluded. College football ranks are AP ranks. The desk skips Tuesday and Wednesday and returns Thursday.",
+ "sources": [
+  {
+   "label": "ESPN NFL scoreboard",
+   "url": "https://www.espn.com/nfl/scoreboard/_/week/17/year/2026/seasontype/2"
+  },
+  {
+   "label": "ESPN college football scoreboard",
+   "url": "https://www.espn.com/college-football/scoreboard/_/date/20261228"
+  },
+  {
+   "label": "ESPN NBA scoreboard",
+   "url": "https://www.espn.com/nba/scoreboard/_/date/20261228"
+  },
+  {
+   "label": "NHL schedule API",
+   "url": "https://api-web.nhle.com/v1/schedule/2026-12-28"
+  },
+  {
+   "label": "ESPN men's college basketball scoreboard",
+   "url": "https://www.espn.com/mens-college-basketball/scoreboard/_/date/20261228"
+  },
+  {
+   "label": "ESPN women's college basketball scoreboard",
+   "url": "https://www.espn.com/womens-college-basketball/scoreboard/_/date/20261228"
+  }
+ ],
+ "events": [
+  {
+   "id": "ncaaf-army-vt",
+   "league": "NCAAF",
+   "label": "NCAAF • Bowl season",
+   "flags": [
+    "Military Bowl"
+   ],
+   "competitors": [
+    {
+     "name": "Army Black Knights",
+     "abbr": "ARMY",
+     "detail": "7–5"
+    },
+    {
+     "name": "Virginia Tech Hokies",
+     "abbr": "VT",
+     "detail": "6–6"
+    }
+   ],
+   "separator": "vs.",
+   "start": "2026-12-28T14:00:00-05:00",
+   "watch": "ESPN",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National ESPN window.",
+   "venue": "Navy-Marine Corps Memorial Stadium, Annapolis, Md.",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "Neutral site; Virginia Tech is the designated home team.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "nhl-vgk-min",
+   "league": "NHL",
+   "label": "NHL • Regular season",
+   "flags": [
+    "ESPN+ • Hulu"
+   ],
+   "competitors": [
+    {
+     "name": "Vegas Golden Knights",
+     "abbr": "VGK",
+     "detail": "20–9–10",
+     "logo": "nhl/vgk"
+    },
+    {
+     "name": "Minnesota Wild",
+     "abbr": "MIN",
+     "detail": "24–9–7",
+     "logo": "nhl/min"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-28T14:00:00-05:00",
+   "watch": "ESPN+ • Hulu • Disney+",
+   "streaming": "ESPN+",
+   "coverage_type": "Streaming exclusive",
+   "coverage": "National U.S. streaming window; no national TV broadcast is listed.",
+   "venue": "Grand Casino Arena, St. Paul, Minn.",
+   "venue_tz": "Central Standard Time",
+   "notes": "Afternoon puck drop; 1 p.m. local.",
+   "blackout": "Streaming subscription required. Local team-network availability varies by market."
+  },
+  {
+   "id": "ncaaf-duke-ariz",
+   "league": "NCAAF",
+   "label": "NCAAF • Bowl season",
+   "flags": [
+    "Holiday Bowl"
+   ],
+   "competitors": [
+    {
+     "name": "Duke Blue Devils",
+     "abbr": "DUKE",
+     "detail": "7–5"
+    },
+    {
+     "name": "Arizona Wildcats",
+     "abbr": "ARIZ",
+     "detail": "No. 14 • 9–3"
+    }
+   ],
+   "separator": "vs.",
+   "start": "2026-12-28T17:00:00-05:00",
+   "watch": "CW",
+   "streaming": "The CW app",
+   "coverage_type": "National",
+   "coverage": "National CW window.",
+   "venue": "Snapdragon Stadium, San Diego",
+   "venue_tz": "Pacific Standard Time",
+   "notes": "Neutral site; Arizona is the designated home team. AP rank shown; 2 p.m. local kickoff.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaaw-syr-duke",
+   "league": "NCAAW",
+   "label": "NCAAW • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Syracuse Orange",
+     "abbr": "SYR",
+     "detail": "11–1"
+    },
+    {
+     "name": "Duke Blue Devils",
+     "abbr": "DUKE",
+     "detail": "No. 15 • 7–5"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-28T18:00:00-05:00",
+   "watch": "ACC Network",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National ACC Network window.",
+   "venue": "Cameron Indoor Stadium, Durham, N.C.",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "No. 15 Duke hosts Syracuse.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaam-gweb-uk",
+   "league": "NCAAM",
+   "label": "NCAAM • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Gardner-Webb Runnin' Bulldogs",
+     "abbr": "GWEB",
+     "detail": "4–10"
+    },
+    {
+     "name": "Kentucky Wildcats",
+     "abbr": "UK",
+     "detail": "No. 25 • 10–3"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-28T19:00:00-05:00",
+   "watch": "SEC Network",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National SEC Network window.",
+   "venue": "Rupp Arena, Lexington, Ky.",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "No. 25 Kentucky at home.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "nba-cle-bos",
+   "league": "NBA",
+   "label": "NBA • Regular season",
+   "flags": [
+    "NBC Monday"
+   ],
+   "competitors": [
+    {
+     "name": "Cleveland Cavaliers",
+     "abbr": "CLE",
+     "detail": "15–17",
+     "logo": "nba/cle"
+    },
+    {
+     "name": "Boston Celtics",
+     "abbr": "BOS",
+     "detail": "23–8",
+     "logo": "nba/bos"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-28T20:00:00-05:00",
+   "watch": "NBC",
+   "streaming": "Peacock",
+   "coverage_type": "National",
+   "coverage": "National NBC window.",
+   "venue": "TD Garden, Boston",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "Boston, 23–8, hosts Cleveland.",
+   "blackout": "Local NBC carriage varies by affiliate and provider; NBA League Pass restrictions may apply to national games."
+  },
+  {
+   "id": "nfl-nyg-det",
+   "league": "NFL",
+   "label": "NFL • Week 17",
+   "flags": [
+    "Monday Night Football"
+   ],
+   "competitors": [
+    {
+     "name": "New York Giants",
+     "abbr": "NYG",
+     "detail": "8–5–1",
+     "logo": "nfl/nyg"
+    },
+    {
+     "name": "Detroit Lions",
+     "abbr": "DET",
+     "detail": "11–3",
+     "logo": "nfl/det"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-28T20:15:00-05:00",
+   "watch": "ESPN • ABC",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National Monday Night Football window on ESPN and ABC.",
+   "venue": "Ford Field, Detroit",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "Detroit, 11–3, hosts the Giants in prime time.",
+   "blackout": "No territorial blackout. Local ABC carriage varies by affiliate and provider; NFL+ restrictions may apply."
+  },
+  {
+   "id": "ncaam-uiw-ariz",
+   "league": "NCAAM",
+   "label": "NCAAM • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Incarnate Word Cardinals",
+     "abbr": "UIW",
+     "detail": "2–12"
+    },
+    {
+     "name": "Arizona Wildcats",
+     "abbr": "ARIZ",
+     "detail": "No. 11 • 11–2"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-28T21:00:00-05:00",
+   "watch": "truTV",
+   "streaming": "HBO Max",
+   "coverage_type": "National",
+   "coverage": "National truTV window.",
+   "venue": "McKale Center at ALKEME Arena, Tucson, Ariz.",
+   "venue_tz": "Mountain Standard Time (Arizona)",
+   "notes": "No. 11 Arizona at home; 7 p.m. local tip.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "nba-min-den",
+   "league": "NBA",
+   "label": "NBA • Regular season",
+   "flags": [
+    "NBC Monday"
+   ],
+   "competitors": [
+    {
+     "name": "Minnesota Timberwolves",
+     "abbr": "MIN",
+     "detail": "21–12",
+     "logo": "nba/min"
+    },
+    {
+     "name": "Denver Nuggets",
+     "abbr": "DEN",
+     "detail": "18–12",
+     "logo": "nba/den"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-28T22:30:00-05:00",
+   "watch": "NBC",
+   "streaming": "Peacock",
+   "coverage_type": "National",
+   "coverage": "National NBC window.",
+   "venue": "Ball Arena, Denver",
+   "venue_tz": "Mountain Standard Time",
+   "notes": "Northwest Division rivals; 8:30 p.m. local tip.",
+   "blackout": "Local NBC carriage varies by affiliate and provider; NBA League Pass restrictions may apply to national games."
+  }
+ ]
+}
