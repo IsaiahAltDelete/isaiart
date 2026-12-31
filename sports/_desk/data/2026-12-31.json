@@ -1,0 +1,462 @@
+{
+ "date": "2026-12-31",
+ "updated": "2026-12-31T07:56:00-05:00",
+ "dst_note": "Eastern, Central, Mountain and Pacific are on standard time. Arizona matches Mountain time; Hawaii is five hours behind Eastern. Venue timezones are listed on every card.",
+ "light_day_note": "",
+ "headlines": [
+  "Avalanche at Mammoth, NHL Winter Classic (6:00 PM ET, TNT)",
+  "Ravens at Bengals, Thursday Night Football (8:15 PM ET, Prime Video)",
+  "No. 12 USC vs. No. 24 Ole Miss, Las Vegas Bowl (3:45 PM ET, ESPN)"
+ ],
+ "leagues": [
+  {
+   "key": "NCAAF",
+   "name": "College Football",
+   "subtitle": "Bowl season",
+   "note": "Four New Year’s Eve bowl games"
+  },
+  {
+   "key": "NFL",
+   "name": "NFL",
+   "subtitle": "Week 18",
+   "note": "Thursday Night Football"
+  },
+  {
+   "key": "NHL",
+   "name": "NHL",
+   "subtitle": "Regular season",
+   "note": "Winter Classic"
+  },
+  {
+   "key": "NBA",
+   "name": "NBA",
+   "subtitle": "Regular season",
+   "note": "Prime Video"
+  },
+  {
+   "key": "NCAAM",
+   "name": "Men's College Basketball",
+   "subtitle": "Regular season",
+   "note": "AP Top 25 teams on national TV"
+  },
+  {
+   "key": "NCAAW",
+   "name": "Women's College Basketball",
+   "subtitle": "Regular season",
+   "note": "AP Top 25 teams on national TV"
+  }
+ ],
+ "footer_note": "Thirteen qualifying events fall inside Thursday’s Eastern calendar day. Regional NHL and NBA games, NBA TV games, and ranked college basketball games streaming only on ACCNX or SECN+ are excluded. College football ranks are AP ranks.",
+ "sources": [
+  {
+   "label": "ESPN NFL scoreboard",
+   "url": "https://www.espn.com/nfl/scoreboard/_/week/18/year/2026/seasontype/2"
+  },
+  {
+   "label": "ESPN college football scoreboard",
+   "url": "https://www.espn.com/college-football/scoreboard/_/date/20261231"
+  },
+  {
+   "label": "ESPN NBA scoreboard",
+   "url": "https://www.espn.com/nba/scoreboard/_/date/20261231"
+  },
+  {
+   "label": "NHL schedule API",
+   "url": "https://api-web.nhle.com/v1/schedule/2026-12-31"
+  },
+  {
+   "label": "ESPN men's college basketball scoreboard",
+   "url": "https://www.espn.com/mens-college-basketball/scoreboard/_/date/20261231"
+  },
+  {
+   "label": "ESPN women's college basketball scoreboard",
+   "url": "https://www.espn.com/womens-college-basketball/scoreboard/_/date/20261231"
+  }
+ ],
+ "events": [
+  {
+   "id": "ncaaf-fla-neb",
+   "league": "NCAAF",
+   "label": "NCAAF • Bowl season",
+   "flags": [
+    "ReliaQuest Bowl"
+   ],
+   "competitors": [
+    {
+     "name": "Florida Gators",
+     "abbr": "FLA",
+     "detail": "No. 18 • 8–4"
+    },
+    {
+     "name": "Nebraska Cornhuskers",
+     "abbr": "NEB",
+     "detail": "7–5"
+    }
+   ],
+   "separator": "vs.",
+   "start": "2026-12-31T12:00:00-05:00",
+   "watch": "ESPN",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National ESPN window.",
+   "venue": "Raymond James Stadium, Tampa, Fla.",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "Neutral site; Nebraska is the designated home team. AP rank shown.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaaf-smu-ucla",
+   "league": "NCAAF",
+   "label": "NCAAF • Bowl season",
+   "flags": [
+    "Sun Bowl"
+   ],
+   "competitors": [
+    {
+     "name": "SMU Mustangs",
+     "abbr": "SMU",
+     "detail": "7–5"
+    },
+    {
+     "name": "UCLA Bruins",
+     "abbr": "UCLA",
+     "detail": "No. 15 • 10–3"
+    }
+   ],
+   "separator": "vs.",
+   "start": "2026-12-31T14:00:00-05:00",
+   "watch": "CBS",
+   "streaming": "Paramount+",
+   "coverage_type": "National",
+   "coverage": "National CBS window.",
+   "venue": "Sun Bowl, El Paso, Texas",
+   "venue_tz": "Mountain Standard Time",
+   "notes": "Neutral site; UCLA is the designated home team. AP rank shown; noon local kickoff.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaaf-usc-miss",
+   "league": "NCAAF",
+   "label": "NCAAF • Bowl season",
+   "flags": [
+    "Las Vegas Bowl"
+   ],
+   "competitors": [
+    {
+     "name": "USC Trojans",
+     "abbr": "USC",
+     "detail": "No. 12 • 9–3"
+    },
+    {
+     "name": "Ole Miss Rebels",
+     "abbr": "MISS",
+     "detail": "No. 24 • 8–4"
+    }
+   ],
+   "separator": "vs.",
+   "start": "2026-12-31T15:45:00-05:00",
+   "watch": "ESPN",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National ESPN window.",
+   "venue": "Allegiant Stadium, Las Vegas",
+   "venue_tz": "Pacific Standard Time",
+   "notes": "Ranked bowl matchup; Ole Miss is the designated home team. AP ranks shown; 12:45 p.m. local kickoff.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "nba-den-min",
+   "league": "NBA",
+   "label": "NBA • Regular season",
+   "flags": [
+    "Prime Video"
+   ],
+   "competitors": [
+    {
+     "name": "Denver Nuggets",
+     "abbr": "DEN",
+     "detail": "18–13",
+     "logo": "nba/den"
+    },
+    {
+     "name": "Minnesota Timberwolves",
+     "abbr": "MIN",
+     "detail": "22–12",
+     "logo": "nba/min"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-31T16:00:00-05:00",
+   "watch": "Prime Video",
+   "streaming": "Prime Video",
+   "coverage_type": "Streaming exclusive",
+   "coverage": "National Prime Video window.",
+   "venue": "Target Center, Minneapolis",
+   "venue_tz": "Central Standard Time",
+   "notes": "New Year’s Eve matinee; 3 p.m. local tip.",
+   "blackout": "Prime Video subscription required; local team-network availability varies by market."
+  },
+  {
+   "id": "ncaaw-conn-xav",
+   "league": "NCAAW",
+   "label": "NCAAW • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "UConn Huskies",
+     "abbr": "CONN",
+     "detail": "No. 11 • 10–5"
+    },
+    {
+     "name": "Xavier Musketeers",
+     "abbr": "XAV",
+     "detail": "9–5"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-31T17:00:00-05:00",
+   "watch": "FS1",
+   "streaming": "FOX One",
+   "coverage_type": "National",
+   "coverage": "National FS1 window.",
+   "venue": "Cintas Center, Cincinnati",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "No. 11 UConn on the road.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "nhl-col-utah",
+   "league": "NHL",
+   "label": "NHL • Regular season",
+   "flags": [
+    "NHL Winter Classic"
+   ],
+   "competitors": [
+    {
+     "name": "Colorado Avalanche",
+     "abbr": "COL",
+     "detail": "23–10–5",
+     "logo": "nhl/col"
+    },
+    {
+     "name": "Utah Mammoth",
+     "abbr": "UTA",
+     "detail": "21–15–5",
+     "logo": "nhl/utah"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-31T18:00:00-05:00",
+   "watch": "TNT • truTV",
+   "streaming": "HBO Max",
+   "coverage_type": "National",
+   "coverage": "National TNT and truTV window.",
+   "venue": "Rice-Eccles Stadium, Salt Lake City",
+   "venue_tz": "Mountain Standard Time",
+   "notes": "Outdoor Winter Classic; 4 p.m. local puck drop.",
+   "blackout": "No territorial blackout is expected. TV-provider or HBO Max access is required."
+  },
+  {
+   "id": "ncaam-conn-btlr",
+   "league": "NCAAM",
+   "label": "NCAAM • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "UConn Huskies",
+     "abbr": "CONN",
+     "detail": "No. 21 • 9–4"
+    },
+    {
+     "name": "Butler Bulldogs",
+     "abbr": "BTLR",
+     "detail": "8–6"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-31T19:00:00-05:00",
+   "watch": "FS1",
+   "streaming": "FOX One",
+   "coverage_type": "National",
+   "coverage": "National FS1 window.",
+   "venue": "Hinkle Fieldhouse, Indianapolis",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "No. 21 UConn on the road.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaaw-ala-sc",
+   "league": "NCAAW",
+   "label": "NCAAW • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Alabama Crimson Tide",
+     "abbr": "ALA",
+     "detail": "13–3"
+    },
+    {
+     "name": "South Carolina Gamecocks",
+     "abbr": "SC",
+     "detail": "No. 1 • 16–0"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-31T19:00:00-05:00",
+   "watch": "SEC Network",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National SEC Network window.",
+   "venue": "Colonial Life Arena, Columbia, S.C.",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "Unbeaten No. 1 South Carolina at home.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaaf-bay-miz",
+   "league": "NCAAF",
+   "label": "NCAAF • Bowl season",
+   "flags": [
+    "Texas Bowl"
+   ],
+   "competitors": [
+    {
+     "name": "Baylor Bears",
+     "abbr": "BAY",
+     "detail": "6–6"
+    },
+    {
+     "name": "Missouri Tigers",
+     "abbr": "MIZ",
+     "detail": "7–5"
+    }
+   ],
+   "separator": "vs.",
+   "start": "2026-12-31T19:30:00-05:00",
+   "watch": "ESPN",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National ESPN window.",
+   "venue": "Reliant Stadium, Houston",
+   "venue_tz": "Central Standard Time",
+   "notes": "Neutral site; Missouri is the designated home team. 6:30 p.m. local kickoff.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaaw-duke-uva",
+   "league": "NCAAW",
+   "label": "NCAAW • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Duke Blue Devils",
+     "abbr": "DUKE",
+     "detail": "No. 15 • 8–5"
+    },
+    {
+     "name": "Virginia Cavaliers",
+     "abbr": "UVA",
+     "detail": "11–5"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-31T20:00:00-05:00",
+   "watch": "ACC Network",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National ACC Network window.",
+   "venue": "John Paul Jones Arena, Charlottesville, Va.",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "No. 15 Duke on the road.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaaw-ou-miss",
+   "league": "NCAAW",
+   "label": "NCAAW • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Oklahoma Sooners",
+     "abbr": "OU",
+     "detail": "No. 22 • 12–2"
+    },
+    {
+     "name": "Ole Miss Rebels",
+     "abbr": "MISS",
+     "detail": "No. 21 • 12–2"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-31T20:00:00-05:00",
+   "watch": "ESPN2",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National ESPN2 window.",
+   "venue": "The Sandy and John Black Pavilion at Ole Miss, Oxford, Miss.",
+   "venue_tz": "Central Standard Time",
+   "notes": "Ranked SEC matchup; 7 p.m. local tip.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "nfl-bal-cin",
+   "league": "NFL",
+   "label": "NFL • Week 18",
+   "flags": [
+    "Thursday Night Football"
+   ],
+   "competitors": [
+    {
+     "name": "Baltimore Ravens",
+     "abbr": "BAL",
+     "detail": "5–9–1",
+     "logo": "nfl/bal"
+    },
+    {
+     "name": "Cincinnati Bengals",
+     "abbr": "CIN",
+     "detail": "10–5",
+     "logo": "nfl/cin"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-31T20:15:00-05:00",
+   "watch": "Prime Video",
+   "streaming": "Prime Video",
+   "coverage_type": "Streaming exclusive",
+   "coverage": "National Prime Video window.",
+   "venue": "Paycor Stadium, Cincinnati",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "New Year’s Eve game that opens Week 18.",
+   "blackout": "Prime Video subscription required; local broadcast availability in the team markets may vary. NFL+ restrictions may apply."
+  },
+  {
+   "id": "ncaaw-ark-van",
+   "league": "NCAAW",
+   "label": "NCAAW • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Arkansas Razorbacks",
+     "abbr": "ARK",
+     "detail": "12–1"
+    },
+    {
+     "name": "Vanderbilt Commodores",
+     "abbr": "VAN",
+     "detail": "No. 13 • 13–2"
+    }
+   ],
+   "separator": "at",
+   "start": "2026-12-31T21:00:00-05:00",
+   "watch": "SEC Network",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National SEC Network window.",
+   "venue": "Memorial Gymnasium, Nashville",
+   "venue_tz": "Central Standard Time",
+   "notes": "No. 13 Vanderbilt at home; 8 p.m. local tip.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  }
+ ]
+}
