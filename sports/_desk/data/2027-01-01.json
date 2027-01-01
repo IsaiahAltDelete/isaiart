@@ -1,0 +1,196 @@
+{
+ "date": "2027-01-01",
+ "updated": "2027-01-01T07:56:00-05:00",
+ "dst_note": "Eastern, Central, Mountain and Pacific are on standard time. Arizona matches Mountain time; Hawaii is five hours behind Eastern. Venue timezones are listed on every card.",
+ "light_day_note": "New Year’s Day: three College Football Playoff quarterfinals plus two ranked women’s basketball games on BTN. No NFL games today.",
+ "headlines": [
+  "Texas vs. Wake Forest, CFP quarterfinal at the Rose Bowl (8:00 PM ET, ESPN)",
+  "BYU vs. Georgia, CFP quarterfinal at the Peach Bowl (4:00 PM ET, ABC and ESPN)",
+  "Iowa vs. Notre Dame, CFP quarterfinal at the Cotton Bowl (12:00 PM ET, TNT)"
+ ],
+ "leagues": [
+  {
+   "key": "NCAAF",
+   "name": "College Football",
+   "subtitle": "Postseason",
+   "note": "Three CFP quarterfinals"
+  },
+  {
+   "key": "NCAAW",
+   "name": "Women's College Basketball",
+   "subtitle": "Regular season",
+   "note": "AP Top 25 teams on national TV"
+  }
+ ],
+ "footer_note": "Five qualifying events fall inside Friday’s Eastern calendar day. Regional NHL and NBA games, NBA TV and NHL Network games, and a ranked men’s basketball game streaming only on YouTube are excluded. College football ranks are AP ranks; CFP seeds are in the notes.",
+ "sources": [
+  {
+   "label": "ESPN college football scoreboard",
+   "url": "https://www.espn.com/college-football/scoreboard/_/date/20270101"
+  },
+  {
+   "label": "ESPN NBA scoreboard",
+   "url": "https://www.espn.com/nba/scoreboard/_/date/20270101"
+  },
+  {
+   "label": "NHL schedule API",
+   "url": "https://api-web.nhle.com/v1/schedule/2027-01-01"
+  },
+  {
+   "label": "ESPN men's college basketball scoreboard",
+   "url": "https://www.espn.com/mens-college-basketball/scoreboard/_/date/20270101"
+  },
+  {
+   "label": "ESPN women's college basketball scoreboard",
+   "url": "https://www.espn.com/womens-college-basketball/scoreboard/_/date/20270101"
+  }
+ ],
+ "events": [
+  {
+   "id": "ncaaf-iowa-nd",
+   "league": "NCAAF",
+   "label": "NCAAF • Postseason",
+   "flags": [
+    "CFP Quarterfinal • Cotton Bowl"
+   ],
+   "competitors": [
+    {
+     "name": "Iowa Hawkeyes",
+     "abbr": "IOWA",
+     "detail": "No. 11 • 11–2"
+    },
+    {
+     "name": "Notre Dame Fighting Irish",
+     "abbr": "ND",
+     "detail": "No. 3 • 11–1"
+    }
+   ],
+   "separator": "vs.",
+   "start": "2027-01-01T12:00:00-05:00",
+   "watch": "TNT",
+   "streaming": "HBO Max",
+   "coverage_type": "National",
+   "coverage": "National TNT window.",
+   "venue": "AT&T Stadium, Arlington, Texas",
+   "venue_tz": "Central Standard Time",
+   "notes": "No. 3 seed Notre Dame is the designated home team against No. 11 seed Iowa. AP ranks shown; 11 a.m. local kickoff.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaaw-mich-pur",
+   "league": "NCAAW",
+   "label": "NCAAW • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Michigan Wolverines",
+     "abbr": "MICH",
+     "detail": "No. 2 • 13–0"
+    },
+    {
+     "name": "Purdue Boilermakers",
+     "abbr": "PUR",
+     "detail": "9–5"
+    }
+   ],
+   "separator": "at",
+   "start": "2027-01-01T12:00:00-05:00",
+   "watch": "BTN",
+   "streaming": "FOX One",
+   "coverage_type": "National",
+   "coverage": "National BTN window.",
+   "venue": "Mackey Arena, West Lafayette, Ind.",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "Unbeaten No. 2 Michigan on the road.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaaw-iowa-msu",
+   "league": "NCAAW",
+   "label": "NCAAW • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Iowa Hawkeyes",
+     "abbr": "IOWA",
+     "detail": "No. 8 • 13–1"
+    },
+    {
+     "name": "Michigan State Spartans",
+     "abbr": "MSU",
+     "detail": "12–2"
+    }
+   ],
+   "separator": "at",
+   "start": "2027-01-01T14:00:00-05:00",
+   "watch": "BTN",
+   "streaming": "FOX One",
+   "coverage_type": "National",
+   "coverage": "National BTN window.",
+   "venue": "Breslin Center, East Lansing, Mich.",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "No. 8 Iowa on the road.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaaf-byu-uga",
+   "league": "NCAAF",
+   "label": "NCAAF • Postseason",
+   "flags": [
+    "CFP Quarterfinal • Peach Bowl"
+   ],
+   "competitors": [
+    {
+     "name": "BYU Cougars",
+     "abbr": "BYU",
+     "detail": "No. 10 • 11–2"
+    },
+    {
+     "name": "Georgia Bulldogs",
+     "abbr": "UGA",
+     "detail": "No. 1 • 12–1"
+    }
+   ],
+   "separator": "vs.",
+   "start": "2027-01-01T16:00:00-05:00",
+   "watch": "ABC • ESPN",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National ABC and ESPN window.",
+   "venue": "Mercedes-Benz Stadium, Atlanta",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "No. 1 seed Georgia is the designated home team against No. 8 seed BYU. AP ranks shown.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaaf-tex-wake",
+   "league": "NCAAF",
+   "label": "NCAAF • Postseason",
+   "flags": [
+    "CFP Quarterfinal • Rose Bowl"
+   ],
+   "competitors": [
+    {
+     "name": "Texas Longhorns",
+     "abbr": "TEX",
+     "detail": "No. 5 • 11–3"
+    },
+    {
+     "name": "Wake Forest Demon Deacons",
+     "abbr": "WAKE",
+     "detail": "No. 4 • 12–1"
+    }
+   ],
+   "separator": "vs.",
+   "start": "2027-01-01T20:00:00-05:00",
+   "watch": "ESPN",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National ESPN window.",
+   "venue": "Rose Bowl, Pasadena, Calif.",
+   "venue_tz": "Pacific Standard Time",
+   "notes": "No. 4 seed Wake Forest is the designated home team against No. 5 seed Texas. AP ranks shown; 5 p.m. local kickoff.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  }
+ ]
+}

@@ -1,11 +1,11 @@
 {
-  "date": "2026-12-31",
-  "updated": "2026-12-31T07:56:00-05:00",
-  "events": 13,
+  "date": "2027-01-01",
+  "updated": "2027-01-01T07:56:00-05:00",
+  "events": 5,
   "headlines": [
-    "Avalanche at Mammoth, NHL Winter Classic (6:00 PM ET, TNT)",
-    "Ravens at Bengals, Thursday Night Football (8:15 PM ET, Prime Video)",
-    "No. 12 USC vs. No. 24 Ole Miss, Las Vegas Bowl (3:45 PM ET, ESPN)"
+    "Texas vs. Wake Forest, CFP quarterfinal at the Rose Bowl (8:00 PM ET, ESPN)",
+    "BYU vs. Georgia, CFP quarterfinal at the Peach Bowl (4:00 PM ET, ABC and ESPN)",
+    "Iowa vs. Notre Dame, CFP quarterfinal at the Cotton Bowl (12:00 PM ET, TNT)"
   ],
   "template": "2026-09-29.1"
 }
