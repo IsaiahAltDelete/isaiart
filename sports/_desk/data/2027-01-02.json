@@ -1,0 +1,844 @@
+{
+ "date": "2027-01-02",
+ "updated": "2027-01-02T07:56:00-05:00",
+ "dst_note": "Eastern, Central, Mountain and Pacific are on standard time. Arizona matches Mountain time; Hawaii is five hours behind Eastern. Venue timezones are listed on every card.",
+ "light_day_note": "",
+ "headlines": [
+  "Texas vs. Wake Forest, CFP quarterfinal at the Rose Bowl, moved to today (4:00 PM ET, ABC)",
+  "No. 8 Florida at No. 2 Texas, men’s basketball (6:00 PM ET, ESPN2)",
+  "Chiefs at Chargers (8:00 PM ET, Peacock)"
+ ],
+ "leagues": [
+  {
+   "key": "NCAAF",
+   "name": "College Football",
+   "subtitle": "Postseason",
+   "note": "Rescheduled Rose Bowl quarterfinal and four bowl games"
+  },
+  {
+   "key": "NFL",
+   "name": "NFL",
+   "subtitle": "Week 18",
+   "note": "Saturday doubleheader"
+  },
+  {
+   "key": "NCAAM",
+   "name": "Men's College Basketball",
+   "subtitle": "Regular season",
+   "note": "AP Top 25 teams on national TV"
+  },
+  {
+   "key": "NCAAW",
+   "name": "Women's College Basketball",
+   "subtitle": "Regular season",
+   "note": "AP Top 25 teams on national TV"
+  }
+ ],
+ "footer_note": "Twenty-seven qualifying events fall inside Saturday’s Eastern calendar day. Regional NHL and NBA games, NBA TV games, and ranked college basketball games streaming only on ESPN+ or B1G+ are excluded; no NHL game has a national broadcast listed. College football ranks are AP ranks; CFP seeds are in the notes. The Rose Bowl quarterfinal was postponed from Friday night, so Friday’s archived desk shows its original time.",
+ "sources": [
+  {
+   "label": "ESPN college football scoreboard",
+   "url": "https://www.espn.com/college-football/scoreboard/_/date/20270102"
+  },
+  {
+   "label": "Houston Chronicle: Rose Bowl postponed until Saturday",
+   "url": "https://www.houstonchronicle.com/sports/college/longhorns/article/rose-bowl-postponed-rain-texas-wake-forest-22605974.php"
+  },
+  {
+   "label": "ESPN NFL scoreboard",
+   "url": "https://www.espn.com/nfl/scoreboard/_/week/18/year/2026/seasontype/2"
+  },
+  {
+   "label": "ESPN men's college basketball scoreboard",
+   "url": "https://www.espn.com/mens-college-basketball/scoreboard/_/date/20270102"
+  },
+  {
+   "label": "ESPN women's college basketball scoreboard",
+   "url": "https://www.espn.com/womens-college-basketball/scoreboard/_/date/20270102"
+  },
+  {
+   "label": "ESPN NBA scoreboard",
+   "url": "https://www.espn.com/nba/scoreboard/_/date/20270102"
+  },
+  {
+   "label": "NHL schedule API",
+   "url": "https://api-web.nhle.com/v1/schedule/2027-01-02"
+  }
+ ],
+ "events": [
+  {
+   "id": "ncaaf-ou-wis",
+   "league": "NCAAF",
+   "label": "NCAAF • Bowl season",
+   "flags": [
+    "Citrus Bowl"
+   ],
+   "competitors": [
+    {
+     "name": "Oklahoma Sooners",
+     "abbr": "OU",
+     "detail": "No. 17 • 8–4"
+    },
+    {
+     "name": "Wisconsin Badgers",
+     "abbr": "WIS",
+     "detail": "8–4"
+    }
+   ],
+   "separator": "vs.",
+   "start": "2027-01-02T12:00:00-05:00",
+   "watch": "ABC",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National ABC window.",
+   "venue": "Camping World Stadium, Orlando, Fla.",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "Neutral site; Wisconsin is the designated home team. AP rank shown.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaam-ariz-isu",
+   "league": "NCAAM",
+   "label": "NCAAM • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Arizona Wildcats",
+     "abbr": "ARIZ",
+     "detail": "No. 11 • 12–2"
+    },
+    {
+     "name": "Iowa State Cyclones",
+     "abbr": "ISU",
+     "detail": "11–3"
+    }
+   ],
+   "separator": "at",
+   "start": "2027-01-02T12:00:00-05:00",
+   "watch": "ESPN",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National ESPN window.",
+   "venue": "Hilton Coliseum, Ames, Iowa",
+   "venue_tz": "Central Standard Time",
+   "notes": "No. 11 Arizona on the road; 11 a.m. local tip.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaam-ttu-cin",
+   "league": "NCAAM",
+   "label": "NCAAM • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Texas Tech Red Raiders",
+     "abbr": "TTU",
+     "detail": "No. 16 • 10–3"
+    },
+    {
+     "name": "Cincinnati Bearcats",
+     "abbr": "CIN",
+     "detail": "13–1"
+    }
+   ],
+   "separator": "at",
+   "start": "2027-01-02T12:00:00-05:00",
+   "watch": "FOX",
+   "streaming": "FOX One",
+   "coverage_type": "National",
+   "coverage": "National FOX window.",
+   "venue": "Fifth Third Arena, Cincinnati",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "No. 16 Texas Tech visits 13–1 Cincinnati.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaam-uga-miss",
+   "league": "NCAAM",
+   "label": "NCAAM • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Georgia Bulldogs",
+     "abbr": "UGA",
+     "detail": "11–3"
+    },
+    {
+     "name": "Ole Miss Rebels",
+     "abbr": "MISS",
+     "detail": "No. 19 • 13–1"
+    }
+   ],
+   "separator": "at",
+   "start": "2027-01-02T13:00:00-05:00",
+   "watch": "SEC Network",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National SEC Network window.",
+   "venue": "The Sandy and John Black Pavilion at Ole Miss, Oxford, Miss.",
+   "venue_tz": "Central Standard Time",
+   "notes": "No. 19 Ole Miss at home; noon local tip.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaam-wvu-ku",
+   "league": "NCAAM",
+   "label": "NCAAM • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "West Virginia Mountaineers",
+     "abbr": "WVU",
+     "detail": "No. 22 • 12–2"
+    },
+    {
+     "name": "Kansas Jayhawks",
+     "abbr": "KU",
+     "detail": "No. 12 • 12–2"
+    }
+   ],
+   "separator": "at",
+   "start": "2027-01-02T13:30:00-05:00",
+   "watch": "CBS",
+   "streaming": "Paramount+",
+   "coverage_type": "National",
+   "coverage": "National CBS window.",
+   "venue": "Allen Fieldhouse, Lawrence, Kan.",
+   "venue_tz": "Central Standard Time",
+   "notes": "Ranked Big 12 matchup; 12:30 p.m. local tip.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaam-usc-iu",
+   "league": "NCAAM",
+   "label": "NCAAM • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "USC Trojans",
+     "abbr": "USC",
+     "detail": "No. 15 • 13–2"
+    },
+    {
+     "name": "Indiana Hoosiers",
+     "abbr": "IU",
+     "detail": "No. 13 • 14–0"
+    }
+   ],
+   "separator": "at",
+   "start": "2027-01-02T14:00:00-05:00",
+   "watch": "NBCSN",
+   "streaming": "Peacock",
+   "coverage_type": "National",
+   "coverage": "National NBCSN window.",
+   "venue": "Simon Skjodt Assembly Hall, Bloomington, Ind.",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "Ranked Big Ten matchup; Indiana is unbeaten.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaam-mia-pitt",
+   "league": "NCAAM",
+   "label": "NCAAM • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Miami Hurricanes",
+     "abbr": "MIA",
+     "detail": "No. 18 • 12–3"
+    },
+    {
+     "name": "Pittsburgh Panthers",
+     "abbr": "PITT",
+     "detail": "13–1"
+    }
+   ],
+   "separator": "at",
+   "start": "2027-01-02T14:00:00-05:00",
+   "watch": "ESPN",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National ESPN window.",
+   "venue": "Petersen Events Center, Pittsburgh",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "No. 18 Miami visits 13–1 Pittsburgh.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaam-cal-duke",
+   "league": "NCAAM",
+   "label": "NCAAM • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "California Golden Bears",
+     "abbr": "CAL",
+     "detail": "11–4"
+    },
+    {
+     "name": "Duke Blue Devils",
+     "abbr": "DUKE",
+     "detail": "No. 6 • 12–2"
+    }
+   ],
+   "separator": "at",
+   "start": "2027-01-02T14:15:00-05:00",
+   "watch": "CW",
+   "streaming": "The CW app",
+   "coverage_type": "National",
+   "coverage": "National CW window.",
+   "venue": "Cameron Indoor Stadium, Durham, N.C.",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "No. 6 Duke at home.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaam-sc-lsu",
+   "league": "NCAAM",
+   "label": "NCAAM • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "South Carolina Gamecocks",
+     "abbr": "SC",
+     "detail": "12–2"
+    },
+    {
+     "name": "LSU Tigers",
+     "abbr": "LSU",
+     "detail": "No. 4 • 13–0"
+    }
+   ],
+   "separator": "at",
+   "start": "2027-01-02T15:30:00-05:00",
+   "watch": "SEC Network",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National SEC Network window.",
+   "venue": "Pete Maravich Assembly Center, Baton Rouge, La.",
+   "venue_tz": "Central Standard Time",
+   "notes": "Unbeaten No. 4 LSU at home; 2:30 p.m. local tip.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaam-msu-neb",
+   "league": "NCAAM",
+   "label": "NCAAM • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Michigan State Spartans",
+     "abbr": "MSU",
+     "detail": "No. 5 • 13–1"
+    },
+    {
+     "name": "Nebraska Cornhuskers",
+     "abbr": "NEB",
+     "detail": "No. 20 • 13–1"
+    }
+   ],
+   "separator": "at",
+   "start": "2027-01-02T15:45:00-05:00",
+   "watch": "CBS",
+   "streaming": "Paramount+",
+   "coverage_type": "National",
+   "coverage": "National CBS window.",
+   "venue": "Pinnacle Bank Arena, Lincoln, Neb.",
+   "venue_tz": "Central Standard Time",
+   "notes": "Ranked Big Ten matchup; 2:45 p.m. local tip.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaaf-tex-wake",
+   "league": "NCAAF",
+   "label": "NCAAF • Postseason",
+   "flags": [
+    "CFP Quarterfinal • Rose Bowl"
+   ],
+   "competitors": [
+    {
+     "name": "Texas Longhorns",
+     "abbr": "TEX",
+     "detail": "No. 5 • 11–3"
+    },
+    {
+     "name": "Wake Forest Demon Deacons",
+     "abbr": "WAKE",
+     "detail": "No. 4 • 12–1"
+    }
+   ],
+   "separator": "vs.",
+   "start": "2027-01-02T16:00:00-05:00",
+   "watch": "ABC",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National ABC window.",
+   "venue": "Rose Bowl, Pasadena, Calif.",
+   "venue_tz": "Pacific Standard Time",
+   "notes": "Postponed from Friday night by a severe storm in Southern California. No. 4 seed Wake Forest is the designated home team against No. 5 seed Texas. AP ranks shown; 1 p.m. local kickoff.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaaf-mem-lt",
+   "league": "NCAAF",
+   "label": "NCAAF • Bowl season",
+   "flags": [
+    "First Responder Bowl"
+   ],
+   "competitors": [
+    {
+     "name": "Memphis Tigers",
+     "abbr": "MEM",
+     "detail": "8–4"
+    },
+    {
+     "name": "Louisiana Tech Bulldogs",
+     "abbr": "LT",
+     "detail": "9–4"
+    }
+   ],
+   "separator": "vs.",
+   "start": "2027-01-02T16:00:00-05:00",
+   "watch": "ESPN",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National ESPN window.",
+   "venue": "Gerald J. Ford Stadium, Dallas",
+   "venue_tz": "Central Standard Time",
+   "notes": "Neutral site; Louisiana Tech is the designated home team. 3 p.m. local kickoff.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaam-uk-ou",
+   "league": "NCAAM",
+   "label": "NCAAM • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Kentucky Wildcats",
+     "abbr": "UK",
+     "detail": "No. 25 • 11–3"
+    },
+    {
+     "name": "Oklahoma Sooners",
+     "abbr": "OU",
+     "detail": "9–5"
+    }
+   ],
+   "separator": "at",
+   "start": "2027-01-02T16:00:00-05:00",
+   "watch": "ESPN2",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National ESPN2 window.",
+   "venue": "Lloyd Noble Center, Norman, Okla.",
+   "venue_tz": "Central Standard Time",
+   "notes": "No. 25 Kentucky on the road; 3 p.m. local tip.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaaw-md-osu",
+   "league": "NCAAW",
+   "label": "NCAAW • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Maryland Terrapins",
+     "abbr": "MD",
+     "detail": "No. 20 • 11–3"
+    },
+    {
+     "name": "Ohio State Buckeyes",
+     "abbr": "OSU",
+     "detail": "No. 17 • 13–2"
+    }
+   ],
+   "separator": "at",
+   "start": "2027-01-02T16:00:00-05:00",
+   "watch": "BTN",
+   "streaming": "FOX One",
+   "coverage_type": "National",
+   "coverage": "National BTN window.",
+   "venue": "Schottenstein Center, Columbus, Ohio",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "Ranked Big Ten matchup.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaaf-ohio-ndsu",
+   "league": "NCAAF",
+   "label": "NCAAF • Bowl season",
+   "flags": [
+    "Arizona Bowl"
+   ],
+   "competitors": [
+    {
+     "name": "Ohio Bobcats",
+     "abbr": "OHIO",
+     "detail": "8–4"
+    },
+    {
+     "name": "North Dakota State Bison",
+     "abbr": "NDSU",
+     "detail": "10–3"
+    }
+   ],
+   "separator": "vs.",
+   "start": "2027-01-02T16:30:00-05:00",
+   "watch": "CW",
+   "streaming": "The CW app",
+   "coverage_type": "National",
+   "coverage": "National CW window.",
+   "venue": "Casino Del Sol Stadium, Tucson, Ariz.",
+   "venue_tz": "Mountain Standard Time (Arizona)",
+   "notes": "Neutral site; North Dakota State is the designated home team. 2:30 p.m. local kickoff.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "nfl-wsh-jax",
+   "league": "NFL",
+   "label": "NFL • Week 18",
+   "flags": [
+    "Saturday"
+   ],
+   "competitors": [
+    {
+     "name": "Washington Commanders",
+     "abbr": "WSH",
+     "detail": "7–7–1",
+     "logo": "nfl/wsh"
+    },
+    {
+     "name": "Jacksonville Jaguars",
+     "abbr": "JAX",
+     "detail": "11–4",
+     "logo": "nfl/jax"
+    }
+   ],
+   "separator": "at",
+   "start": "2027-01-02T16:30:00-05:00",
+   "watch": "NBC",
+   "streaming": "Peacock",
+   "coverage_type": "National",
+   "coverage": "National NBC Saturday window.",
+   "venue": "EverBank Stadium, Jacksonville, Fla.",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "First of two Week 18 Saturday games.",
+   "blackout": "No territorial blackout expected for a national window. Local NBC carriage varies by affiliate and provider; NFL+ restrictions may apply."
+  },
+  {
+   "id": "ncaam-fla-tex",
+   "league": "NCAAM",
+   "label": "NCAAM • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Florida Gators",
+     "abbr": "FLA",
+     "detail": "No. 8 • 12–2"
+    },
+    {
+     "name": "Texas Longhorns",
+     "abbr": "TEX",
+     "detail": "No. 2 • 14–0"
+    }
+   ],
+   "separator": "at",
+   "start": "2027-01-02T18:00:00-05:00",
+   "watch": "ESPN2",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National ESPN2 window.",
+   "venue": "Moody Center, Austin, Texas",
+   "venue_tz": "Central Standard Time",
+   "notes": "Top-10 SEC matchup; Texas is unbeaten. 5 p.m. local tip.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaam-smu-uva",
+   "league": "NCAAM",
+   "label": "NCAAM • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "SMU Mustangs",
+     "abbr": "SMU",
+     "detail": "12–2"
+    },
+    {
+     "name": "Virginia Cavaliers",
+     "abbr": "UVA",
+     "detail": "No. 7 • 13–1"
+    }
+   ],
+   "separator": "at",
+   "start": "2027-01-02T18:00:00-05:00",
+   "watch": "ESPNU",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National ESPNU window.",
+   "venue": "John Paul Jones Arena, Charlottesville, Va.",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "No. 7 Virginia at home.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaam-ucla-md",
+   "league": "NCAAM",
+   "label": "NCAAM • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "UCLA Bruins",
+     "abbr": "UCLA",
+     "detail": "No. 10 • 13–1"
+    },
+    {
+     "name": "Maryland Terrapins",
+     "abbr": "MD",
+     "detail": "7–7"
+    }
+   ],
+   "separator": "at",
+   "start": "2027-01-02T18:00:00-05:00",
+   "watch": "FS1",
+   "streaming": "FOX One",
+   "coverage_type": "National",
+   "coverage": "National FS1 window.",
+   "venue": "XFINITY Center, College Park, Md.",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "No. 10 UCLA on the road.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaaw-iu-minn",
+   "league": "NCAAW",
+   "label": "NCAAW • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Indiana Hoosiers",
+     "abbr": "IU",
+     "detail": "13–2"
+    },
+    {
+     "name": "Minnesota Golden Gophers",
+     "abbr": "MINN",
+     "detail": "No. 12 • 14–1"
+    }
+   ],
+   "separator": "at",
+   "start": "2027-01-02T18:00:00-05:00",
+   "watch": "BTN",
+   "streaming": "FOX One",
+   "coverage_type": "National",
+   "coverage": "National BTN window.",
+   "venue": "The Barn, Minneapolis",
+   "venue_tz": "Central Standard Time",
+   "notes": "No. 12 Minnesota at home; 5 p.m. local tip.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaaf-isu-lsu",
+   "league": "NCAAF",
+   "label": "NCAAF • Bowl season",
+   "flags": [
+    "Liberty Bowl"
+   ],
+   "competitors": [
+    {
+     "name": "Iowa State Cyclones",
+     "abbr": "ISU",
+     "detail": "6–6"
+    },
+    {
+     "name": "LSU Tigers",
+     "abbr": "LSU",
+     "detail": "7–5"
+    }
+   ],
+   "separator": "vs.",
+   "start": "2027-01-02T19:30:00-05:00",
+   "watch": "ABC",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National ABC window.",
+   "venue": "Simmons Bank Liberty Stadium, Memphis, Tenn.",
+   "venue_tz": "Central Standard Time",
+   "notes": "Neutral site; LSU is the designated home team. 6:30 p.m. local kickoff.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "nfl-kc-lac",
+   "league": "NFL",
+   "label": "NFL • Week 18",
+   "flags": [
+    "Peacock"
+   ],
+   "competitors": [
+    {
+     "name": "Kansas City Chiefs",
+     "abbr": "KC",
+     "detail": "10–5",
+     "logo": "nfl/kc"
+    },
+    {
+     "name": "Los Angeles Chargers",
+     "abbr": "LAC",
+     "detail": "3–12",
+     "logo": "nfl/lac"
+    }
+   ],
+   "separator": "at",
+   "start": "2027-01-02T20:00:00-05:00",
+   "watch": "Peacock",
+   "streaming": "Peacock",
+   "coverage_type": "Streaming exclusive",
+   "coverage": "Peacock streaming window; no TV broadcast is listed.",
+   "venue": "SoFi Stadium, Inglewood, Calif.",
+   "venue_tz": "Pacific Standard Time",
+   "notes": "AFC West rivals; 5 p.m. local kickoff.",
+   "blackout": "Peacock subscription required; local broadcast availability in the team markets may vary. NFL+ restrictions may apply."
+  },
+  {
+   "id": "ncaam-ill-wis",
+   "league": "NCAAM",
+   "label": "NCAAM • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Illinois Fighting Illini",
+     "abbr": "ILL",
+     "detail": "No. 1 • 12–1"
+    },
+    {
+     "name": "Wisconsin Badgers",
+     "abbr": "WIS",
+     "detail": "9–5"
+    }
+   ],
+   "separator": "at",
+   "start": "2027-01-02T20:00:00-05:00",
+   "watch": "FOX",
+   "streaming": "FOX One",
+   "coverage_type": "National",
+   "coverage": "National FOX window.",
+   "venue": "Kohl Center, Madison, Wis.",
+   "venue_tz": "Central Standard Time",
+   "notes": "No. 1 Illinois on the road; 7 p.m. local tip.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaam-tcu-hou",
+   "league": "NCAAM",
+   "label": "NCAAM • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "TCU Horned Frogs",
+     "abbr": "TCU",
+     "detail": "12–2"
+    },
+    {
+     "name": "Houston Cougars",
+     "abbr": "HOU",
+     "detail": "No. 3 • 13–1"
+    }
+   ],
+   "separator": "at",
+   "start": "2027-01-02T20:00:00-05:00",
+   "watch": "ESPN2",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National ESPN2 window.",
+   "venue": "Fertitta Center, Houston",
+   "venue_tz": "Central Standard Time",
+   "notes": "No. 3 Houston at home; 7 p.m. local tip.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaam-van-tenn",
+   "league": "NCAAM",
+   "label": "NCAAM • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Vanderbilt Commodores",
+     "abbr": "VAN",
+     "detail": "No. 8 • 14–0"
+    },
+    {
+     "name": "Tennessee Volunteers",
+     "abbr": "TENN",
+     "detail": "No. 24 • 11–3"
+    }
+   ],
+   "separator": "at",
+   "start": "2027-01-02T20:00:00-05:00",
+   "watch": "ESPN",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National ESPN window.",
+   "venue": "Food City Center, Knoxville, Tenn.",
+   "venue_tz": "Eastern Standard Time",
+   "notes": "In-state ranked matchup; Vanderbilt is unbeaten.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaaw-neb-ucla",
+   "league": "NCAAW",
+   "label": "NCAAW • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Nebraska Cornhuskers",
+     "abbr": "NEB",
+     "detail": "No. 25 • 11–2"
+    },
+    {
+     "name": "UCLA Bruins",
+     "abbr": "UCLA",
+     "detail": "No. 14 • 11–3"
+    }
+   ],
+   "separator": "at",
+   "start": "2027-01-02T20:00:00-05:00",
+   "watch": "BTN",
+   "streaming": "FOX One",
+   "coverage_type": "National",
+   "coverage": "National BTN window.",
+   "venue": "Pauley Pavilion, Los Angeles",
+   "venue_tz": "Pacific Standard Time",
+   "notes": "Ranked Big Ten matchup; 5 p.m. local tip.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  },
+  {
+   "id": "ncaam-aub-tam",
+   "league": "NCAAM",
+   "label": "NCAAM • Regular season",
+   "flags": [],
+   "competitors": [
+    {
+     "name": "Auburn Tigers",
+     "abbr": "AUB",
+     "detail": "10–4"
+    },
+    {
+     "name": "Texas A&M Aggies",
+     "abbr": "TA&M",
+     "detail": "No. 23 • 13–1"
+    }
+   ],
+   "separator": "at",
+   "start": "2027-01-02T20:30:00-05:00",
+   "watch": "SEC Network",
+   "streaming": "ESPN app",
+   "coverage_type": "National",
+   "coverage": "National SEC Network window.",
+   "venue": "Reed Arena, College Station, Texas",
+   "venue_tz": "Central Standard Time",
+   "notes": "No. 23 Texas A&M at home; 7:30 p.m. local tip.",
+   "blackout": "No territorial blackout is expected. TV-provider or streaming access is required."
+  }
+ ]
+}

@@ -1,11 +1,11 @@
 {
-  "date": "2027-01-01",
-  "updated": "2027-01-01T07:56:00-05:00",
-  "events": 5,
+  "date": "2027-01-02",
+  "updated": "2027-01-02T07:56:00-05:00",
+  "events": 27,
   "headlines": [
-    "Texas vs. Wake Forest, CFP quarterfinal at the Rose Bowl (8:00 PM ET, ESPN)",
-    "BYU vs. Georgia, CFP quarterfinal at the Peach Bowl (4:00 PM ET, ABC and ESPN)",
-    "Iowa vs. Notre Dame, CFP quarterfinal at the Cotton Bowl (12:00 PM ET, TNT)"
+    "Texas vs. Wake Forest, CFP quarterfinal at the Rose Bowl, moved to today (4:00 PM ET, ABC)",
+    "No. 8 Florida at No. 2 Texas, men\u2019s basketball (6:00 PM ET, ESPN2)",
+    "Chiefs at Chargers (8:00 PM ET, Peacock)"
   ],
   "template": "2026-09-29.1"
 }
